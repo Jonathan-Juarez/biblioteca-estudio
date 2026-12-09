@@ -1,0 +1,28 @@
+import { StrictMode } from 'react';
+import { createRoot } from 'react-dom/client';
+import { appStorage } from './core/storage/app_storage';
+import { settingsLocalSource } from './features/settings/data/sources/settings_local_source';
+import './index.css';
+import App from './App.tsx';
+
+const legacyHashPath = window.location.hash.startsWith('#/') ? window.location.hash.slice(1) : '';
+if (legacyHashPath) {
+  const [legacyPath, query] = legacyHashPath.split('?');
+  const destination = legacyPath === '/projector'
+    ? '/projector'
+    : legacyPath === '/'
+      ? '/app'
+      : `/app${legacyPath}`;
+  window.history.replaceState(window.history.state, '', `${destination}${query ? `?${query}` : ''}`);
+}
+
+// Inicializar tema y tamaño de fuente antes de montar React
+appStorage.setTheme(appStorage.getTheme());
+const initialSettings = settingsLocalSource.read();
+document.documentElement.style.setProperty('--reader-font-size', `${initialSettings.fontSize}px`);
+
+createRoot(document.getElementById('root')!).render(
+  <StrictMode>
+    <App />
+  </StrictMode>,
+);

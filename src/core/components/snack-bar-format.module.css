@@ -1,0 +1,59 @@
+.snackbar {
+  position: fixed;
+  bottom: 24px;
+  right: 24px;
+  z-index: 2000;
+  max-width: 420px;
+  padding: 12px 16px;
+  border-radius: var(--radius-md);
+  font-size: 14px;
+  font-weight: 500;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  box-shadow: 0 12px 32px #0f172a26;
+}
+
+.closeBtn {
+  background: transparent;
+  border: none;
+  color: inherit;
+  font-size: 18px;
+  line-height: 1;
+  cursor: pointer;
+  padding: 0 2px;
+}
+
+.success {
+  background-color: var(--bg-secondary);
+  border: 1px solid #22c55e;
+  color: #22c55e;
+}
+
+.error {
+  background-color: var(--bg-secondary);
+  border: 1px solid #ef4444;
+  color: #ef4444;
+}
+
+.warning {
+  background-color: var(--bg-secondary);
+  border: 1px solid #f59e0b;
+  color: #f59e0b;
+}
+
+.info {
+  background-color: var(--bg-tertiary);
+  border: 1px solid var(--border-color);
+  color: var(--text-primary);
+}
+
+@media (max-width: 600px) {
+  .snackbar {
+    left: 16px;
+    right: 16px;
+    bottom: 76px;
+    max-width: none;
+  }
+}
