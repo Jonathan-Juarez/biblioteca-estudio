@@ -10,14 +10,19 @@ export interface DonationConfiguration {
   error: string | null;
 }
 
-export function getDonationDetails(): DonationConfiguration {
-  const clabe = import.meta.env.VITE_DONATION_CLABE?.replace(/\s/g, '') ?? '';
-  const beneficiary = import.meta.env.VITE_DONATION_BENEFICIARY?.trim() ?? '';
-  const institution = import.meta.env.VITE_DONATION_INSTITUTION?.trim() ?? '';
-  const concept = import.meta.env.VITE_DONATION_CONCEPT?.trim()
-    || 'Donación voluntaria - Biblioteca de Estudio';
+const DEFAULT_DONATION_DETAILS: DonationDetails = {
+  clabe: '722969010945284895',
+  beneficiary: 'Jonathan Jahaziel Juarez Villatoro',
+  institution: 'Mercado Pago W',
+  concept: 'Donación voluntaria - BE',
+};
 
-  if (!clabe && !beneficiary && !institution) return { details: null, error: null };
+export function getDonationDetails(): DonationConfiguration {
+  const clabe = import.meta.env.VITE_DONATION_CLABE?.replace(/\s/g, '') || DEFAULT_DONATION_DETAILS.clabe;
+  const beneficiary = import.meta.env.VITE_DONATION_BENEFICIARY?.trim() || DEFAULT_DONATION_DETAILS.beneficiary;
+  const institution = import.meta.env.VITE_DONATION_INSTITUTION?.trim() || DEFAULT_DONATION_DETAILS.institution;
+  const concept = import.meta.env.VITE_DONATION_CONCEPT?.trim() || DEFAULT_DONATION_DETAILS.concept;
+
   if (!/^\d{18}$/.test(clabe) || !beneficiary || !institution) {
     return {
       details: null,
@@ -25,8 +30,5 @@ export function getDonationDetails(): DonationConfiguration {
     };
   }
 
-  return {
-    details: { clabe, beneficiary, institution, concept },
-    error: null,
-  };
+  return { details: { clabe, beneficiary, institution, concept }, error: null };
 }

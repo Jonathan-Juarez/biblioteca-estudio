@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import { Copy, Heart } from 'lucide-react';
 import { ContainerFormat } from '../../../../core/components/ContainerFormat';
 import { getDonationDetails } from '../../../../core/utils/donation_details';
@@ -7,7 +7,6 @@ export function DonationPage() {
   const donation = getDonationDetails();
   const donationDetails = donation.details;
   const [copyStatus, setCopyStatus] = useState('');
-  useEffect(() => { document.title = 'Aportaciones voluntarias | Biblioteca de Estudio'; }, []);
 
   async function copyClabe(clabe: string) {
     if (!navigator.clipboard) {
