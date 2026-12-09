@@ -1,0 +1,74 @@
+import { useEffect, useState } from 'react';
+import { BrowserRouter, Routes, Route, Outlet, Navigate } from 'react-router-dom';
+import { SideBarFormat } from './core/components/SideBarFormat';
+import { BottomBarFormat } from './core/components/BottomBarFormat';
+import { settingsLocalSource } from './features/settings/data/sources/settings_local_source';
+import { AiDrawer } from './features/ai/presentation/components/AiDrawer';
+import { BiblePage } from './features/bible/presentation/pages/BiblePage';
+import { DictionaryPage } from './features/dictionary/presentation/pages/DictionaryPage';
+import { FeJesusPage } from './features/fe_jesus/presentation/pages/FeJesusPage';
+import { HimnarioPage } from './features/himnario/presentation/pages/HimnarioPage';
+import { LessonPage } from './features/lesson/presentation/pages/LessonPage';
+import { MaterialApoyoPage } from './features/material_apoyo/presentation/pages/MaterialApoyoPage';
+import { ProjectorPage } from './features/projector/presentation/pages/ProjectorPage';
+import { SettingsPage } from './features/settings/presentation/pages/SettingsPage';
+import { DonationPage } from './features/landing/presentation/pages/DonationPage';
+import { LegalPage } from './features/landing/presentation/pages/LegalPage';
+import './App.css';
+
+// Shell principal con barra lateral, bottombar, atajo global de fuente y panel Uriel IA
+function AppLayout() {
+  const [aiOpen, setAiOpen] = useState(false);
+
+  useEffect(() => {
+    const onKeyDown = (e: KeyboardEvent) => {
+      const tag = (e.target as HTMLElement | null)?.tagName;
+      if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return;
+      if (e.key !== '+' && e.key !== '=' && e.key !== '-') return;
+      e.preventDefault();
+      const delta = e.key === '-' ? -2 : 2;
+      const cur = settingsLocalSource.read();
+      settingsLocalSource.write({ ...cur, fontSize: Math.max(16, Math.min(60, cur.fontSize + delta)) });
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, []);
+
+  return (
+    <div className="app-shell">
+      <SideBarFormat aiOpen={aiOpen} onToggleAi={() => setAiOpen((o) => !o)} />
+      <main className="main-content">
+        <div className="page-content"><Outlet /></div>
+      </main>
+      <AiDrawer open={aiOpen} onOpen={() => setAiOpen(true)} onClose={() => setAiOpen(false)} />
+      <BottomBarFormat aiOpen={aiOpen} onToggleAi={() => setAiOpen((o) => !o)} />
+    </div>
+  );
+}
+
+export default function App() {
+  return (
+    <BrowserRouter>
+      <Routes>
+        <Route path="/" element={<Navigate to="/app" replace />} />
+        <Route path="/donar" element={<Navigate to="/app/donar" replace />} />
+        <Route path="/privacidad" element={<Navigate to="/app/privacidad" replace />} />
+        <Route path="/terminos" element={<Navigate to="/app/terminos" replace />} />
+        <Route path="/projector" element={<ProjectorPage />} />
+        <Route path="/app" element={<AppLayout />}>
+          <Route index element={<BiblePage />} />
+          <Route path="donar" element={<DonationPage />} />
+          <Route path="privacidad" element={<LegalPage type="privacy" />} />
+          <Route path="terminos" element={<LegalPage type="terms" />} />
+          <Route path="lesson" element={<LessonPage />} />
+          <Route path="dictionary" element={<DictionaryPage />} />
+          <Route path="himnario" element={<HimnarioPage />} />
+          <Route path="fe-jesus" element={<FeJesusPage />} />
+          <Route path="material" element={<MaterialApoyoPage />} />
+          <Route path="settings" element={<SettingsPage />} />
+        </Route>
+        <Route path="*" element={<Navigate to="/app" replace />} />
+      </Routes>
+    </BrowserRouter>
+  );
+}
