@@ -29,12 +29,20 @@ const STORAGE_KEY = 'be_projector_state';
 export const projectorChannel = {
   popupRef: null as Window | null,
   openWindow(): void {
+    const isMobile = typeof window !== 'undefined' && (window.matchMedia('(pointer: coarse)').matches || window.innerWidth <= 768);
+    if (isMobile) {
+      const tab = window.open('/projector', '_blank');
+      if (!tab) window.location.assign('/projector');
+      this.popupRef = tab;
+      return;
+    }
     if (this.popupRef && !this.popupRef.closed) { this.popupRef.focus(); return; }
     const w = window.screen.availWidth || 1280;
     const h = window.screen.availHeight || 720;
     const screenApi = window as Window & { getScreenDetails?: () => Promise<{ screens: Array<{ isPrimary?: boolean; availLeft: number; availTop: number; availWidth: number; availHeight: number }> }> };
     const screensPromise = typeof screenApi.getScreenDetails === 'function' ? screenApi.getScreenDetails() : null;
     this.popupRef = window.open('/projector', 'be_projector', `popup=yes,left=0,top=0,width=${w},height=${h}`);
+    if (!this.popupRef) this.popupRef = window.open('/projector', '_blank');
     if (screensPromise) {
       void screensPromise.then((details) => {
         const target = details.screens.find((screen) => !screen.isPrimary) ?? details.screens[0];
