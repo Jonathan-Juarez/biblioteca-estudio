@@ -7,31 +7,23 @@ const MOBILE_TABS = [
   { to: '/app/himnario', label: 'Himnos', Icon: AppIcons.Himnario },
   { to: '/app/material', label: 'Material', Icon: AppIcons.Material },
   { to: '/app/donar', label: 'Donar', Icon: AppIcons.Donation },
+  { to: '/app/ai', label: 'Uriel IA', Icon: AppIcons.Ai },
 ];
 
-interface BottomBarFormatProps {
-  aiOpen: boolean;
-  onToggleAi: () => void;
-}
-
-// Barra inferior flotante móvil con las 4 acciones principales (Biblia, Lección, Himnos, Uriel IA)
-export function BottomBarFormat({ aiOpen, onToggleAi }: BottomBarFormatProps) {
+// Barra inferior flotante móvil con accesos principales y pestaña dedicada para Uriel IA
+export function BottomBarFormat() {
   return (
     <nav className="bottom-bar" aria-label="Navegación móvil">
       {MOBILE_TABS.map(({ to, label, Icon }) => (
-        <NavLink key={to} to={to} end={to === '/app'} className={({ isActive }) => `bottom-tab ${isActive && !aiOpen ? 'active' : ''}`}>
+        <NavLink key={to} to={to} end={to === '/app'} className={({ isActive }) => `bottom-tab ${isActive ? 'active' : ''}`}>
           {({ isActive }) => (
             <>
               <Icon size={18} />
-              {isActive && !aiOpen && <span>{label}</span>}
+              {isActive && <span>{label}</span>}
             </>
           )}
         </NavLink>
       ))}
-      <button type="button" onClick={onToggleAi} className={`bottom-tab bottom-tab-btn ${aiOpen ? 'active' : ''}`}>
-        <AppIcons.Ai size={18} />
-        {aiOpen && <span>Uriel IA</span>}
-      </button>
     </nav>
   );
 }

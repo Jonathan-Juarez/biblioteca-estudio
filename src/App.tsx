@@ -1,9 +1,10 @@
 import { useEffect, useState } from 'react';
-import { BrowserRouter, Routes, Route, Outlet, Navigate } from 'react-router-dom';
+import { BrowserRouter, Routes, Route, Outlet, Navigate, useLocation } from 'react-router-dom';
 import { SideBarFormat } from './core/components/SideBarFormat';
 import { BottomBarFormat } from './core/components/BottomBarFormat';
 import { settingsLocalSource } from './features/settings/data/sources/settings_local_source';
 import { AiDrawer } from './features/ai/presentation/components/AiDrawer';
+import { AiPage } from './features/ai/presentation/pages/AiPage';
 import { BiblePage } from './features/bible/presentation/pages/BiblePage';
 import { DictionaryPage } from './features/dictionary/presentation/pages/DictionaryPage';
 import { FeJesusPage } from './features/fe_jesus/presentation/pages/FeJesusPage';
@@ -19,6 +20,8 @@ import './App.css';
 // Shell principal con barra lateral, bottombar, atajo global de fuente y panel Uriel IA
 function AppLayout() {
   const [aiOpen, setAiOpen] = useState(false);
+  const { pathname } = useLocation();
+  const isAiPage = pathname === '/app/ai';
 
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
@@ -36,12 +39,12 @@ function AppLayout() {
 
   return (
     <div className="app-shell">
-      <SideBarFormat aiOpen={aiOpen} onToggleAi={() => setAiOpen((o) => !o)} />
+      <SideBarFormat />
       <main className="main-content">
         <div className="page-content"><Outlet /></div>
       </main>
-      <AiDrawer open={aiOpen} onOpen={() => setAiOpen(true)} onClose={() => setAiOpen(false)} />
-      <BottomBarFormat aiOpen={aiOpen} onToggleAi={() => setAiOpen((o) => !o)} />
+      {!isAiPage && <AiDrawer open={aiOpen} onOpen={() => setAiOpen(true)} onClose={() => setAiOpen(false)} />}
+      <BottomBarFormat />
     </div>
   );
 }
@@ -65,6 +68,7 @@ export default function App() {
           <Route path="himnario" element={<HimnarioPage />} />
           <Route path="fe-jesus" element={<FeJesusPage />} />
           <Route path="material" element={<MaterialApoyoPage />} />
+          <Route path="ai" element={<AiPage />} />
           <Route path="settings" element={<SettingsPage />} />
         </Route>
         <Route path="*" element={<Navigate to="/app" replace />} />

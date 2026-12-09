@@ -19,13 +19,8 @@ const SECONDARY_ITEMS = [
   { to: '/app/terminos', label: 'Términos', Icon: AppIcons.Terms },
 ];
 
-interface SideBarFormatProps {
-  aiOpen: boolean;
-  onToggleAi: () => void;
-}
-
-// Sidebar responsivo: principales (Biblia, ES, Himnario, Uriel IA) seguidos de secundarios
-export function SideBarFormat({ aiOpen, onToggleAi }: SideBarFormatProps) {
+// Sidebar responsivo: principales (Biblia, ES, Himnario, Material, Uriel IA en móvil) seguidos de secundarios
+export function SideBarFormat() {
   const [collapsed, setCollapsed] = useState(() => (typeof window !== 'undefined' ? window.innerWidth <= 1024 : false));
   const [mobileOpen, setMobileOpen] = useState(false);
 
@@ -59,10 +54,10 @@ export function SideBarFormat({ aiOpen, onToggleAi }: SideBarFormatProps) {
               {(!collapsed || mobileOpen) && <span>{label}</span>}
             </NavLink>
           ))}
-          <button type="button" title="Uriel IA" onClick={() => { onToggleAi(); setMobileOpen(false); }} className={`nav-link nav-btn mobile-only-nav ${aiOpen ? 'active' : ''}`}>
+          <NavLink to="/app/ai" title="Uriel IA" onClick={() => setMobileOpen(false)} className={({ isActive }) => `nav-link mobile-only-nav ${isActive ? 'active' : ''}`}>
             <AppIcons.Ai size={18} />
             {(!collapsed || mobileOpen) && <span>Uriel IA</span>}
-          </button>
+          </NavLink>
           <hr className="divider" />
           {SECONDARY_ITEMS.map(({ to, label, Icon }) => (
             <NavLink key={to} to={to} title={label} onClick={() => setMobileOpen(false)} className={({ isActive }) => `nav-link ${isActive ? 'active' : ''}`}>
