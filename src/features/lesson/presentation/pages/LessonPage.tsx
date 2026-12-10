@@ -1,5 +1,6 @@
 import { useState, type MouseEvent } from 'react';
 import { ContainerFormat } from '../../../../core/components/ContainerFormat';
+import { SnackBarFormat } from '../../../../core/components/SnackBarFormat';
 import { VersePreviewDialog } from '../../../../core/components/VersePreviewDialog';
 import { resolveBibleReference, type ResolvedReference } from '../../../../core/utils/bible_reference';
 import { useLesson } from '../hooks/useLesson';
@@ -68,7 +69,6 @@ export function LessonPage() {
       <VersePreviewDialog reference={versePreview} onClose={() => setVersePreview(null)} />
 
       <ContainerFormat>
-        {error && <p className="status-badge">{error}</p>}
         {isLoading && !data.dayContent && <p>Cargando lección...</p>}
         {data.dayContent && (
           <article className="lesson-content" onClick={handleLessonClick}>
@@ -91,6 +91,7 @@ export function LessonPage() {
           </article>
         )}
       </ContainerFormat>
+      <SnackBarFormat message={error ?? ''} type="error" />
     </>
   );
 }

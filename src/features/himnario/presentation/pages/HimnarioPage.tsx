@@ -2,6 +2,7 @@ import { useCallback, useEffect, useRef, useState, type FormEvent } from 'react'
 import { ChevronDown, FileText, Link2, MonitorPlay, Pause, Play, RotateCcw, Volume2 } from 'lucide-react';
 import { ContainerFormat } from '../../../../core/components/ContainerFormat';
 import { SearchableSelect } from '../../../../core/components/SearchableSelect';
+import { SnackBarFormat } from '../../../../core/components/SnackBarFormat';
 import { projectorChannel, type ProjectorVideoStatus } from '../../../../core/realtime/projector_channel';
 import type { Hymn, HymnVideoSelection } from '../../domain/entities/Hymn';
 import { useHymnLibrary } from '../hooks/useHymnLibrary';
@@ -231,9 +232,6 @@ export function HimnarioPage() {
           </div>
         )}
       </div>
-      {(error || videoFormError || videoStatus.error) && (
-        <p className="hymn-error" role="alert">{error || videoFormError || videoStatus.error}</p>
-      )}
       {isVideoProjected && (
         <div className="row-gap hymn-video-controls">
           <button type="button" className="btn-secondary" aria-label={videoStatus.isPlaying ? 'Pausar video' : 'Reproducir video'} onClick={() => projectorChannel.sendVideoCommand({ action: videoStatus.isPlaying ? 'pause' : 'play' })}>
@@ -254,7 +252,6 @@ export function HimnarioPage() {
           <form className="modal-card" onClick={(event) => event.stopPropagation()} onSubmit={handleSaveVideo}>
             <h3>Enlace del video de YouTube</h3>
             <input autoFocus type="url" className="form-input" placeholder="https://www.youtube.com/watch?v=..." value={videoUrlDraft} onChange={(event) => setVideoUrlDraft(event.target.value)} />
-            {videoFormError && <p className="hymn-error" role="alert">{videoFormError}</p>}
             <div className="row-end">
               <button type="button" className="btn-secondary" onClick={() => setVideoDialogOpen(false)}>Cancelar</button>
               <button type="submit" className="btn-primary">Guardar enlace</button>
@@ -281,6 +278,7 @@ export function HimnarioPage() {
           </div>
         ) : <p>{isLoading ? 'Cargando himnario...' : 'No hay himnos disponibles.'}</p>}
       </ContainerFormat>
+      <SnackBarFormat message={error || videoFormError || videoStatus.error || ''} type="error" onClose={() => setVideoFormError(null)} />
     </>
   );
 }

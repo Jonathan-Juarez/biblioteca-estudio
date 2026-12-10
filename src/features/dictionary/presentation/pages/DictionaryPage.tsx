@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { ContainerFormat } from '../../../../core/components/ContainerFormat';
+import { SnackBarFormat } from '../../../../core/components/SnackBarFormat';
 import { VersePreviewDialog } from '../../../../core/components/VersePreviewDialog';
 import { resolveBibleReference, type ResolvedReference } from '../../../../core/utils/bible_reference';
 import { useDictionary } from '../hooks/useDictionary';
@@ -40,7 +41,6 @@ export function DictionaryPage() {
       <VersePreviewDialog reference={versePreview} onClose={() => setVersePreview(null)} />
 
       <ContainerFormat>
-        {error && <p className="status-badge">{error}</p>}
         {isLoading && <p>Cargando términos...</p>}
         {!isLoading && (
           <div className="col-gap">
@@ -62,6 +62,7 @@ export function DictionaryPage() {
           </div>
         )}
       </ContainerFormat>
+      <SnackBarFormat message={error ?? ''} type="error" />
     </>
   );
 }

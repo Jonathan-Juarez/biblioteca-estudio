@@ -1,6 +1,7 @@
 import { useEffect, useState, type FormEvent } from 'react';
 import { ChevronLeft, ChevronRight, FolderPlus, Pencil, Plus, Tags, Trash2, X } from 'lucide-react';
 import { ContainerFormat } from '../../../../core/components/ContainerFormat';
+import { SnackBarFormat } from '../../../../core/components/SnackBarFormat';
 import { httpGetJson } from '../../../../core/network/http_client';
 import { materialLocalSource, type MaterialCategory, type MaterialItem } from '../../data/sources/material_local_source';
 
@@ -236,7 +237,6 @@ export function MaterialApoyoPage() {
                 <button type="button" className="btn-secondary" onClick={createCategory}><FolderPlus size={15} /><span>Crear y usar</span></button>
               </div>
             )}
-            {categoryError && !manageCategoriesOpen && <p className="material-error" role="alert">{categoryError}</p>}
             <textarea className="lesson-note-box" placeholder="Contenido..." value={form.content} onChange={(event) => setForm({ ...form, content: event.target.value })} required />
             <div className="row-end">
               <button type="button" className="btn-secondary" onClick={() => setModalOpen(false)}>Cancelar</button>
@@ -289,7 +289,6 @@ export function MaterialApoyoPage() {
                   </div>
                 </div>
               )}
-              {categoryError && manageCategoriesOpen && <p className="material-error" role="alert">{categoryError}</p>}
             </div>
             <div className="row-end"><button type="button" className="btn-secondary" onClick={() => setManageCategoriesOpen(false)}>Cerrar</button></div>
           </div>
@@ -317,6 +316,7 @@ export function MaterialApoyoPage() {
           </div>
         ) : <p>No hay materiales en esta categoría.</p>}
       </ContainerFormat>
+      <SnackBarFormat message={categoryError ?? ''} type="error" onClose={() => setCategoryError(null)} />
     </>
   );
 }
