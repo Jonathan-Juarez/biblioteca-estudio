@@ -1,5 +1,7 @@
 /* Shell principal de be-web con sidebar flotante, bottombar móvil y clamp() */
-.app-shell { display: flex; min-height: 100vh; background-color: var(--bg-primary); }
+.app-shell { display: flex; min-height: 100dvh; background-color: var(--bg-primary); }
+.app-shell:has(.ai-page) { height: 100dvh; min-height: 0; overflow: hidden; }
+.main-content:has(.ai-page) { height: 100%; overflow: hidden; }
 
 .sidebar-fab {
   position: fixed;
@@ -157,7 +159,6 @@
 .material-category-row { margin: 0; }
 .material-category-row > .row-gap, .material-category-row > .row-between { width: 100%; }
 .material-category-row .form-input { flex: 1; min-width: 0; width: auto; }
-.material-error { color: #ef4444; font-size: 0.875rem; }
 .lesson-selectors { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin-bottom: 16px; }
 .bible-compare-desktop { display: flex; }
 .bible-compare-split { display: none; }
@@ -174,7 +175,6 @@
 .tools-item { text-decoration: none; }
 .hymn-video-controls { margin: 0 0 16px; }
 .hymn-video-controls input[type="range"] { flex: 1 1 100px; min-width: 70px; }
-.hymn-error { margin: 0 0 14px; color: #ef4444; font-size: clamp(0.85rem, 1.1vw, 1rem); }
 
 /* Panel derecho persistente de Uriel IA y tarjetas de pregunta */
 .ai-fab {
@@ -213,8 +213,8 @@
 }
 
 .ai-messages { flex: 1; min-height: 0; overflow-y: auto; display: flex; flex-direction: column; gap: 10px; padding-right: 4px; }
-.ai-page { display: flex; flex-direction: column; gap: 10px; height: calc(100dvh - 96px); }
-.page-content:has(.ai-page) { padding-bottom: 0; }
+.ai-page { display: flex; flex-direction: column; gap: 10px; height: 100%; min-height: 0; }
+.page-content:has(.ai-page) { height: 100%; padding-bottom: 0; }
 .ai-drawer-support { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding-top: 10px; border-top: 1px solid var(--border-color); color: var(--text-secondary); font-size: 0.82rem; }
 .ai-drawer-donate { flex-shrink: 0; }
 .ai-msg { padding: 10px 12px; border-radius: var(--radius-sm); background-color: var(--bg-primary); border: 1px solid var(--border-subtle); }
@@ -296,9 +296,9 @@
   .sidebar-floating.collapsed .nav-link span { display: inline; }
   .sidebar-floating.mobile-open { transform: translateX(0); }
   .main-content { padding: 14px 14px 96px; }
+  .main-content:has(.ai-page) { padding: 14px 14px 86px; }
   .page-header, .bible-appbar { padding-left: 50px; min-height: 40px; }
   .ai-fab, .ai-drawer, .ai-drawer-backdrop { display: none; }
-  .ai-page { height: calc(100dvh - 110px); }
   .ai-page .page-header { margin-bottom: 0; }
   .bible-compare-split { height: calc(100dvh - 210px); }
   .lesson-selectors { grid-template-columns: 1fr; gap: 8px; }

@@ -4,7 +4,7 @@ import { AiChatBody } from '../components/AiDrawer';
 
 // Pantalla dedicada de Uriel IA (usada en móvil y accesible en /app/ai)
 export function AiPage() {
-  const { data, isLoading, error, sendMessage, clearHistory } = useAi();
+  const { data, isLoading, error, sendMessage, clearHistory, clearError } = useAi();
 
   return (
     <div className="ai-page">
@@ -14,7 +14,7 @@ export function AiPage() {
           <Trash2 size={14} />
         </button>
       </div>
-      <AiChatBody data={data} isLoading={isLoading} error={error} onSend={sendMessage} />
+      <AiChatBody data={data} isLoading={isLoading} error={error} onSend={sendMessage} onClearError={clearError} />
     </div>
   );
 }

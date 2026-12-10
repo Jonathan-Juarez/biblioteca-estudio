@@ -1,6 +1,7 @@
 import { useState, type FormEvent } from 'react';
 import { Send, Sparkles, Trash2, X } from 'lucide-react';
 import { DonationAction } from '../../../../core/components/DonationAction';
+import { SnackBarFormat } from '../../../../core/components/SnackBarFormat';
 import { useAi } from '../hooks/useAi';
 import type { ChatMessage } from '../../data/sources/ai_remote_source';
 
@@ -9,11 +10,12 @@ interface AiChatBodyProps {
   isLoading: boolean;
   error: string | null;
   onSend: (text: string) => void;
+  onClearError?: () => void;
   onDonateClick?: () => void;
 }
 
 // Cuerpo compartido de conversación para el drawer de escritorio y la pantalla móvil
-export function AiChatBody({ data, isLoading, error, onSend, onDonateClick }: AiChatBodyProps) {
+export function AiChatBody({ data, isLoading, error, onSend, onClearError, onDonateClick }: AiChatBodyProps) {
   const [prompt, setPrompt] = useState('');
 
   const handleSubmit = (e: FormEvent) => {
@@ -27,7 +29,6 @@ export function AiChatBody({ data, isLoading, error, onSend, onDonateClick }: Ai
   return (
     <>
       <div className="ai-messages">
-        {error && <p className="status-badge">{error}</p>}
         {data.length === 0 && <p>Pregúntame sobre el pasaje o la lección de esta semana.</p>}
         {data.map((m, idx) => (
           <div key={idx} className={`ai-msg ${m.role}`}>
@@ -44,6 +45,7 @@ export function AiChatBody({ data, isLoading, error, onSend, onDonateClick }: Ai
         <input type="text" className="form-input ai-input" placeholder="Pregunta a Uriel..." value={prompt} disabled={isLoading} onChange={(e) => setPrompt(e.target.value)} />
         <button type="submit" className="btn-primary" disabled={isLoading}><Send size={15} /></button>
       </form>
+      <SnackBarFormat message={error ?? ''} type="error" onClose={onClearError} />
     </>
   );
 }
@@ -56,7 +58,7 @@ interface AiDrawerProps {
 
 // Panel lateral derecho en desktop/tablet (con botón flotante)
 export function AiDrawer({ open, onOpen, onClose }: AiDrawerProps) {
-  const { data, isLoading, error, sendMessage, clearHistory } = useAi();
+  const { data, isLoading, error, sendMessage, clearHistory, clearError } = useAi();
 
   if (!open) {
     return (
@@ -77,7 +79,7 @@ export function AiDrawer({ open, onOpen, onClose }: AiDrawerProps) {
             <button type="button" aria-label="Cerrar Uriel IA" className="sidebar-toggle" onClick={onClose}><X size={16} /></button>
           </div>
         </div>
-        <AiChatBody data={data} isLoading={isLoading} error={error} onSend={sendMessage} onDonateClick={onClose} />
+        <AiChatBody data={data} isLoading={isLoading} error={error} onSend={sendMessage} onClearError={clearError} onDonateClick={onClose} />
       </aside>
     </>
   );

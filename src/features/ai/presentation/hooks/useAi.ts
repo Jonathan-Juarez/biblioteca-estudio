@@ -30,5 +30,7 @@ export function useAi() {
     aiLocalSource.clearHistory();
   }, []);
 
-  return { data, isLoading, error, sendMessage, clearHistory };
+  const clearError = useCallback(() => setError(null), []);
+
+  return { data, isLoading, error, sendMessage, clearHistory, clearError };
 }
