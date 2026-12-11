@@ -1,0 +1,19 @@
+{
+  "name": "Biblioteca de Estudio",
+  "short_name": "Biblioteca de Estudio",
+  "description": "Lee, consulta lecciones y organiza tu estudio bíblico con Biblioteca de Estudio.",
+  "start_url": "/app",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#0d1117",
+  "theme_color": "#0d1117",
+  "lang": "es",
+  "icons": [
+    {
+      "src": "/logo.png",
+      "sizes": "256x256",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}
