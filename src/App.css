@@ -202,7 +202,7 @@
   height: calc(100vh - clamp(24px, 4vw, 40px));
   width: clamp(280px, 26vw, 360px);
   flex-shrink: 0;
-  z-index: 45;
+  z-index: 60;
   background-color: var(--bg-secondary);
   border: 1px solid var(--border-color);
   border-radius: 16px;
@@ -210,7 +210,10 @@
   display: flex;
   flex-direction: column;
   gap: 10px;
+  box-shadow: -8px 0 28px rgba(0, 0, 0, 0.24);
+  animation: drawerSlideIn 0.18s ease-out;
 }
+@keyframes drawerSlideIn { from { transform: translateX(24px); opacity: 0; } to { transform: translateX(0); opacity: 1; } }
 
 .ai-messages { flex: 1; min-height: 0; overflow-y: auto; display: flex; flex-direction: column; gap: 10px; padding-right: 4px; }
 .ai-page { display: flex; flex-direction: column; gap: 10px; height: 100%; min-height: 0; }
@@ -222,6 +225,10 @@
 .ai-msg p { white-space: pre-wrap; color: var(--text-primary); font-size: 0.88rem; }
 .ai-input { min-width: 0; flex: 1; }
 .question-card { padding: 14px; margin: 16px 0; border-radius: var(--radius-md); background-color: var(--bg-primary); border: 1px solid var(--border-color); display: flex; flex-direction: column; gap: 10px; }
+.verse-hint-banner { flex-direction: row; flex-wrap: wrap; gap: clamp(8px, 2vw, 14px); }
+.verse-hint-banner p { flex: 1 1 220px; font-size: clamp(0.84rem, 1.1vw, 0.94rem); }
+.verse-options-actions { flex-wrap: wrap; gap: clamp(8px, 2vw, 12px); }
+.verse-options-actions > .row-gap { flex-wrap: wrap; }
 
 @media (max-width: 1024px) {
   .bible-compare-desktop { display: none; }
@@ -249,7 +256,8 @@
   }
 }
 
-.mobile-menu-fab, .drawer-backdrop, .mobile-only-btn, .mobile-only-nav { display: none; }
+.drawer-backdrop { position: fixed; inset: 0; background-color: rgba(0, 0, 0, 0.45); z-index: 48; }
+.mobile-menu-fab, .mobile-only-btn, .mobile-only-nav { display: none; }
 
 @media (max-width: 600px) {
   .material-toolbar-grid { grid-template-areas: "title add" "selectors selectors"; padding-left: 50px; }
@@ -276,7 +284,6 @@
     cursor: pointer;
     box-shadow: 0 4px 14px rgba(0, 0, 0, 0.2);
   }
-  .drawer-backdrop { position: fixed; inset: 0; background-color: rgba(0, 0, 0, 0.45); z-index: 48; }
   .sidebar-floating, .sidebar-floating.collapsed {
     position: fixed;
     top: 0;

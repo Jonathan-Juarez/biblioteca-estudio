@@ -4,6 +4,7 @@ import { Volume2, Square, MonitorPlay, ChevronLeft, ChevronRight, MoreHorizontal
 import { ContainerFormat } from '../../../../core/components/ContainerFormat';
 import { SnackBarFormat } from '../../../../core/components/SnackBarFormat';
 import { projectorChannel } from '../../../../core/realtime/projector_channel';
+import { appStorage } from '../../../../core/storage/app_storage';
 import { BIBLE_VERSIONS, getVersionTestamentWarning } from '../../../../core/utils/bible_constants';
 import { resolveBibleReference } from '../../../../core/utils/bible_reference';
 import { HIGHLIGHT_PALETTE, resolveHighlightHex } from '../../../../core/utils/highlight_colors';
@@ -29,6 +30,7 @@ export function BiblePage() {
   const [studyModal, setStudyModal] = useState(false);
   const [verseOptionsNum, setVerseOptionsNum] = useState<number | null>(null);
   const [noteDraft, setNoteDraft] = useState('');
+  const [showVerseHint, setShowVerseHint] = useState(() => !appStorage.getJson('be_verse_hint_seen', false));
   const [toast, setToast] = useState<{ message: string; type: 'success' | 'error' | 'warning' | 'info' }>({ message: '', type: 'info' });
   const notify = useCallback((message: string, type: 'success' | 'error' | 'warning' | 'info' = 'info') => setToast({ message, type }), []);
   const [activeTheme, setActiveTheme] = useState<{ theme: BibleTheme; idx: number } | null>(null);
@@ -371,12 +373,19 @@ export function BiblePage() {
               <button type="button" title="Quitar color" aria-label="Quitar color" className="btn-secondary" onClick={() => { toggleHighlight(verseOptionsNum, null); notify('Color quitado.', 'info'); }}><Eraser size={15} /></button>
             </div>
             <textarea className="lesson-note-box" placeholder="Escribe una nota para este versículo..." value={noteDraft} onChange={(e) => setNoteDraft(e.target.value)} />
-            <div className="row-between">
-              <button type="button" className="btn-secondary" onClick={() => {
-                const vText = chapter?.verses.find((v) => v.number === verseOptionsNum)?.text ?? '';
-                navigator.clipboard?.writeText(`${chapter?.bookName} ${data.selectedChapter}:${verseOptionsNum} — ${vText}`);
-                notify('Versículo copiado.', 'success');
-              }}><Copy size={14} /><span>Copiar</span></button>
+            <div className="row-between verse-options-actions">
+              <div className="row-gap">
+                <button type="button" className="btn-secondary" onClick={() => {
+                  const vText = chapter?.verses.find((v) => v.number === verseOptionsNum)?.text ?? '';
+                  navigator.clipboard?.writeText(`${chapter?.bookName} ${data.selectedChapter}:${verseOptionsNum} — ${vText}`);
+                  notify('Versículo copiado.', 'success');
+                }}><Copy size={14} /><span>Copiar</span></button>
+                <button type="button" className="btn-secondary" onClick={() => {
+                  const verse = chapter?.verses.find((v) => v.number === verseOptionsNum);
+                  if (verse) { projectActiveVerse(verse); projectorChannel.openWindow(); }
+                  setVerseOptionsNum(null);
+                }}><MonitorPlay size={14} /><span>Proyectar</span></button>
+              </div>
               <div className="row-gap">
                 <button type="button" className="btn-secondary" onClick={() => setVerseOptionsNum(null)}>Cerrar</button>
                 <button type="button" className="btn-primary" onClick={() => { saveVerseNote(verseOptionsNum, noteDraft); setVerseOptionsNum(null); notify('Nota guardada.', 'success'); }}>Guardar nota</button>
@@ -411,6 +420,12 @@ export function BiblePage() {
       <SnackBarFormat message={error || toast.message} type={error ? 'error' : toast.type} />
 
       <ContainerFormat variant="flat">
+        {showVerseHint && (
+          <div className="question-card row-between verse-hint-banner mb-20">
+            <p>Nota: Haz doble toque en un versículo para resaltarlo, agregar una nota o proyectarlo.</p>
+            <button type="button" className="btn-primary" onClick={() => { appStorage.setJson('be_verse_hint_seen', true); setShowVerseHint(false); }}>Entendido</button>
+          </div>
+        )}
         {isLoading && !chapter && <p>Cargando capítulo...</p>}
         {chapter && !data.compareChapterData && (
           <div className="bible-verses" onTouchStart={handleTouchStart} onTouchEnd={handleTouchEnd}>
