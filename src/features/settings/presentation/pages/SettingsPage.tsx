@@ -1,8 +1,9 @@
 import { useRef, useState, type ChangeEvent } from 'react';
-import { Download, Eye, EyeOff, Image, Info, Upload } from 'lucide-react';
+import { Download, Eye, EyeOff, Image, Info, Monitor, Upload } from 'lucide-react';
 import { ContainerFormat } from '../../../../core/components/ContainerFormat';
 import { SnackBarFormat } from '../../../../core/components/SnackBarFormat';
 import { speechService } from '../../../../core/audio/speech_service';
+import { projectorChannel, type ProjectorScreen } from '../../../../core/realtime/projector_channel';
 import { BIBLE_VERSIONS } from '../../../../core/utils/bible_constants';
 import { localBackupSource, type LocalBackup } from '../../../backup/data/sources/local_backup_source';
 import { BackgroundsDialog } from '../components/BackgroundsDialog';
@@ -18,6 +19,11 @@ export function SettingsPage() {
   const [toastType, setToastType] = useState<'success' | 'error'>('success');
   const [showGeminiKey, setShowGeminiKey] = useState(false);
   const [backupPreview, setBackupPreview] = useState<{ backup: LocalBackup; name: string; count: number } | null>(null);
+  const [screens, setScreens] = useState<ProjectorScreen[]>(() => {
+    const saved = projectorChannel.getSavedScreen();
+    return saved ? [saved] : [];
+  });
+  const [selectedScreenId, setSelectedScreenId] = useState(() => projectorChannel.getSavedScreen()?.id ?? '');
   const backupInput = useRef<HTMLInputElement>(null);
   const nextTheme = data.theme === 'dark' ? 'light' : 'dark';
   const voices = speechService.getVoices();
@@ -70,6 +76,18 @@ export function SettingsPage() {
     }
   };
 
+  const detectProjectorScreens = async () => {
+    try {
+      const detected = await projectorChannel.detectScreens();
+      setScreens(detected);
+      const saved = projectorChannel.getSavedScreen();
+      setSelectedScreenId(saved?.id ?? detected[0]?.id ?? '');
+      notify(`Se detectaron ${detected.length} pantalla(s).`);
+    } catch (err) {
+      notify(err instanceof Error ? err.message : 'No se pudieron detectar pantallas.', 'error');
+    }
+  };
+
   return (
     <>
       <div className="page-header"><h2>Configuración</h2></div>
@@ -80,7 +98,7 @@ export function SettingsPage() {
         onClose={() => setBgModal(false)}
       />
       <LegalDialogs type={legalModal} onClose={() => setLegalModal(null)} />
-      <SnackBarFormat message={error || toast} type={error ? 'error' : toastType} />
+      <SnackBarFormat message={error || toast} type={error ? 'error' : toastType} onClose={() => setToast('')} />
       <input ref={backupInput} type="file" accept="application/json,.json" hidden onChange={previewBackup} />
       {backupPreview && (
         <div className="modal-backdrop" onClick={() => setBackupPreview(null)}>
@@ -164,6 +182,30 @@ export function SettingsPage() {
                 {showGeminiKey ? <EyeOff size={16} /> : <Eye size={16} />}
               </button>
             </div>
+          </div>
+          <hr className="divider" />
+          <div className="col-gap">
+            <div className="row-between">
+              <h4>Pantalla de proyección</h4>
+              <button type="button" className="btn-secondary" onClick={() => void detectProjectorScreens()}>
+                <Monitor size={15} /><span>Detectar</span>
+              </button>
+            </div>
+            {screens.length > 0 && (
+              <select
+                aria-label="Pantalla de proyección"
+                className="form-select"
+                value={selectedScreenId}
+                onChange={(e) => {
+                  const next = screens.find((s) => s.id === e.target.value) ?? null;
+                  setSelectedScreenId(e.target.value);
+                  projectorChannel.saveScreen(next);
+                  if (next) notify(`Proyector asignado a ${next.label}.`);
+                }}
+              >
+                {screens.map((s) => <option key={s.id} value={s.id}>{s.label}</option>)}
+              </select>
+            )}
           </div>
           <hr className="divider" />
           <h4>Sistema</h4>
