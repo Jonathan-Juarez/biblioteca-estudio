@@ -8,7 +8,7 @@ import { useProjector } from '../hooks/useProjector';
 
 // Vista independiente de proyección con Web Lock, overlay de 1 gesto y animación
 export function ProjectorPage() {
-  const { data } = useProjector();
+  const { data, stepSlide } = useProjector();
   const contentRef = useRef<HTMLParagraphElement>(null);
   const touchStart = useRef<{ x: number; y: number } | null>(null);
   const [videoElement, setVideoElement] = useState<HTMLElement | null>(null);
@@ -43,8 +43,8 @@ export function ProjectorPage() {
 
     const onKeyDown = (e: KeyboardEvent) => {
       if (e.ctrlKey || e.metaKey || e.altKey || e.key === 'F11') return;
-      if (e.key === 'ArrowRight' || e.key === 'ArrowDown') { e.preventDefault(); projectorChannel.sendCommand('next'); }
-      else if (e.key === 'ArrowLeft' || e.key === 'ArrowUp') { e.preventDefault(); projectorChannel.sendCommand('prev'); }
+      if (e.key === 'ArrowRight' || e.key === 'ArrowDown') { e.preventDefault(); stepSlide(1); }
+      else if (e.key === 'ArrowLeft' || e.key === 'ArrowUp') { e.preventDefault(); stepSlide(-1); }
       else if (e.key.toLowerCase() === 'b') setIsBlackout((value) => !value);
       else if (e.key === '+') setBaseSize((value) => value + 4);
       else if (e.key === '-') setBaseSize((value) => Math.max(24, value - 4));
@@ -66,7 +66,7 @@ export function ProjectorPage() {
       window.removeEventListener('beforeunload', onBeforeUnload);
       document.removeEventListener('fullscreenchange', onFullscreen);
     };
-  }, [toggleFullscreen]);
+  }, [toggleFullscreen, stepSlide]);
 
   // En escritorio, el primer clic o tecla dentro de /projector activa pantalla completa
   useEffect(() => {
@@ -106,7 +106,7 @@ export function ProjectorPage() {
     const dx = t.clientX - start.x;
     const dy = t.clientY - start.y;
     if (Math.abs(dx) < 55 || Math.abs(dx) < Math.abs(dy) * 1.4) return;
-    projectorChannel.sendCommand(dx < 0 ? 'next' : 'prev');
+    stepSlide(dx < 0 ? 1 : -1);
   };
 
   const hasSlides = Boolean(data.slideCurrent && data.slideTotal && data.slideTotal > 0);
@@ -162,9 +162,9 @@ export function ProjectorPage() {
       {hasSlides && (
         <div className="projector-progress-wrap">
           <div className="row-gap">
-            <button type="button" aria-label="Diapositiva anterior" className="projector-nav-btn" onClick={() => projectorChannel.sendCommand('prev')}><ChevronLeft size={16} /></button>
+            <button type="button" aria-label="Diapositiva anterior" className="projector-nav-btn" onClick={() => stepSlide(-1)}><ChevronLeft size={16} /></button>
             <span className="projector-slide-num">{data.slideCurrent} / {data.slideTotal}</span>
-            <button type="button" aria-label="Diapositiva siguiente" className="projector-nav-btn" onClick={() => projectorChannel.sendCommand('next')}><ChevronRight size={16} /></button>
+            <button type="button" aria-label="Diapositiva siguiente" className="projector-nav-btn" onClick={() => stepSlide(1)}><ChevronRight size={16} /></button>
           </div>
         </div>
       )}

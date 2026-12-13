@@ -1,7 +1,7 @@
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { PROJECTOR_STORAGE_KEY, projectorChannel, type ProjectorPayload } from '../../../../core/realtime/projector_channel';
 
-// Hook para escuchar eventos de proyección en /projector con respaldo en storage
+// Hook para escuchar eventos de proyección en /projector con navegación autónoma de diapositivas
 export function useProjector() {
   const [data, setData] = useState<ProjectorPayload>(() => projectorChannel.getLatest());
 
@@ -17,5 +17,17 @@ export function useProjector() {
     };
   }, []);
 
-  return { data };
+  const stepSlide = useCallback((delta: number) => {
+    if (data.slides && data.slides.length > 0) {
+      const currentIdx = (data.slideCurrent ?? 1) - 1;
+      const nextIdx = Math.max(0, Math.min(currentIdx + delta, data.slides.length - 1));
+      const nextPayload: ProjectorPayload = { ...data.slides[nextIdx], slides: data.slides };
+      setData(nextPayload);
+      projectorChannel.send(nextPayload);
+      return;
+    }
+    projectorChannel.sendCommand(delta > 0 ? 'next' : 'prev');
+  }, [data]);
+
+  return { data, stepSlide };
 }

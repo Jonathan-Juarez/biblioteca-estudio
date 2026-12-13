@@ -14,6 +14,7 @@ export interface ProjectorPayload {
   slideCurrent?: number;
   slideTotal?: number;
   themeName?: string;
+  slides?: Omit<ProjectorPayload, 'slides'>[];
 }
 
 export type ProjectorCommand = 'prev' | 'next' | 'close';
