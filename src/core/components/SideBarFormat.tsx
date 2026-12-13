@@ -5,14 +5,14 @@ import { DonationAction } from './DonationAction';
 import { AppIcons } from '../theme/app_icon';
 
 const PRIMARY_ITEMS = [
-  { to: '/app', label: 'Biblia', Icon: AppIcons.Bible },
+  { to: '/app', label: 'Santa Biblia', Icon: AppIcons.Bible },
   { to: '/app/lesson', label: 'Escuela Sabática', Icon: AppIcons.Lesson },
   { to: '/app/himnario', label: 'Himnario', Icon: AppIcons.Himnario },
-  { to: '/app/material', label: 'Material', Icon: AppIcons.Material },
+  { to: '/app/material', label: 'Material de Apoyo', Icon: AppIcons.Material },
+  { to: '/app/fe-jesus', label: 'La Fe de Jesús', Icon: AppIcons.FeJesus },
 ];
 
 const SECONDARY_ITEMS = [
-  { to: '/app/fe-jesus', label: 'Fe de Jesús', Icon: AppIcons.FeJesus },
   { to: '/app/dictionary', label: 'Diccionario', Icon: AppIcons.Dictionary },
   { to: '/app/settings', label: 'Configuración', Icon: AppIcons.Settings },
   { to: '/app/legal', label: 'Privacidad y Términos', Icon: AppIcons.Privacy },

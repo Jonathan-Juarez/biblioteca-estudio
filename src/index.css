@@ -96,10 +96,12 @@ p {
 /* Clases utilitarias de distribución y espaciado */
 .page-header {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
   gap: 12px;
   margin-bottom: 20px;
+  padding-right: 48px;
 }
 
 .row-between {
@@ -972,19 +974,31 @@ body:has(.modal-backdrop, .drawer-backdrop) {
 }
 
 .chapter-pill-bar {
-  display: inline-flex;
+  position: sticky;
+  bottom: 20px;
+  z-index: 42;
+  display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 6px;
-  padding: 4px 8px;
+  margin: auto auto 0;
+  padding: 6px 10px;
   border-radius: 999px;
-  background-color: var(--bg-secondary);
-  border: 1px solid var(--border-color);
-  min-width: clamp(180px, 32vw, 260px);
+  background-color: var(--glass-bg);
+  backdrop-filter: var(--glass-blur);
+  -webkit-backdrop-filter: var(--glass-blur);
+  border: 1px solid var(--glass-border);
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.22);
+  width: clamp(240px, 40vw, 380px);
+  max-width: 100%;
 }
 
 .chapter-pill-title {
   flex: 1;
+  min-width: 0;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
   text-align: center;
   background: transparent;
   border: 0;
@@ -1047,6 +1061,7 @@ body:has(.modal-backdrop, .drawer-backdrop) {
     transform: translateX(-50%);
     bottom: 76px;
     z-index: 42;
+    margin: 0;
     width: min(92vw, 380px);
     padding: 6px 10px;
     box-shadow: 0 8px 24px rgba(0, 0, 0, 0.25);
@@ -1292,6 +1307,72 @@ body:has(.modal-backdrop, .drawer-backdrop) {
 .dl-pill-content { position: relative; z-index: 1; display: inline-flex; align-items: center; gap: 6px; }
 .dl-pill.downloading { border-color: var(--accent); color: #ffffff; cursor: wait; }
 .dl-pill.saved { background-color: var(--verse-highlight-bg); border-color: var(--accent); color: var(--accent); cursor: default; }
+
+.lesson-cover-banner {
+  width: 100%;
+  max-height: clamp(140px, 24vw, 240px);
+  object-fit: cover;
+  border-radius: var(--radius-md);
+  margin-bottom: 16px;
+}
+
+.lesson-cover-thumb {
+  width: 44px;
+  height: 60px;
+  object-fit: cover;
+  border-radius: var(--radius-sm);
+  flex-shrink: 0;
+  border: 1px solid var(--border-subtle);
+}
+
+.lesson-cover-meta {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  text-align: left;
+  gap: 3px;
+  min-width: 0;
+}
+
+.lesson-cover-meta small {
+  color: var(--text-secondary);
+  font-size: 0.78rem;
+}
+
+.lesson-cover-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(clamp(108px, 26vw, 140px), 1fr));
+  gap: clamp(10px, 2vw, 14px);
+}
+
+.lesson-book-card {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 6px;
+  padding: 8px;
+  border-radius: var(--radius-md);
+  border: 1px solid var(--border-color);
+  background-color: var(--bg-primary);
+  color: var(--text-primary);
+  text-align: left;
+  cursor: pointer;
+  transition: border-color 0.15s, background-color 0.15s;
+}
+
+.lesson-book-card:hover { background-color: var(--bg-tertiary); }
+.lesson-book-card.active { border-color: var(--accent); background-color: var(--verse-highlight-bg); }
+.lesson-book-card img { width: 100%; aspect-ratio: 2 / 3; object-fit: cover; border-radius: var(--radius-sm); }
+.lesson-book-card span {
+  font-size: clamp(0.8rem, 1vw, 0.88rem);
+  font-weight: 600;
+  line-height: 1.25;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+.lesson-book-card small { color: var(--text-secondary); font-size: 0.72rem; line-height: 1.25; }
 
 /* Tablas responsivas dentro de Escuela Sabática */
 .lesson-table-wrap {

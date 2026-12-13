@@ -6,12 +6,11 @@ const MOBILE_TABS = [
   { to: '/app', label: 'Biblia', Icon: AppIcons.Bible },
   { to: '/app/lesson', label: 'Lección', Icon: AppIcons.Lesson },
   { to: '/app/himnario', label: 'Himnos', Icon: AppIcons.Himnario },
-  { to: '/app/material', label: 'Material', Icon: AppIcons.Material },
-  { to: '/app/donar', label: 'Donar', Icon: AppIcons.Donation },
-  { to: '/app/ai', label: 'Uriel IA', Icon: AppIcons.Ai },
+  { to: '/app/material', label: 'Apoyo', Icon: AppIcons.Material },
+  { to: '/app/fe-jesus', label: 'Fe Jesús', Icon: AppIcons.FeJesus },
 ];
 
-// Barra inferior flotante móvil con los 6 accesos e indicador activo deslizante
+// Barra inferior flotante móvil con las 5 secciones principales de estudio
 export function BottomBarFormat() {
   const { pathname } = useLocation();
   const navRef = useRef<HTMLElement>(null);

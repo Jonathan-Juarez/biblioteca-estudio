@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { BrowserRouter, Routes, Route, Outlet, Navigate, useLocation } from 'react-router-dom';
+import { BrowserRouter, Routes, Route, Outlet, Navigate, useLocation, useNavigate } from 'react-router-dom';
 import { SideBarFormat } from './core/components/SideBarFormat';
 import { BottomBarFormat } from './core/components/BottomBarFormat';
 import { settingsLocalSource } from './features/settings/data/sources/settings_local_source';
@@ -21,7 +21,12 @@ import './App.css';
 function AppLayout() {
   const [aiOpen, setAiOpen] = useState(false);
   const { pathname } = useLocation();
+  const navigate = useNavigate();
   const isAiPage = pathname === '/app/ai';
+  const handleOpenAi = () => {
+    if (window.innerWidth <= 600) navigate('/app/ai');
+    else setAiOpen(true);
+  };
 
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
@@ -43,7 +48,7 @@ function AppLayout() {
       <main className="main-content">
         <div className="page-content"><Outlet /></div>
       </main>
-      {!isAiPage && <AiDrawer open={aiOpen} onOpen={() => setAiOpen(true)} onClose={() => setAiOpen(false)} />}
+      {!isAiPage && <AiDrawer open={aiOpen} onOpen={handleOpenAi} onClose={() => setAiOpen(false)} />}
       <BottomBarFormat />
       <LegalConsentDialog />
     </div>

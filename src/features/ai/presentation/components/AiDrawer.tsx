@@ -1,4 +1,4 @@
-import { useState, type FormEvent } from 'react';
+import { useEffect, useRef, useState, type FormEvent } from 'react';
 import { Send, Sparkles, Trash2, X } from 'lucide-react';
 import { DonationAction } from '../../../../core/components/DonationAction';
 import { SnackBarFormat } from '../../../../core/components/SnackBarFormat';
@@ -56,13 +56,37 @@ interface AiDrawerProps {
   onClose: () => void;
 }
 
-// Panel lateral derecho en desktop/tablet (con botón flotante)
+// Panel lateral en escritorio/tablet y FAB inteligente que se oculta al bajar scroll
 export function AiDrawer({ open, onOpen, onClose }: AiDrawerProps) {
   const { data, isLoading, error, sendMessage, clearHistory, clearError } = useAi();
+  const [fabVisible, setFabVisible] = useState(true);
+  const lastScrollRef = useRef(0);
+
+  useEffect(() => {
+    if (open) return;
+    const mainEl = document.querySelector<HTMLElement>('.main-content');
+    const getTop = () => (mainEl && mainEl.scrollTop > 0 ? mainEl.scrollTop : window.scrollY);
+    lastScrollRef.current = getTop();
+
+    const onScroll = () => {
+      const top = getTop();
+      const delta = top - lastScrollRef.current;
+      if (top <= 24 || delta < -6) setFabVisible(true);
+      else if (delta > 8) setFabVisible(false);
+      lastScrollRef.current = top;
+    };
+
+    mainEl?.addEventListener('scroll', onScroll, { passive: true });
+    window.addEventListener('scroll', onScroll, { passive: true });
+    return () => {
+      mainEl?.removeEventListener('scroll', onScroll);
+      window.removeEventListener('scroll', onScroll);
+    };
+  }, [open]);
 
   if (!open) {
     return (
-      <button type="button" aria-label="Abrir Uriel IA" className="ai-fab" onClick={onOpen}>
+      <button type="button" aria-label="Abrir Uriel IA" className={`ai-fab ${fabVisible ? '' : 'hidden'}`} onClick={onOpen}>
         <Sparkles size={18} />
       </button>
     );
