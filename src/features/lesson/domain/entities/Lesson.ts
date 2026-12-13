@@ -5,6 +5,8 @@ export interface Quarterly {
   readonly description: string;
   readonly humanDate: string;
   readonly cover?: string;
+  readonly groupName?: string;
+  readonly groupOrder?: number;
 }
 
 export interface LessonSummary {
@@ -12,6 +14,7 @@ export interface LessonSummary {
   readonly title: string;
   readonly startDate: string;
   readonly endDate: string;
+  readonly cover?: string;
 }
 
 export interface LessonDaySummary {

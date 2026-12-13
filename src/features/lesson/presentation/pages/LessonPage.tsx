@@ -1,12 +1,13 @@
 import { useState, type MouseEvent } from 'react';
 import { ContainerFormat } from '../../../../core/components/ContainerFormat';
+import { NavigationPillFormat } from '../../../../core/components/NavigationPillFormat';
 import { SnackBarFormat } from '../../../../core/components/SnackBarFormat';
 import { VersePreviewDialog } from '../../../../core/components/VersePreviewDialog';
 import { resolveBibleReference, type ResolvedReference } from '../../../../core/utils/bible_reference';
 import { useSwipeNavigation } from '../../../../core/utils/use_swipe_navigation';
 import { useLesson } from '../hooks/useLesson';
 
-const SHORT_DAYS = ['Sab', 'Dom', 'Lun', 'Mar', 'Mie', 'Jue', 'Vie'];
+const FULL_DAYS = ['Sábado', 'Domingo', 'Lunes', 'Martes', 'Miércoles', 'Jueves', 'Viernes'];
 
 // Separa el contenido principal y los comentarios de Elena G. de White
 function splitEgwHtml(html: string): { mainHtml: string; egwHtml: string } {
@@ -51,6 +52,7 @@ function splitLessonBlocks(html: string): Array<{ type: 'html' | 'question'; con
 export function LessonPage() {
   const { data, isLoading, error, notes, saveNote, selectQuarterly, selectLesson, selectDay } = useLesson();
   const [versePreview, setVersePreview] = useState<ResolvedReference | null>(null);
+  const [navTab, setNavTab] = useState<'quarterlies' | 'lessons' | 'days' | null>(null);
   const baseKey = `${data.selectedQuarterly}_${data.selectedLesson}_${data.selectedDay}`;
   const dayIdx = data.days.findIndex((d) => d.id === data.selectedDay);
   const swipe = useSwipeNavigation(
@@ -70,26 +72,67 @@ export function LessonPage() {
   const blocks = mainHtml ? splitLessonBlocks(mainHtml) : [];
   const formattedEgwHtml = egwHtml ? splitMultiRefLinks(egwHtml) : '';
 
+  const lessonIdx = data.lessons.findIndex((l) => l.id === data.selectedLesson);
+  const activeLesson = lessonIdx >= 0 ? data.lessons[lessonIdx] : null;
+  const pillTitle = dayIdx >= 0 ? `${FULL_DAYS[dayIdx] ?? data.days[dayIdx].title} · Lec. ${lessonIdx >= 0 ? lessonIdx + 1 : 1}` : 'Lección';
+
+  const groupedQuarterlies = Array.from(
+    data.quarterlies.reduce((map, q) => {
+      const key = q.groupName?.trim() || 'Otros';
+      const list = map.get(key) ?? { order: q.groupOrder ?? 999, items: [] };
+      list.items.push(q);
+      map.set(key, list);
+      return map;
+    }, new Map<string, { order: number; items: typeof data.quarterlies }>()),
+  ).sort((a, b) => a[1].order - b[1].order);
+
   return (
     <>
       <div className="page-header"><h2>Escuela Sabática</h2></div>
 
-      <div className="lesson-selectors">
-        <select aria-label="Trimestre" className="form-select" value={data.selectedQuarterly} disabled={isLoading} onChange={(e) => selectQuarterly(e.target.value)}>
-          {data.quarterlies.map((q) => <option key={q.id} value={q.id}>{q.title} ({q.humanDate})</option>)}
-        </select>
-        <select aria-label="Lección" className="form-select" value={data.selectedLesson} disabled={isLoading} onChange={(e) => selectLesson(data.selectedQuarterly, e.target.value)}>
-          {data.lessons.map((l, idx) => <option key={l.id} value={l.id}>{idx + 1}. {l.title}</option>)}
-        </select>
-      </div>
-
-      {data.days.length > 0 && (
-        <div className="day-tabs" role="tablist">
-          {data.days.map((d, idx) => (
-            <button key={d.id} type="button" role="tab" aria-selected={data.selectedDay === d.id} className={`day-tab ${data.selectedDay === d.id ? 'active' : ''}`} onClick={() => selectDay(d.id)}>
-              {SHORT_DAYS[idx] ?? d.title}
-            </button>
-          ))}
+      {navTab && (
+        <div className="modal-backdrop" onClick={() => setNavTab(null)}>
+          <div className="modal-card modal-wide" onClick={(e) => e.stopPropagation()}>
+            <div className="day-tabs nav-modal-tabs">
+              <button type="button" className={`day-tab ${navTab === 'quarterlies' ? 'active' : ''}`} onClick={() => setNavTab('quarterlies')}>Trimestre</button>
+              <button type="button" className={`day-tab ${navTab === 'lessons' ? 'active' : ''}`} onClick={() => setNavTab('lessons')}>Lección {lessonIdx >= 0 ? lessonIdx + 1 : 1}</button>
+              <button type="button" className={`day-tab ${navTab === 'days' ? 'active' : ''}`} onClick={() => setNavTab('days')}>{dayIdx >= 0 ? FULL_DAYS[dayIdx] ?? data.days[dayIdx].title : 'Día'}</button>
+            </div>
+            <div className="modal-body col-gap">
+              {navTab === 'quarterlies' && groupedQuarterlies.map(([group, info]) => (
+                <div key={group} className="col-gap">
+                  <h4>{group}</h4>
+                  <div className="lesson-cover-grid">
+                    {info.items.map((q) => (
+                      <button key={q.id} type="button" className={`lesson-book-card ${data.selectedQuarterly === q.id ? 'active' : ''}`} onClick={() => { selectQuarterly(q.id); setNavTab('lessons'); }}>
+                        {q.cover && <img src={q.cover} alt={q.title} loading="lazy" />}
+                        <span>{q.title}</span>
+                        <small>{q.humanDate}</small>
+                      </button>
+                    ))}
+                  </div>
+                </div>
+              ))}
+              {navTab === 'lessons' && (
+                <div className="lesson-cover-grid">
+                  {data.lessons.map((l, idx) => (
+                    <button key={l.id} type="button" className={`lesson-book-card ${data.selectedLesson === l.id ? 'active' : ''}`} onClick={() => { selectLesson(data.selectedQuarterly, l.id); setNavTab('days'); }}>
+                      {l.cover && <img src={l.cover} alt={l.title} loading="lazy" />}
+                      <span>{idx + 1}. {l.title}</span>
+                      <small>{l.startDate} – {l.endDate}</small>
+                    </button>
+                  ))}
+                </div>
+              )}
+              {navTab === 'days' && data.days.map((d, idx) => (
+                <button key={d.id} type="button" className={`study-row-card ${data.selectedDay === d.id ? 'active' : ''}`} onClick={() => { selectDay(d.id); setNavTab(null); }}>
+                  <span>{FULL_DAYS[idx] ?? d.title}</span>
+                  <span className="status-badge">{d.title}</span>
+                </button>
+              ))}
+            </div>
+            <div className="row-end"><button type="button" className="btn-secondary" onClick={() => setNavTab(null)}>Cerrar</button></div>
+          </div>
         </div>
       )}
 
@@ -104,6 +147,7 @@ export function LessonPage() {
           )}
           {data.dayContent && (
             <article key={baseKey} className={`lesson-content ${swipe.animClass}`} onClick={handleLessonClick}>
+            {activeLesson?.cover && <img src={activeLesson.cover} alt={activeLesson.title} loading="lazy" className="lesson-cover-banner" />}
             <h3>{data.dayContent.title}</h3>
             {data.dayContent.date && <p className="mb-20"><span className="status-badge">{data.dayContent.date}</span></p>}
             {blocks.map((b, idx) => b.type === 'question' ? (
@@ -125,6 +169,16 @@ export function LessonPage() {
           )}
         </div>
       </ContainerFormat>
+      <NavigationPillFormat
+        title={pillTitle}
+        prevLabel="Día anterior"
+        nextLabel="Día siguiente"
+        prevDisabled={dayIdx <= 0}
+        nextDisabled={dayIdx < 0 || dayIdx >= data.days.length - 1}
+        onPrev={() => { if (dayIdx > 0) selectDay(data.days[dayIdx - 1].id); }}
+        onNext={() => { if (dayIdx >= 0 && dayIdx < data.days.length - 1) selectDay(data.days[dayIdx + 1].id); }}
+        onOpen={() => setNavTab('days')}
+      />
       <SnackBarFormat message={error ?? ''} type="error" />
     </>
   );
