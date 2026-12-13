@@ -1,4 +1,7 @@
+import { appStorage } from '../../../../core/storage/app_storage';
 import type { SiteContent } from '../../domain/entities/SiteContent';
+
+const LEGAL_ACCEPTED_KEY = 'be_legal_accepted';
 
 const SITE_CONTENT: SiteContent = {
   privacySections: [
@@ -76,4 +79,6 @@ export const siteContentSource = {
   async getSiteContent(): Promise<SiteContent> {
     return SITE_CONTENT;
   },
+  isLegalAccepted(): boolean { return appStorage.getJson<boolean>(LEGAL_ACCEPTED_KEY, false); },
+  acceptLegal(): void { appStorage.setJson(LEGAL_ACCEPTED_KEY, true); },
 };

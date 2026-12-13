@@ -14,7 +14,7 @@ import { MaterialApoyoPage } from './features/material_apoyo/presentation/pages/
 import { ProjectorPage } from './features/projector/presentation/pages/ProjectorPage';
 import { SettingsPage } from './features/settings/presentation/pages/SettingsPage';
 import { DonationPage } from './features/landing/presentation/pages/DonationPage';
-import { LegalPage } from './features/landing/presentation/pages/LegalPage';
+import { LegalConsentDialog, LegalPage } from './features/landing/presentation/pages/LegalPage';
 import './App.css';
 
 // Shell principal con barra lateral, bottombar, atajo global de fuente y panel Uriel IA
@@ -26,7 +26,7 @@ function AppLayout() {
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
       const tag = (e.target as HTMLElement | null)?.tagName;
-      if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return;
+      if (e.ctrlKey || e.metaKey || e.altKey || tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return;
       if (e.key !== '+' && e.key !== '=' && e.key !== '-') return;
       e.preventDefault();
       const delta = e.key === '-' ? -2 : 2;
@@ -45,6 +45,7 @@ function AppLayout() {
       </main>
       {!isAiPage && <AiDrawer open={aiOpen} onOpen={() => setAiOpen(true)} onClose={() => setAiOpen(false)} />}
       <BottomBarFormat />
+      <LegalConsentDialog />
     </div>
   );
 }
@@ -55,14 +56,15 @@ export default function App() {
       <Routes>
         <Route path="/" element={<Navigate to="/app" replace />} />
         <Route path="/donar" element={<Navigate to="/app/donar" replace />} />
-        <Route path="/privacidad" element={<Navigate to="/app/privacidad" replace />} />
-        <Route path="/terminos" element={<Navigate to="/app/terminos" replace />} />
+        <Route path="/privacidad" element={<Navigate to="/app/legal" replace />} />
+        <Route path="/terminos" element={<Navigate to="/app/legal" replace />} />
         <Route path="/projector" element={<ProjectorPage />} />
         <Route path="/app" element={<AppLayout />}>
           <Route index element={<BiblePage />} />
           <Route path="donar" element={<DonationPage />} />
-          <Route path="privacidad" element={<LegalPage type="privacy" />} />
-          <Route path="terminos" element={<LegalPage type="terms" />} />
+          <Route path="legal" element={<LegalPage />} />
+          <Route path="privacidad" element={<Navigate to="/app/legal" replace />} />
+          <Route path="terminos" element={<Navigate to="/app/legal" replace />} />
           <Route path="lesson" element={<LessonPage />} />
           <Route path="dictionary" element={<DictionaryPage />} />
           <Route path="himnario" element={<HimnarioPage />} />

@@ -1,12 +1,14 @@
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import type { SiteContent } from '../../domain/entities/SiteContent';
 import { SiteContentRepositoryImpl } from '../../data/repositories/SiteContentRepositoryImpl';
+import { siteContentSource } from '../../data/sources/site_content_source';
 import { GetSiteContent } from '../../domain/usecases/GetSiteContent';
 
 const useCases = GetSiteContent(new SiteContentRepositoryImpl());
 
 export function useSiteContent() {
   const [data, setData] = useState<SiteContent | null>(null);
+  const [accepted, setAccepted] = useState<boolean>(() => siteContentSource.isLegalAccepted());
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
@@ -22,5 +24,10 @@ export function useSiteContent() {
     return () => { isMounted = false; };
   }, []);
 
-  return { data, isLoading, error };
+  const acceptLegal = useCallback(() => {
+    siteContentSource.acceptLegal();
+    setAccepted(true);
+  }, []);
+
+  return { data, accepted, isLoading, error, acceptLegal };
 }
