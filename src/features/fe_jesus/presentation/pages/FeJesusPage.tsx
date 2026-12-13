@@ -1,13 +1,10 @@
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import { BookOpen } from 'lucide-react';
 import { ContainerFormat } from '../../../../core/components/ContainerFormat';
+import { SnackBarFormat } from '../../../../core/components/SnackBarFormat';
 import { VersePreviewDialog } from '../../../../core/components/VersePreviewDialog';
-import { httpGetJson } from '../../../../core/network/http_client';
 import { resolveBibleReference, type ResolvedReference } from '../../../../core/utils/bible_reference';
-import { feJesusLocalSource } from '../../data/sources/fe_jesus_local_source';
-
-interface FeJesusQuestion { id: number; q: string; ref: string; }
-interface FeJesusLesson { id: number; title: string; intro: string; section: string; questions: FeJesusQuestion[]; }
+import { useFeJesus } from '../hooks/useFeJesus';
 
 const SECTIONS = [
   { id: 'basico', label: 'Curso Básico (1–20)' },
@@ -17,23 +14,13 @@ const SECTIONS = [
 
 // Página del curso doctrinal La Fe de Jesús con selectores limpios
 export function FeJesusPage() {
-  const [lessons, setLessons] = useState<FeJesusLesson[]>([]);
+  const { data: lessons, notes, isLoading, error, saveNote, clearError } = useFeJesus();
   const [section, setSection] = useState('basico');
   const [lessonId, setLessonId] = useState(1);
-  const [notes, setNotes] = useState<Record<string, string>>(() => feJesusLocalSource.getNotes());
   const [versePreview, setVersePreview] = useState<ResolvedReference | null>(null);
-
-  useEffect(() => {
-    httpGetJson<FeJesusLesson[]>('/data/fe_jesus.json').then(setLessons).catch(() => {});
-  }, []);
 
   const sectionLessons = lessons.filter((l) => l.section === section);
   const current = lessons.find((l) => l.id === lessonId) ?? sectionLessons[0] ?? null;
-
-  const updateNote = (key: string, text: string) => {
-    setNotes((currentNotes) => ({ ...currentNotes, [key]: text }));
-    feJesusLocalSource.saveNote(key, text);
-  };
 
   const openRef = async (refText: string) => {
     const resolved = await resolveBibleReference(refText);
@@ -76,13 +63,18 @@ export function FeJesusPage() {
                       </button>
                     )}
                   </div>
-                  <textarea className="lesson-note-box" placeholder="Escribe tu respuesta o notas personales aquí..." value={notes[qKey] ?? ''} onChange={(e) => updateNote(qKey, e.target.value)} />
+                  <textarea className="lesson-note-box" placeholder="Escribe tu respuesta o notas personales aquí..." value={notes[qKey] ?? ''} onChange={(e) => saveNote(qKey, e.target.value)} />
                 </div>
               );
             })}
           </div>
-        ) : <p>Cargando lecciones...</p>}
+        ) : isLoading ? (
+          <div className="col-gap" aria-busy="true" aria-label="Cargando lecciones">
+            {[1, 2, 3].map((i) => <div key={i} className="skeleton-card"><div className="skeleton-line short" /><div className="skeleton-line" /></div>)}
+          </div>
+        ) : <p>No hay lecciones disponibles.</p>}
       </ContainerFormat>
+      <SnackBarFormat message={error ?? ''} type="error" onClose={clearError} />
     </>
   );
 }

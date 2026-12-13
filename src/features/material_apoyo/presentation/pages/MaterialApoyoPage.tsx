@@ -1,9 +1,9 @@
-import { useEffect, useState, type FormEvent } from 'react';
+import { useState, type FormEvent } from 'react';
 import { ChevronLeft, ChevronRight, FolderPlus, Pencil, Plus, Tags, Trash2, X } from 'lucide-react';
 import { ContainerFormat } from '../../../../core/components/ContainerFormat';
 import { SnackBarFormat } from '../../../../core/components/SnackBarFormat';
-import { httpGetJson } from '../../../../core/network/http_client';
-import { materialLocalSource, type MaterialCategory, type MaterialItem } from '../../data/sources/material_local_source';
+import type { MaterialCategory, MaterialItem } from '../../data/sources/material_local_source';
+import { useMaterialApoyo } from '../hooks/useMaterialApoyo';
 
 const CATEGORIES = [
   { id: 'historias_infantiles', label: 'Historias Infantiles' },
@@ -31,9 +31,7 @@ function formatMarkdown(text: string, title?: string): string {
 }
 
 export function MaterialApoyoPage() {
-  const [defaults, setDefaults] = useState<MaterialItem[]>([]);
-  const [customs, setCustoms] = useState<MaterialItem[]>(() => materialLocalSource.getCustomMaterials());
-  const [customCategories, setCustomCategories] = useState<MaterialCategory[]>(() => materialLocalSource.getCustomCategories());
+  const { data: defaults, customs, customCategories, isLoading, error, saveCustoms, saveCategories, clearError } = useMaterialApoyo();
   const [category, setCategory] = useState(CATEGORIES[0].id);
   const [index, setIndex] = useState(0);
   const [modalOpen, setModalOpen] = useState(false);
@@ -53,20 +51,6 @@ export function MaterialApoyoPage() {
     ...CATEGORIES,
     ...customCategories.filter((item) => !item.deletedAt),
   ];
-
-  useEffect(() => {
-    httpGetJson<MaterialItem[]>('/data/material_apoyo.json').then(setDefaults).catch(() => { });
-  }, []);
-
-  const saveCustoms = (next: MaterialItem[]) => {
-    setCustoms(next);
-    materialLocalSource.saveCustomMaterials(next);
-  };
-
-  const saveCategories = (next: MaterialCategory[]) => {
-    setCustomCategories(next);
-    materialLocalSource.saveCustomCategories(next);
-  };
 
   const openNewMaterial = () => {
     setEditingItemId(null);
@@ -314,9 +298,13 @@ export function MaterialApoyoPage() {
               </div>
             </div>
           </div>
+        ) : isLoading ? (
+          <div className="col-gap" aria-busy="true" aria-label="Cargando materiales">
+            {[1, 2].map((i) => <div key={i} className="skeleton-card"><div className="skeleton-line short" /><div className="skeleton-line" /><div className="skeleton-line medium" /></div>)}
+          </div>
         ) : <p>No hay materiales en esta categoría.</p>}
       </ContainerFormat>
-      <SnackBarFormat message={categoryError ?? ''} type="error" onClose={() => setCategoryError(null)} />
+      <SnackBarFormat message={categoryError ?? error ?? ''} type="error" onClose={() => { setCategoryError(null); clearError(); }} />
     </>
   );
 }
