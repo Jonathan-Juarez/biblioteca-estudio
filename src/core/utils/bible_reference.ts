@@ -46,6 +46,7 @@ const EN_TO_ES_BOOK: Record<string, string> = {
 
 export interface ReferenceResolutionResult {
   reference: ResolvedReference | null;
+  targetVerse?: number | null;
   isReferenceSyntax: boolean;
   error?: string;
 }
@@ -65,11 +66,11 @@ function findBookMatch(books: Awaited<ReturnType<typeof bibleLocalSource.fetchBo
   });
 }
 
-// Valida sintaxis de cita y reporta si el capítulo o versículo excede el libro
-export async function validateAndResolveBibleReference(refText: string): Promise<ReferenceResolutionResult> {
+// Valida sintaxis de cita (acepta ":" o espacio) y normaliza el formato estándar
+export async function validateAndResolveBibleReference(refText: string, version = 'rv1960'): Promise<ReferenceResolutionResult> {
   const books = await bibleLocalSource.fetchBooks();
   const trimmed = refText.trim();
-  const match = trimmed.match(/^(\d?\s*[A-Za-zÁÉÍÓÚáéíóúñÑ.]+)\s+(\d+)(?:[:\s]+(\d+)(?:-(\d+))?)?$/);
+  const match = trimmed.match(/^(\d?\s*[A-Za-zÁÉÍÓÚáéíóúñÑ.]+)\s+(\d+)(?:[:.\s]+(\d+)(?:-(\d+))?)?$/);
   if (!match) return { reference: null, isReferenceSyntax: false };
 
   const found = findBookMatch(books, match[1]);
@@ -80,17 +81,22 @@ export async function validateAndResolveBibleReference(refText: string): Promise
     return { reference: null, isReferenceSyntax: true, error: `${found.displayName} solo tiene ${found.chapters} ${found.chapters === 1 ? 'capítulo' : 'capítulos'}.` };
   }
 
-  const chapterData = await bibleLocalSource.fetchChapter(found.fileName, chap);
-  const startV = match[3] ? Number(match[3]) : 1;
-  const endV = match[4] ? Number(match[4]) : (match[3] ? startV : 5);
+  const chapterData = await bibleLocalSource.fetchChapter(found.fileName, chap, version);
+  const hasVerse = Boolean(match[3]);
+  const startV = hasVerse ? Number(match[3]) : 1;
+  const endV = match[4] ? Number(match[4]) : (hasVerse ? startV : 5);
   if (startV < 1 || startV > chapterData.verses.length) {
     return { reference: null, isReferenceSyntax: true, error: `${found.displayName} ${chap} solo tiene ${chapterData.verses.length} ${chapterData.verses.length === 1 ? 'versículo' : 'versículos'}.` };
   }
 
+  const normalizedTitle = hasVerse
+    ? `${found.displayName} ${chap}:${startV}${match[4] && endV > startV ? `-${endV}` : ''}`
+    : `${found.displayName} ${chap}`;
   const verses = chapterData.verses.filter((v) => v.number >= startV && v.number <= endV);
   return {
     isReferenceSyntax: true,
-    reference: { title: trimmed, bookFileName: found.fileName, chapter: chap, sections: [{ subtitle: `${found.displayName} ${chap}:${startV}`, bookFileName: found.fileName, chapter: chap, verses }] },
+    targetVerse: hasVerse ? startV : null,
+    reference: { title: normalizedTitle, bookFileName: found.fileName, chapter: chap, sections: [{ subtitle: `${found.displayName} ${chap}:${startV}`, bookFileName: found.fileName, chapter: chap, verses }] },
   };
 }
 export async function resolveBibleReference(refText: string): Promise<ResolvedReference | null> {

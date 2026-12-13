@@ -34,7 +34,7 @@ export function ThemesDialog({ open, activeThemeId, onClose, onSelectThemeQuote,
       onNotify(res.error ?? 'Ingresa una cita bíblica válida (ej. Juan 3:16).', 'error');
       return;
     }
-    setEditing({ ...editing, refs: [...editing.refs, trimmed] });
+    setEditing({ ...editing, refs: [...editing.refs, res.reference.title] });
     setRefInput('');
   };
 

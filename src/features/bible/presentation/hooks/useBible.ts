@@ -43,7 +43,10 @@ const INITIAL_DATA: BibleDataState = {
 const useCases = BibleUseCases(new BibleRepositoryImpl());
 
 // Hook canónico para lectura bíblica, comparación dual, búsqueda, subrayados, audio y proyección
-export function useBible(initialBook = 'Genesis', initialChapter = 1, initialVerse: number | null = null) {
+export function useBible(initialBook?: string, initialChapter?: number, initialVerse: number | null = null) {
+  const firstRecent = bibleLocalSource.getRecents()[0];
+  const resolvedBook = initialBook ?? firstRecent?.bookFileName ?? 'Genesis';
+  const resolvedChapter = initialChapter ?? firstRecent?.chapter ?? 1;
   const [data, setData] = useState<BibleDataState>(INITIAL_DATA);
   const [studied, setStudied] = useState<string[]>(() => bibleLocalSource.getStudiedChapters());
   const [verseHintSeen, setVerseHintSeen] = useState<boolean>(() => bibleLocalSource.isVerseHintSeen());
@@ -87,20 +90,20 @@ export function useBible(initialBook = 'Genesis', initialChapter = 1, initialVer
         const [books, highlights, chapterData, offline] = await Promise.all([
           useCases.getBooks(),
           useCases.getHighlights(),
-          useCases.getChapter(initialBook, initialChapter, defaultVersion),
+          useCases.getChapter(resolvedBook, resolvedChapter, defaultVersion),
           bibleOfflineSource.listDownloaded(),
         ]);
-        const recents = bibleLocalSource.addRecent({ bookFileName: initialBook, bookName: chapterData.bookName, chapter: initialChapter });
+        const recents = bibleLocalSource.addRecent({ bookFileName: resolvedBook, bookName: chapterData.bookName, chapter: resolvedChapter });
         if (isMounted) {
           setDownloadedVersions(offline);
-          setData({ books, highlights, recents, searchHits: [], chapterData, compareVersion: null, compareChapterData: null, selectedBook: initialBook, selectedChapter: initialChapter, selectedVerse: initialVerse, selectedVersion: defaultVersion, isSpeaking: false });
+          setData({ books, highlights, recents, searchHits: [], chapterData, compareVersion: null, compareChapterData: null, selectedBook: resolvedBook, selectedChapter: resolvedChapter, selectedVerse: initialVerse, selectedVersion: defaultVersion, isSpeaking: false });
         }
       } catch (err) {
         if (isMounted) setError(err instanceof Error ? err.message : 'Error al inicializar Biblia');
       } finally { if (isMounted) setIsLoading(false); }
     });
     return () => { isMounted = false; speechService.stop(); };
-  }, [initialBook, initialChapter, initialVerse]);
+  }, [resolvedBook, resolvedChapter, initialVerse]);
 
   const selectBook = useCallback((bookFileName: string) => loadChapter(bookFileName, 1, data.selectedVersion, null), [data.selectedVersion, loadChapter]);
   const selectChapter = useCallback((chapter: number, syncProjector = false) => loadChapter(data.selectedBook, chapter, data.selectedVersion, null, syncProjector), [data.selectedBook, data.selectedVersion, loadChapter]);
@@ -133,11 +136,11 @@ export function useBible(initialBook = 'Genesis', initialChapter = 1, initialVer
     setError(null);
     setData((prev) => ({ ...prev, searchHits: [] }));
     try {
-      const res = await validateAndResolveBibleReference(q);
+      const res = await validateAndResolveBibleReference(q, data.selectedVersion);
       if (res.isReferenceSyntax) {
         if (res.error) { setError(res.error); return; }
         if (res.reference) {
-          await loadChapter(res.reference.bookFileName, res.reference.chapter, data.selectedVersion, res.reference.sections[0]?.verses[0]?.number ?? null, true);
+          await loadChapter(res.reference.bookFileName, res.reference.chapter, data.selectedVersion, res.targetVerse ?? null, true);
           return;
         }
       }
