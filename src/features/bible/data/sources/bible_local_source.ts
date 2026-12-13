@@ -2,6 +2,7 @@ import { httpGetJson } from '../../../../core/network/http_client';
 import { appStorage } from '../../../../core/storage/app_storage';
 import { BIBLE_BOOKS_CATALOG, BIBLE_VERSIONS, getBookId, getUsfmBook } from '../../../../core/utils/bible_constants';
 import type { BibleBook, BibleChapter, BibleVerse, VerseHighlight } from '../../domain/entities/Bible';
+import { bibleOfflineSource } from './bible_offline_source';
 
 interface BollsVerse { pk: number; verse: number; text: string; }
 interface HelloAoItem { type: string; number?: number; content?: Array<string | { text?: string }>; }
@@ -10,6 +11,7 @@ interface HelloAoResponse { chapter?: { content?: HelloAoItem[] }; }
 const HIGHLIGHTS_KEY = 'be_highlights';
 const RECENT_KEY = 'be_recent_chapters';
 const STUDIED_KEY = 'be_studied_chapters';
+const VERSE_HINT_KEY = 'be_verse_hint_seen';
 const remoteChapterCache = new Map<string, BibleChapter>();
 
 export interface RecentChapterEntry { bookFileName: string; bookName: string; chapter: number; }
@@ -45,16 +47,23 @@ export const bibleLocalSource = {
 
     const verMeta = BIBLE_VERSIONS.find((v) => v.id === version) ?? BIBLE_VERSIONS[0];
     const bookMeta = BIBLE_BOOKS_CATALOG.find((b) => b.fileName === bookFileName);
-    let verses: BibleVerse[];
+    let verses: BibleVerse[] = [];
 
-    if (verMeta.source === 'helloao') {
-      const usfm = getUsfmBook(bookFileName);
-      const data = await httpGetJson<HelloAoResponse>(`https://bible.helloao.org/api/${verMeta.apiId}/${usfm}/${chapter}.json`);
-      verses = parseHelloAoContent(data.chapter?.content ?? []);
-    } else {
-      const bookId = getBookId(bookFileName);
-      const rawVerses = await httpGetJson<BollsVerse[]>(`https://bolls.life/get-text/${verMeta.apiId}/${bookId}/${chapter}/`);
-      verses = rawVerses.map((v) => ({ id: v.pk, number: v.verse, ...parseBollsVerse(v.text) }));
+    if (verMeta.source === 'bolls') {
+      const offline = await bibleOfflineSource.getChapter(verMeta.id, getBookId(bookFileName), chapter);
+      if (offline) verses = offline;
+    }
+
+    if (verses.length === 0) {
+      if (verMeta.source === 'helloao') {
+        const usfm = getUsfmBook(bookFileName);
+        const data = await httpGetJson<HelloAoResponse>(`https://bible.helloao.org/api/${verMeta.apiId}/${usfm}/${chapter}.json`);
+        verses = parseHelloAoContent(data.chapter?.content ?? []);
+      } else {
+        const bookId = getBookId(bookFileName);
+        const rawVerses = await httpGetJson<BollsVerse[]>(`https://bolls.life/get-text/${verMeta.apiId}/${bookId}/${chapter}/`);
+        verses = rawVerses.map((v) => ({ id: v.pk, number: v.verse, ...parseBollsVerse(v.text) }));
+      }
     }
 
     const result: BibleChapter = {
@@ -68,6 +77,8 @@ export const bibleLocalSource = {
     return result;
   },
   async searchText(query: string, version = 'rv1960'): Promise<BibleSearchHit[]> {
+    const offline = await bibleOfflineSource.searchText(version, query);
+    if (offline) return offline;
     const verMeta = BIBLE_VERSIONS.find((v) => v.id === version) ?? BIBLE_VERSIONS[0];
     const searchBolls = verMeta.source === 'bolls' ? verMeta.apiId : 'RV1960';
     const raw = await httpGetJson<Array<{ book: number; chapter: number; verse: number; text: string }> | { results?: Array<{ book: number; chapter: number; verse: number; text: string }> }>(
@@ -105,6 +116,8 @@ export const bibleLocalSource = {
     return next;
   },
   getRecents(): RecentChapterEntry[] { return appStorage.getJson<RecentChapterEntry[]>(RECENT_KEY, []); },
+  isVerseHintSeen(): boolean { return appStorage.getJson<boolean>(VERSE_HINT_KEY, false); },
+  dismissVerseHint(): void { appStorage.setJson(VERSE_HINT_KEY, true); },
   addRecent(entry: RecentChapterEntry): RecentChapterEntry[] {
     const filtered = this.getRecents().filter((r) => !(r.bookFileName === entry.bookFileName && r.chapter === entry.chapter));
     const next = [entry, ...filtered].slice(0, 6);

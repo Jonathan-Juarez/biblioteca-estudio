@@ -7,11 +7,11 @@ self.addEventListener('install', (event) => {
   event.waitUntil(caches.open(CACHE_NAME).then((cache) => cache.addAll(SHELL_URLS)).then(() => self.skipWaiting()));
 });
 
-// Limpia versiones anteriores de caché al activar un nuevo Service Worker
+// Limpia solo cachés antiguos del shell, preservando be-bibles-v1
 self.addEventListener('activate', (event) => {
   event.waitUntil(
     caches.keys()
-      .then((keys) => Promise.all(keys.filter((key) => key !== CACHE_NAME).map((key) => caches.delete(key))))
+      .then((keys) => Promise.all(keys.filter((key) => key.startsWith('be-web-') && key !== CACHE_NAME).map((key) => caches.delete(key))))
       .then(() => self.clients.claim()),
   );
 });
@@ -52,7 +52,7 @@ self.addEventListener('fetch', (event) => {
     return;
   }
 
-  if (CACHEABLE_API_HOSTS.has(url.hostname)) {
+  if (CACHEABLE_API_HOSTS.has(url.hostname) && !url.pathname.startsWith('/static/translations/')) {
     event.respondWith(networkFirst(request));
   }
 });

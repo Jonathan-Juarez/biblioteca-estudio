@@ -4,13 +4,13 @@ import { Volume2, Square, MonitorPlay, ChevronLeft, ChevronRight, MoreHorizontal
 import { ContainerFormat } from '../../../../core/components/ContainerFormat';
 import { SnackBarFormat } from '../../../../core/components/SnackBarFormat';
 import { projectorChannel } from '../../../../core/realtime/projector_channel';
-import { appStorage } from '../../../../core/storage/app_storage';
 import { BIBLE_VERSIONS, getVersionTestamentWarning } from '../../../../core/utils/bible_constants';
 import { resolveBibleReference } from '../../../../core/utils/bible_reference';
 import { HIGHLIGHT_PALETTE, resolveHighlightHex } from '../../../../core/utils/highlight_colors';
 import { getTodayRpsp } from '../../../../core/utils/rpsp';
 import type { BibleTheme } from '../../../themes/domain/entities/BibleTheme';
 import { ThemesDialog } from '../../../themes/presentation/components/ThemesDialog';
+import { DownloadVersionButton } from '../components/DownloadVersionButton';
 import { StudyCenterDialog } from '../components/StudyCenterDialog';
 import { useBible } from '../hooks/useBible';
 
@@ -18,19 +18,18 @@ import { useBible } from '../hooks/useBible';
 export function BiblePage() {
   const location = useLocation();
   const navState = (location.state as { book?: string; chapter?: number; verse?: number } | null) ?? null;
-  const { data, studied, isLoading, error, selectBook, selectChapter, selectVersion, setCompareVersion, searchBible, selectVerse, toggleHighlight, removeHighlightEntry, saveVerseNote, toggleSpeech, projectActiveVerse, loadChapter, toggleStudiedChapter } = useBible(navState?.book ?? 'Genesis', navState?.chapter ?? 1, navState?.verse ?? null);
+  const { data, studied, verseHintSeen, downloadedVersions, dismissVerseHint, downloadVersion, removeOfflineVersion, isLoading, error, selectBook, selectChapter, selectVersion, setCompareVersion, searchBible, selectVerse, toggleHighlight, removeHighlightEntry, saveVerseNote, toggleSpeech, projectActiveVerse, loadChapter, toggleStudiedChapter } = useBible(navState?.book ?? 'Genesis', navState?.chapter ?? 1, navState?.verse ?? null);
   const [query, setQuery] = useState('');
   const [visibleHits, setVisibleHits] = useState(50);
   const [toolsOpen, setToolsOpen] = useState(false);
   const [searchModal, setSearchModal] = useState(false);
   const [versionModal, setVersionModal] = useState<'primary' | 'compare' | null>(null);
-  const [navModal, setNavModal] = useState<'books' | 'chapters' | null>(null);
+  const [navModal, setNavModal] = useState<'books' | 'chapters' | 'verses' | null>(null);
   const [bookFilter, setBookFilter] = useState('');
   const [themesModal, setThemesModal] = useState(false);
   const [studyModal, setStudyModal] = useState(false);
   const [verseOptionsNum, setVerseOptionsNum] = useState<number | null>(null);
   const [noteDraft, setNoteDraft] = useState('');
-  const [showVerseHint, setShowVerseHint] = useState(() => !appStorage.getJson('be_verse_hint_seen', false));
   const [toast, setToast] = useState<{ message: string; type: 'success' | 'error' | 'warning' | 'info' }>({ message: '', type: 'info' });
   const notify = useCallback((message: string, type: 'success' | 'error' | 'warning' | 'info' = 'info') => setToast({ message, type }), []);
   const [activeTheme, setActiveTheme] = useState<{ theme: BibleTheme; idx: number } | null>(null);
@@ -85,6 +84,7 @@ export function BiblePage() {
 
   const chapter = data.chapterData;
   const chaptersList = Array.from({ length: chapter?.totalChapters ?? 1 }, (_, i) => i + 1);
+  const versesList = Array.from({ length: chapter?.verses.length ?? 0 }, (_, i) => i + 1);
   const studiedKey = `${data.selectedBook}_${data.selectedChapter}`;
   const isStudied = studied.includes(studiedKey);
   const rpspToday = getTodayRpsp();
@@ -159,7 +159,7 @@ export function BiblePage() {
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
       const tag = (e.target as HTMLElement | null)?.tagName;
-      if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT' || !chapter) return;
+      if (e.ctrlKey || e.metaKey || e.altKey || tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT' || !chapter) return;
       const k = e.key.toLowerCase();
       if (e.key === 'ArrowDown') { e.preventDefault(); selectVerse(Math.min((data.selectedVerse ?? 0) + 1, chapter.verses.length), true); }
       else if (e.key === 'ArrowUp') { e.preventDefault(); selectVerse(Math.max((data.selectedVerse ?? 2) - 1, 1), true); }
@@ -173,7 +173,7 @@ export function BiblePage() {
         else if (data.selectedChapter > 1) selectChapter(data.selectedChapter - 1, true);
       } else if (k === 'p') { e.preventDefault(); handleOpenProjector(); }
       else if (k === 'l') { e.preventDefault(); toggleSpeech(); }
-      else if (k === 'r') { e.preventDefault(); loadChapter(rpspToday.book, rpspToday.chapter, data.selectedVersion, 1); }
+      else if (k === 'r') { e.preventDefault(); loadChapter(rpspToday.book, rpspToday.chapter, data.selectedVersion, null); }
       else if (k === 't') { e.preventDefault(); setThemesModal((o) => !o); }
       else if (k === 'm') { e.preventDefault(); setStudyModal((o) => !o); }
       else if (k === 'b') { e.preventDefault(); openSearch(); }
@@ -223,19 +223,6 @@ export function BiblePage() {
         </div>
         <div className="row-gap">
           <button type="button" aria-label="Buscar en Biblia" className="btn-secondary" onClick={openSearch}><Search size={16} /></button>
-          <div className="tools-menu-wrap" ref={toolsMenuRef}>
-            <button type="button" aria-label="Herramientas" className="btn-secondary" onClick={() => setToolsOpen((o) => !o)}><MoreHorizontal size={16} /></button>
-            {toolsOpen && (
-              <div className="tools-menu" onClick={() => setToolsOpen(false)}>
-                <button type="button" className="tools-item" onClick={() => toggleSpeech()}>{data.isSpeaking ? <Square size={15} /> : <Volume2 size={15} />}<span>{data.isSpeaking ? 'Detener lectura (L)' : 'Escuchar lectura (L)'}</span></button>
-                <button type="button" className="tools-item" onClick={() => loadChapter(rpspToday.book, rpspToday.chapter, data.selectedVersion, 1)}><Calendar size={15} /><span>RPSP: {rpspToday.name} {rpspToday.chapter} (R)</span></button>
-                <button type="button" className="tools-item" onClick={toggleStudied}><CheckCircle2 size={15} /><span>{isStudied ? 'Desmarcar Estudiado' : 'Marcar como Estudiado'}</span></button>
-                <button type="button" className="tools-item" onClick={handleOpenProjector}><MonitorPlay size={15} /><span>Modo Presentación (P)</span></button>
-                <button type="button" className="tools-item" onClick={() => setThemesModal(true)}><BookMarked size={15} /><span>Temas Bíblicos (T)</span></button>
-                <button type="button" className="tools-item" onClick={() => setStudyModal(true)}><FolderKanban size={15} /><span>Centro de Estudio (M)</span></button>
-              </div>
-            )}
-          </div>
           <button type="button" className="version-pill" onClick={() => setVersionModal('primary')}>
             <Globe size={14} /><span>{currentVersionBadge}</span>
           </button>
@@ -249,6 +236,19 @@ export function BiblePage() {
             <Columns2 size={14} />
             {compareVersionBadge && <span>{compareVersionBadge}</span>}
           </button>
+          <div className="tools-menu-wrap" ref={toolsMenuRef}>
+            <button type="button" aria-label="Herramientas" className="btn-secondary" onClick={() => setToolsOpen((o) => !o)}><MoreHorizontal size={16} /></button>
+            {toolsOpen && (
+              <div className="tools-menu" onClick={() => setToolsOpen(false)}>
+                <button type="button" className="tools-item" onClick={() => toggleSpeech()}>{data.isSpeaking ? <Square size={15} /> : <Volume2 size={15} />}<span>{data.isSpeaking ? 'Detener lectura (L)' : 'Escuchar lectura (L)'}</span></button>
+                <button type="button" className="tools-item" onClick={() => loadChapter(rpspToday.book, rpspToday.chapter, data.selectedVersion, null)}><Calendar size={15} /><span>RPSP: {rpspToday.name} {rpspToday.chapter} (R)</span></button>
+                <button type="button" className="tools-item" onClick={toggleStudied}><CheckCircle2 size={15} /><span>{isStudied ? 'Desmarcar Estudiado' : 'Marcar como Estudiado'}</span></button>
+                <button type="button" className="tools-item" onClick={handleOpenProjector}><MonitorPlay size={15} /><span>Modo Presentación (P)</span></button>
+                <button type="button" className="tools-item" onClick={() => setThemesModal(true)}><BookMarked size={15} /><span>Temas Bíblicos (T)</span></button>
+                <button type="button" className="tools-item" onClick={() => setStudyModal(true)}><FolderKanban size={15} /><span>Centro de Estudio (M)</span></button>
+              </div>
+            )}
+          </div>
         </div>
       </div>
 
@@ -265,16 +265,27 @@ export function BiblePage() {
               {BIBLE_VERSIONS.map((v) => {
                 const active = versionModal === 'compare' ? data.compareVersion === v.id : data.selectedVersion === v.id;
                 return (
-                  <button key={v.id} type="button" className={`study-row-card ${active ? 'active' : ''}`} onClick={() => {
-                    const warn = getVersionTestamentWarning(v.id, data.selectedBook);
-                    if (warn) notify(warn, 'warning');
-                    if (versionModal === 'compare') void setCompareVersion(v.id);
-                    else selectVersion(v.id);
-                    setVersionModal(null);
-                  }}>
-                    <span>{v.label}</span>
-                    <span className="status-badge">{v.bolls}</span>
-                  </button>
+                  <div key={v.id} className={`study-row-card ${active ? 'active' : ''}`}>
+                    <button type="button" className="study-item-btn" onClick={() => {
+                      const warn = getVersionTestamentWarning(v.id, data.selectedBook);
+                      if (warn) notify(warn, 'warning');
+                      if (versionModal === 'compare') void setCompareVersion(v.id);
+                      else selectVersion(v.id);
+                      setVersionModal(null);
+                    }}>
+                      <span>{v.label}</span>
+                      <span className="status-badge">{v.bolls}</span>
+                    </button>
+                    {v.source === 'bolls' && (
+                      <DownloadVersionButton
+                        label={v.bolls}
+                        downloaded={downloadedVersions.includes(v.id)}
+                        onDownload={(onProgress) => downloadVersion(v.id, onProgress)}
+                        onRemove={() => removeOfflineVersion(v.id)}
+                        onNotify={notify}
+                      />
+                    )}
+                  </div>
                 );
               })}
             </div>
@@ -306,7 +317,7 @@ export function BiblePage() {
                 {isLoading && <p className="bible-command-message">Buscando...</p>}
                 {!isLoading && error && <p className="bible-command-message" role="status">{error}</p>}
                 {data.searchHits.slice(0, visibleHits).map((hit, idx) => (
-                  <button key={`${hit.bookFileName}-${hit.chapter}-${hit.verse}-${idx}`} type="button" className="bible-command-result" onClick={() => { loadChapter(hit.bookFileName, hit.chapter, data.selectedVersion, hit.verse); closeSearch(); }}>
+                  <button key={`${hit.bookFileName}-${hit.chapter}-${hit.verse}-${idx}`} type="button" className="bible-command-result" onClick={() => { loadChapter(hit.bookFileName, hit.chapter, data.selectedVersion, hit.verse, true); closeSearch(); }}>
                     <span className="status-badge">{hit.bookName} {hit.chapter}:{hit.verse}</span>
                     <span>{hit.text}</span>
                   </button>
@@ -334,9 +345,10 @@ export function BiblePage() {
       {navModal && (
         <div className="modal-backdrop" onClick={() => setNavModal(null)}>
           <div className="modal-card modal-wide" onClick={(e) => e.stopPropagation()}>
-            <div className="day-tabs">
-              <button type="button" className={`day-tab ${navModal === 'books' ? 'active' : ''}`} onClick={() => setNavModal('books')}>Libros</button>
-              <button type="button" className={`day-tab ${navModal === 'chapters' ? 'active' : ''}`} onClick={() => setNavModal('chapters')}>Capítulos ({chapter?.bookName})</button>
+            <div className="day-tabs nav-modal-tabs">
+              <button type="button" className={`day-tab ${navModal === 'books' ? 'active' : ''}`} onClick={() => setNavModal('books')}>Libro: {chapter?.bookName ?? '...'}</button>
+              <button type="button" className={`day-tab ${navModal === 'chapters' ? 'active' : ''}`} onClick={() => setNavModal('chapters')}>Capítulo {data.selectedChapter}</button>
+              <button type="button" className={`day-tab ${navModal === 'verses' ? 'active' : ''}`} onClick={() => setNavModal('verses')}>{data.selectedVerse ? `Versículo ${data.selectedVerse}` : 'Versículo'}</button>
             </div>
             {navModal === 'books' ? (
               <>
@@ -350,10 +362,16 @@ export function BiblePage() {
                   ))}
                 </div>
               </>
-            ) : (
+            ) : navModal === 'chapters' ? (
               <div className="modal-body chapter-grid">
                 {chaptersList.map((n) => (
-                  <button key={n} type="button" className={`chapter-cell ${data.selectedChapter === n ? 'active' : ''}`} onClick={() => { selectChapter(n); setNavModal(null); }}>{n}</button>
+                  <button key={n} type="button" className={`chapter-cell ${data.selectedChapter === n ? 'active' : ''}`} onClick={() => { selectChapter(n); setNavModal('verses'); }}>{n}</button>
+                ))}
+              </div>
+            ) : (
+              <div className="modal-body chapter-grid">
+                {versesList.map((n) => (
+                  <button key={n} type="button" className={`chapter-cell ${data.selectedVerse === n ? 'active' : ''}`} onClick={() => { selectVerse(n, true); setNavModal(null); }}>{n}</button>
                 ))}
               </div>
             )}
@@ -367,9 +385,13 @@ export function BiblePage() {
           <div className="modal-card" onClick={(e) => e.stopPropagation()}>
             <div className="modal-header"><h3>Opciones de Versículo ({chapter?.bookName} {data.selectedChapter}:{verseOptionsNum})</h3></div>
             <div className="color-palette">
-              {HIGHLIGHT_PALETTE.map((c) => (
-                <button key={c.color} type="button" title={c.label} aria-label={c.label} className="color-dot" style={{ backgroundColor: c.color }} onClick={() => { toggleHighlight(verseOptionsNum, c.color); notify('Color aplicado.', 'success'); }} />
-              ))}
+              {HIGHLIGHT_PALETTE.map((c) => {
+                const currentHex = resolveHighlightHex(data.highlights[`${data.selectedBook}_${data.selectedChapter}_${verseOptionsNum}`]?.color);
+                const isSelected = currentHex?.toLowerCase() === c.color.toLowerCase();
+                return (
+                  <button key={c.color} type="button" title={c.label} aria-label={c.label} aria-pressed={isSelected} className={`color-dot ${isSelected ? 'active' : ''}`} data-hl={c.color} onClick={() => { toggleHighlight(verseOptionsNum, c.color); notify('Color aplicado.', 'success'); }} />
+                );
+              })}
               <button type="button" title="Quitar color" aria-label="Quitar color" className="btn-secondary" onClick={() => { toggleHighlight(verseOptionsNum, null); notify('Color quitado.', 'info'); }}><Eraser size={15} /></button>
             </div>
             <textarea className="lesson-note-box" placeholder="Escribe una nota para este versículo..." value={noteDraft} onChange={(e) => setNoteDraft(e.target.value)} />
@@ -420,13 +442,17 @@ export function BiblePage() {
       <SnackBarFormat message={error || toast.message} type={error ? 'error' : toast.type} />
 
       <ContainerFormat variant="flat">
-        {showVerseHint && (
+        {!verseHintSeen && (
           <div className="question-card row-between verse-hint-banner mb-20">
             <p>Nota: Haz doble toque en un versículo para resaltarlo, agregar una nota o proyectarlo.</p>
-            <button type="button" className="btn-primary" onClick={() => { appStorage.setJson('be_verse_hint_seen', true); setShowVerseHint(false); }}>Entendido</button>
+            <button type="button" className="btn-primary" onClick={dismissVerseHint}>Entendido</button>
           </div>
         )}
-        {isLoading && !chapter && <p>Cargando capítulo...</p>}
+        {isLoading && !chapter && (
+          <div className="col-gap" aria-busy="true" aria-label="Cargando capítulo">
+            {[1, 2, 3, 4].map((i) => <div key={i} className="skeleton-card"><div className="skeleton-line short" /><div className="skeleton-line" /><div className="skeleton-line medium" /></div>)}
+          </div>
+        )}
         {chapter && !data.compareChapterData && (
           <div className="bible-verses" onTouchStart={handleTouchStart} onTouchEnd={handleTouchEnd}>
             {chapter.verses.length === 0 ? (
@@ -441,7 +467,7 @@ export function BiblePage() {
                   {v.study && <h3 className="bible-study-title">{v.study}</h3>}
                   <p
                     className={classes}
-                    style={hex ? { backgroundColor: `${hex}38` } : undefined}
+                    data-hl={hex ?? undefined}
                     onClick={() => selectVerse(data.selectedVerse === v.number ? null : v.number, true)}
                     onDoubleClick={() => { setNoteDraft(hl?.note ?? ''); setVerseOptionsNum(v.number); }}
                   >
@@ -467,7 +493,7 @@ export function BiblePage() {
                 {v.study && <h3 className="bible-study-title">{v.study}</h3>}
                 <p
                   className={classes}
-                  style={hex ? { backgroundColor: `${hex}38` } : undefined}
+                  data-hl={hex ?? undefined}
                   onClick={() => selectVerse(data.selectedVerse === v.number ? null : v.number, true)}
                   onDoubleClick={() => { setNoteDraft(hl?.note ?? ''); setVerseOptionsNum(v.number); }}
                 >

@@ -7,6 +7,7 @@ import { settingsLocalSource } from '../../../settings/data/sources/settings_loc
 import type { BibleBook, BibleChapter, BibleVerse, HighlightColor, VerseHighlight } from '../../domain/entities/Bible';
 import { BibleUseCases } from '../../domain/usecases/BibleUseCases';
 import { bibleLocalSource, type BibleSearchHit, type RecentChapterEntry } from '../../data/sources/bible_local_source';
+import { bibleOfflineSource } from '../../data/sources/bible_offline_source';
 import { BibleRepositoryImpl } from '../../data/repositories/bible_repository_impl';
 
 export interface BibleDataState {
@@ -45,6 +46,8 @@ const useCases = BibleUseCases(new BibleRepositoryImpl());
 export function useBible(initialBook = 'Genesis', initialChapter = 1, initialVerse: number | null = null) {
   const [data, setData] = useState<BibleDataState>(INITIAL_DATA);
   const [studied, setStudied] = useState<string[]>(() => bibleLocalSource.getStudiedChapters());
+  const [verseHintSeen, setVerseHintSeen] = useState<boolean>(() => bibleLocalSource.isVerseHintSeen());
+  const [downloadedVersions, setDownloadedVersions] = useState<string[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const compareRef = useRef<string | null>(null);
@@ -81,13 +84,17 @@ export function useBible(initialBook = 'Genesis', initialChapter = 1, initialVer
       setIsLoading(true);
       setError(null);
       try {
-        const [books, highlights, chapterData] = await Promise.all([
+        const [books, highlights, chapterData, offline] = await Promise.all([
           useCases.getBooks(),
           useCases.getHighlights(),
           useCases.getChapter(initialBook, initialChapter, defaultVersion),
+          bibleOfflineSource.listDownloaded(),
         ]);
         const recents = bibleLocalSource.addRecent({ bookFileName: initialBook, bookName: chapterData.bookName, chapter: initialChapter });
-        if (isMounted) setData({ books, highlights, recents, searchHits: [], chapterData, compareVersion: null, compareChapterData: null, selectedBook: initialBook, selectedChapter: initialChapter, selectedVerse: initialVerse, selectedVersion: defaultVersion, isSpeaking: false });
+        if (isMounted) {
+          setDownloadedVersions(offline);
+          setData({ books, highlights, recents, searchHits: [], chapterData, compareVersion: null, compareChapterData: null, selectedBook: initialBook, selectedChapter: initialChapter, selectedVerse: initialVerse, selectedVersion: defaultVersion, isSpeaking: false });
+        }
       } catch (err) {
         if (isMounted) setError(err instanceof Error ? err.message : 'Error al inicializar Biblia');
       } finally { if (isMounted) setIsLoading(false); }
@@ -130,7 +137,7 @@ export function useBible(initialBook = 'Genesis', initialChapter = 1, initialVer
       if (res.isReferenceSyntax) {
         if (res.error) { setError(res.error); return; }
         if (res.reference) {
-          await loadChapter(res.reference.bookFileName, res.reference.chapter, data.selectedVersion, res.reference.sections[0]?.verses[0]?.number ?? null);
+          await loadChapter(res.reference.bookFileName, res.reference.chapter, data.selectedVersion, res.reference.sections[0]?.verses[0]?.number ?? null, true);
           return;
         }
       }
@@ -210,5 +217,22 @@ export function useBible(initialBook = 'Genesis', initialChapter = 1, initialVer
     return true;
   }, [data.chapterData, data.selectedVerse, data.selectedVersion, sendVerseToProjector]);
 
-  return { data, studied, isLoading, error, selectBook, selectChapter, selectVersion, setCompareVersion, searchBible, selectVerse, toggleHighlight, removeHighlightEntry, saveVerseNote, toggleSpeech, projectActiveVerse, loadChapter, toggleStudiedChapter };
+  const dismissVerseHint = useCallback(() => {
+    bibleLocalSource.dismissVerseHint();
+    setVerseHintSeen(true);
+  }, []);
+
+  const downloadVersion = useCallback(async (versionId: string, onProgress?: (pct: number) => void) => {
+    setError(null);
+    await bibleOfflineSource.downloadVersion(versionId, onProgress);
+    setDownloadedVersions(await bibleOfflineSource.listDownloaded());
+  }, []);
+
+  const removeOfflineVersion = useCallback(async (versionId: string) => {
+    setError(null);
+    await bibleOfflineSource.removeVersion(versionId);
+    setDownloadedVersions(await bibleOfflineSource.listDownloaded());
+  }, []);
+
+  return { data, studied, verseHintSeen, downloadedVersions, dismissVerseHint, downloadVersion, removeOfflineVersion, isLoading, error, selectBook, selectChapter, selectVersion, setCompareVersion, searchBible, selectVerse, toggleHighlight, removeHighlightEntry, saveVerseNote, toggleSpeech, projectActiveVerse, loadChapter, toggleStudiedChapter };
 }
