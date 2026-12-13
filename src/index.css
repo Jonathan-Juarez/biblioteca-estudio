@@ -13,9 +13,9 @@
   --verse-highlight-bg: rgba(9, 105, 218, 0.10);
   --verse-highlight-border: #0969da;
   --snack-bg: #e8ecf0;
-  --glass-bg: rgba(246, 248, 250, 0.8);
-  --glass-border: rgba(208, 215, 222, 0.8);
-  --glass-blur: blur(14px);
+  --glass-bg: rgba(246, 248, 250, 0.88);
+  --glass-border: rgba(208, 215, 222, 0.85);
+  --glass-blur: blur(22px) saturate(180%);
   --font-display: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
   --font-body: 'Inter', system-ui, -apple-system, sans-serif;
   --reader-font-size: 18px;
@@ -37,8 +37,8 @@
   --verse-highlight-bg: rgba(88, 166, 255, 0.12);
   --verse-highlight-border: #58a6ff;
   --snack-bg: #21262d;
-  --glass-bg: rgba(22, 27, 34, 0.78);
-  --glass-border: rgba(48, 54, 61, 0.85);
+  --glass-bg: rgba(22, 27, 34, 0.88);
+  --glass-border: rgba(48, 54, 61, 0.9);
 }
 
 *,
@@ -358,8 +358,7 @@ p {
 
 .bible-verse {
   padding: 6px 10px;
-  border-radius: var(--radius-sm);
-  border-left: 3px solid transparent;
+  border-radius: var(--radius-md);
   cursor: pointer;
   transition: background-color 0.12s;
 }
@@ -370,7 +369,6 @@ p {
 
 .bible-verse.selected {
   background-color: var(--verse-highlight-bg);
-  border-left-color: var(--verse-highlight-border);
 }
 
 .bible-verse-num {
@@ -456,8 +454,14 @@ p {
   color: var(--text-primary);
 }
 
+.lesson-content hr {
+  border: 0;
+  border-top: 1px solid var(--border-color);
+  margin: 20px 0;
+}
+
 .lesson-content blockquote {
-  border-left: 3px solid var(--accent);
+  border-left: 2px solid var(--border-color);
   padding-left: 14px;
   margin: 14px 0;
   color: var(--text-secondary);
@@ -524,10 +528,17 @@ p {
 }
 
 /* Diálogo modal reutilizable con scroll */
+body:has(.modal-backdrop, .drawer-backdrop) {
+  overflow: hidden;
+  overscroll-behavior: none;
+}
+
 .modal-backdrop {
   position: fixed;
   inset: 0;
   z-index: 60;
+  touch-action: none;
+  overscroll-behavior: contain;
   background-color: rgba(0, 0, 0, 0.55);
   display: flex;
   align-items: center;
@@ -946,19 +957,6 @@ p {
   font-family: inherit;
 }
 
-.egw-card {
-  margin-top: 24px;
-  padding: 16px;
-  border-radius: var(--radius-md);
-  border-left: 3px solid var(--accent);
-  background-color: var(--bg-secondary);
-}
-
-.egw-card h4 {
-  color: var(--accent);
-  margin-bottom: 10px;
-}
-
 .version-pill {
   display: inline-flex;
   align-items: center;
@@ -1173,7 +1171,8 @@ p {
 .legal-notice {
   margin: 0 0 clamp(14px, 2vw, 22px);
   padding: clamp(12px, 1.5vw, 16px) clamp(14px, 1.8vw, 18px);
-  border-left: 3px solid var(--accent);
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-md);
   background: var(--bg-secondary);
   font-size: clamp(0.86rem, 1vw, 0.95rem);
 }
@@ -1293,6 +1292,37 @@ p {
 .dl-pill-content { position: relative; z-index: 1; display: inline-flex; align-items: center; gap: 6px; }
 .dl-pill.downloading { border-color: var(--accent); color: #ffffff; cursor: wait; }
 .dl-pill.saved { background-color: var(--verse-highlight-bg); border-color: var(--accent); color: var(--accent); cursor: default; }
+
+/* Tablas responsivas dentro de Escuela Sabática */
+.lesson-table-wrap {
+  width: 100%;
+  max-width: 100%;
+  overflow-x: auto;
+  margin: 16px 0;
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-md);
+  background-color: var(--bg-primary);
+}
+.lesson-content table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: clamp(0.84rem, 1.1vw, 0.95rem);
+  line-height: 1.45;
+  text-align: left;
+}
+.lesson-content th,
+.lesson-content td {
+  padding: clamp(8px, 1.5vw, 12px);
+  border-bottom: 1px solid var(--border-subtle);
+  vertical-align: top;
+}
+.lesson-content th {
+  background-color: var(--bg-secondary);
+  color: var(--text-primary);
+  font-weight: 600;
+  white-space: nowrap;
+}
+.lesson-content tr:last-child td { border-bottom: 0; }
 
 /* Oculta cualquier elemento HTML inyectado fuera del contenedor raíz */
 html>*:not(head):not(body),
