@@ -4,6 +4,7 @@ import { ContainerFormat } from '../../../../core/components/ContainerFormat';
 import { SearchableSelect } from '../../../../core/components/SearchableSelect';
 import { SnackBarFormat } from '../../../../core/components/SnackBarFormat';
 import { projectorChannel, type ProjectorVideoStatus } from '../../../../core/realtime/projector_channel';
+import { useSwipeNavigation } from '../../../../core/utils/use_swipe_navigation';
 import type { Hymn, HymnVideoSelection } from '../../domain/entities/Hymn';
 import { useHymnLibrary } from '../hooks/useHymnLibrary';
 
@@ -54,6 +55,7 @@ export function HimnarioPage() {
   const selected = hymns.find((h) => h.num === selectedNum) ?? hymns[0] ?? null;
   const slides = selected ? buildHymnSlides(selected) : [];
   const selectedHymnNum = selected?.num;
+  const hymnIdx = hymns.findIndex((h) => h.num === selected?.num);
 
   useEffect(() => {
     let isMounted = true;
@@ -160,6 +162,11 @@ export function HimnarioPage() {
     }
   };
 
+  const swipe = useSwipeNavigation(
+    () => { if (hymnIdx > 0) handleSelectHymn(hymns[hymnIdx - 1].num); },
+    () => { if (hymnIdx >= 0 && hymnIdx < hymns.length - 1) handleSelectHymn(hymns[hymnIdx + 1].num); },
+  );
+
   useEffect(() => {
     if (!selected) return;
     const move = (delta: number) => {
@@ -260,8 +267,9 @@ export function HimnarioPage() {
         </div>
       )}
       <ContainerFormat>
+        <div onTouchStart={swipe.onTouchStart} onTouchEnd={swipe.onTouchEnd}>
         {selected ? (
-          <div className="col-gap">
+          <div key={selected.num} className={`col-gap ${swipe.animClass}`}>
             {selected.stanzas.map((stanza, idx) => (
               <div key={idx} className={`question-card ${stanzaIdx === idx ? 'selected' : ''}`} onClick={() => {
                 setStanzaIdx(idx);
@@ -281,6 +289,7 @@ export function HimnarioPage() {
             {[1, 2, 3].map((i) => <div key={i} className="skeleton-card"><div className="skeleton-line short" /><div className="skeleton-line" /><div className="skeleton-line medium" /></div>)}
           </div>
         ) : <p>No hay himnos disponibles.</p>}
+        </div>
       </ContainerFormat>
       <SnackBarFormat message={error || videoFormError || videoStatus.error || ''} type="error" onClose={() => setVideoFormError(null)} />
     </>

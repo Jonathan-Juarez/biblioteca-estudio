@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState, type FormEvent, type TouchEvent } from 'react';
+import { useCallback, useEffect, useRef, useState, type FormEvent } from 'react';
 import { useLocation } from 'react-router-dom';
 import { Volume2, Square, MonitorPlay, ChevronLeft, ChevronRight, MoreHorizontal, BookMarked, CheckCircle2, Calendar, FolderKanban, Copy, Pencil, Eraser, X, Search, Globe, Columns2 } from 'lucide-react';
 import { ContainerFormat } from '../../../../core/components/ContainerFormat';
@@ -8,6 +8,7 @@ import { BIBLE_VERSIONS, getVersionTestamentWarning } from '../../../../core/uti
 import { resolveBibleReference } from '../../../../core/utils/bible_reference';
 import { HIGHLIGHT_PALETTE, resolveHighlightHex } from '../../../../core/utils/highlight_colors';
 import { getTodayRpsp } from '../../../../core/utils/rpsp';
+import { useSwipeNavigation } from '../../../../core/utils/use_swipe_navigation';
 import type { BibleTheme } from '../../../themes/domain/entities/BibleTheme';
 import { ThemesDialog } from '../../../themes/presentation/components/ThemesDialog';
 import { DownloadVersionButton } from '../components/DownloadVersionButton';
@@ -33,7 +34,6 @@ export function BiblePage() {
   const [toast, setToast] = useState<{ message: string; type: 'success' | 'error' | 'warning' | 'info' }>({ message: '', type: 'info' });
   const notify = useCallback((message: string, type: 'success' | 'error' | 'warning' | 'info' = 'info') => setToast({ message, type }), []);
   const [activeTheme, setActiveTheme] = useState<{ theme: BibleTheme; idx: number } | null>(null);
-  const touchStart = useRef<{ x: number; y: number } | null>(null);
   const toolsMenuRef = useRef<HTMLDivElement>(null);
   const paneTopRef = useRef<HTMLDivElement>(null);
 
@@ -65,24 +65,11 @@ export function BiblePage() {
     requestAnimationFrame(() => { syncingScrollRef.current = false; });
   };
 
-  const handleTouchStart = (e: TouchEvent) => {
-    const t = e.touches[0];
-    if (t) touchStart.current = { x: t.clientX, y: t.clientY };
-  };
-
-  const handleTouchEnd = (e: TouchEvent) => {
-    const start = touchStart.current;
-    const t = e.changedTouches[0];
-    touchStart.current = null;
-    if (!start || !t || !chapter) return;
-    const dx = t.clientX - start.x;
-    const dy = t.clientY - start.y;
-    if (Math.abs(dx) < 65 || Math.abs(dx) < Math.abs(dy) * 1.5) return;
-    if (dx < 0 && data.selectedChapter < chapter.totalChapters) selectChapter(data.selectedChapter + 1);
-    else if (dx > 0 && data.selectedChapter > 1) selectChapter(data.selectedChapter - 1);
-  };
-
   const chapter = data.chapterData;
+  const swipe = useSwipeNavigation(
+    () => { if (chapter && data.selectedChapter > 1) selectChapter(data.selectedChapter - 1); },
+    () => { if (chapter && data.selectedChapter < chapter.totalChapters) selectChapter(data.selectedChapter + 1); },
+  );
   const chaptersList = Array.from({ length: chapter?.totalChapters ?? 1 }, (_, i) => i + 1);
   const versesList = Array.from({ length: chapter?.verses.length ?? 0 }, (_, i) => i + 1);
   const studiedKey = `${data.selectedBook}_${data.selectedChapter}`;
@@ -454,7 +441,7 @@ export function BiblePage() {
           </div>
         )}
         {chapter && !data.compareChapterData && (
-          <div className="bible-verses" onTouchStart={handleTouchStart} onTouchEnd={handleTouchEnd}>
+          <div key={`${data.selectedBook}_${data.selectedChapter}_${data.selectedVersion}`} className={`bible-verses ${swipe.animClass}`} onTouchStart={swipe.onTouchStart} onTouchEnd={swipe.onTouchEnd}>
             {chapter.verses.length === 0 ? (
               <p className="bible-empty-notice">{getVersionTestamentWarning(data.selectedVersion, data.selectedBook) ?? 'No hay versículos disponibles para este capítulo en esta versión.'}</p>
             ) : chapter.verses.map((v) => {
@@ -509,7 +496,7 @@ export function BiblePage() {
 
           return (
             <>
-              <div className="bible-verses bible-compare-desktop" onTouchStart={handleTouchStart} onTouchEnd={handleTouchEnd}>
+              <div className={`bible-verses bible-compare-desktop ${swipe.animClass}`} onTouchStart={swipe.onTouchStart} onTouchEnd={swipe.onTouchEnd}>
                 <div className="bible-compare-headers">
                   <div className="bible-compare-header"><span className="status-badge">{currentVersionBadge}</span></div>
                   <div className="bible-compare-header">

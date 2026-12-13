@@ -2,6 +2,7 @@ import { useState, type FormEvent } from 'react';
 import { ChevronLeft, ChevronRight, FolderPlus, Pencil, Plus, Tags, Trash2, X } from 'lucide-react';
 import { ContainerFormat } from '../../../../core/components/ContainerFormat';
 import { SnackBarFormat } from '../../../../core/components/SnackBarFormat';
+import { useSwipeNavigation } from '../../../../core/utils/use_swipe_navigation';
 import type { MaterialCategory, MaterialItem } from '../../data/sources/material_local_source';
 import { useMaterialApoyo } from '../hooks/useMaterialApoyo';
 
@@ -169,6 +170,10 @@ export function MaterialApoyoPage() {
   const filtered = [...customs, ...defaults].filter((item) => item.category === category);
   const safeIndex = Math.min(index, Math.max(0, filtered.length - 1));
   const current = filtered[safeIndex] ?? null;
+  const swipe = useSwipeNavigation(
+    () => { if (safeIndex > 0) setIndex((value) => value - 1); },
+    () => { if (safeIndex < filtered.length - 1) setIndex((value) => value + 1); },
+  );
   const materialsToMove = categoryToDelete
     ? customs.filter((item) => item.category === categoryToDelete.id).length
     : 0;
@@ -280,8 +285,9 @@ export function MaterialApoyoPage() {
       )}
 
       <ContainerFormat>
+        <div onTouchStart={swipe.onTouchStart} onTouchEnd={swipe.onTouchEnd}>
         {current ? (
-          <div className="col-gap">
+          <div key={current.id} className={`col-gap ${swipe.animClass}`}>
             {current.is_custom && (
               <div className="row-end">
                 <button type="button" aria-label="Editar material" className="btn-secondary" onClick={() => openEditMaterial(current)}><Pencil size={15} /></button>
@@ -303,6 +309,7 @@ export function MaterialApoyoPage() {
             {[1, 2].map((i) => <div key={i} className="skeleton-card"><div className="skeleton-line short" /><div className="skeleton-line" /><div className="skeleton-line medium" /></div>)}
           </div>
         ) : <p>No hay materiales en esta categoría.</p>}
+        </div>
       </ContainerFormat>
       <SnackBarFormat message={categoryError ?? error ?? ''} type="error" onClose={() => { setCategoryError(null); clearError(); }} />
     </>

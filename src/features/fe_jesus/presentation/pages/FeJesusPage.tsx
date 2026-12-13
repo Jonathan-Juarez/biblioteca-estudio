@@ -4,6 +4,7 @@ import { ContainerFormat } from '../../../../core/components/ContainerFormat';
 import { SnackBarFormat } from '../../../../core/components/SnackBarFormat';
 import { VersePreviewDialog } from '../../../../core/components/VersePreviewDialog';
 import { resolveBibleReference, type ResolvedReference } from '../../../../core/utils/bible_reference';
+import { useSwipeNavigation } from '../../../../core/utils/use_swipe_navigation';
 import { useFeJesus } from '../hooks/useFeJesus';
 
 const SECTIONS = [
@@ -21,6 +22,11 @@ export function FeJesusPage() {
 
   const sectionLessons = lessons.filter((l) => l.section === section);
   const current = lessons.find((l) => l.id === lessonId) ?? sectionLessons[0] ?? null;
+  const lessonIdx = sectionLessons.findIndex((l) => l.id === current?.id);
+  const swipe = useSwipeNavigation(
+    () => { if (lessonIdx > 0) setLessonId(sectionLessons[lessonIdx - 1].id); },
+    () => { if (lessonIdx >= 0 && lessonIdx < sectionLessons.length - 1) setLessonId(sectionLessons[lessonIdx + 1].id); },
+  );
 
   const openRef = async (refText: string) => {
     const resolved = await resolveBibleReference(refText);
@@ -46,8 +52,9 @@ export function FeJesusPage() {
       <VersePreviewDialog reference={versePreview} onClose={() => setVersePreview(null)} />
 
       <ContainerFormat>
+        <div onTouchStart={swipe.onTouchStart} onTouchEnd={swipe.onTouchEnd}>
         {current ? (
-          <div className="col-gap lesson-content">
+          <div key={current.id} className={`col-gap lesson-content ${swipe.animClass}`}>
             <h3>{current.id}. {current.title}</h3>
             {current.intro && <p>{current.intro}</p>}
             <hr className="divider" />
@@ -73,6 +80,7 @@ export function FeJesusPage() {
             {[1, 2, 3].map((i) => <div key={i} className="skeleton-card"><div className="skeleton-line short" /><div className="skeleton-line" /></div>)}
           </div>
         ) : <p>No hay lecciones disponibles.</p>}
+        </div>
       </ContainerFormat>
       <SnackBarFormat message={error ?? ''} type="error" onClose={clearError} />
     </>
