@@ -69,7 +69,11 @@ export function LessonPage() {
       <VersePreviewDialog reference={versePreview} onClose={() => setVersePreview(null)} />
 
       <ContainerFormat>
-        {isLoading && !data.dayContent && <p>Cargando lección...</p>}
+        {isLoading && !data.dayContent && (
+          <div className="col-gap" aria-busy="true" aria-label="Cargando lección">
+            {[1, 2, 3].map((i) => <div key={i} className="skeleton-card"><div className="skeleton-line short" /><div className="skeleton-line" /><div className="skeleton-line medium" /></div>)}
+          </div>
+        )}
         {data.dayContent && (
           <article className="lesson-content" onClick={handleLessonClick}>
             <h3>{data.dayContent.title}</h3>

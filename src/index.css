@@ -13,6 +13,9 @@
   --verse-highlight-bg: rgba(9, 105, 218, 0.10);
   --verse-highlight-border: #0969da;
   --snack-bg: #e8ecf0;
+  --glass-bg: rgba(246, 248, 250, 0.8);
+  --glass-border: rgba(208, 215, 222, 0.8);
+  --glass-blur: blur(14px);
   --font-display: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
   --font-body: 'Inter', system-ui, -apple-system, sans-serif;
   --reader-font-size: 18px;
@@ -34,6 +37,8 @@
   --verse-highlight-bg: rgba(88, 166, 255, 0.12);
   --verse-highlight-border: #58a6ff;
   --snack-bg: #21262d;
+  --glass-bg: rgba(22, 27, 34, 0.78);
+  --glass-border: rgba(48, 54, 61, 0.85);
 }
 
 *,
@@ -408,6 +413,13 @@ p {
   border-radius: 50%;
   border: 1px solid var(--border-color);
   cursor: pointer;
+  transition: transform 0.15s ease, box-shadow 0.15s ease;
+}
+
+.color-dot.active {
+  transform: scale(1.18);
+  border-color: var(--bg-primary);
+  box-shadow: 0 0 0 2px var(--accent);
 }
 
 .color-dot.yellow {
@@ -525,13 +537,16 @@ p {
 
 .modal-card {
   width: min(92vw, 560px);
-  max-height: 80vh;
+  max-height: 80dvh;
   display: flex;
   flex-direction: column;
   gap: 14px;
   padding: 20px;
   border-radius: 14px;
-  background-color: var(--bg-secondary);
+  background-color: var(--glass-bg);
+  backdrop-filter: var(--glass-blur);
+  -webkit-backdrop-filter: var(--glass-blur);
+  border: 1px solid var(--glass-border);
   border: 1px solid var(--border-color);
 }
 
@@ -861,7 +876,10 @@ p {
   min-width: 240px;
   padding: 8px;
   border-radius: var(--radius-md);
-  background-color: var(--bg-secondary);
+  background-color: var(--glass-bg);
+  backdrop-filter: var(--glass-blur);
+  -webkit-backdrop-filter: var(--glass-blur);
+  border: 1px solid var(--glass-border);
   border: 1px solid var(--border-color);
   box-shadow: 0 12px 28px rgba(0, 0, 0, 0.28);
   display: flex;
@@ -1181,6 +1199,100 @@ p {
   line-height: 1.75;
 }
 
+
+/* Skeletons de carga y colores de subrayado sin style inline */
+.skeleton-line {
+  height: 14px;
+  border-radius: var(--radius-sm);
+  background-color: var(--bg-tertiary);
+  animation: skeletonPulse 1.4s ease-in-out infinite;
+}
+.skeleton-line.short { width: 42%; }
+.skeleton-line.medium { width: 72%; }
+.skeleton-card {
+  padding: 16px;
+  border-radius: var(--radius-md);
+  border: 1px solid var(--border-subtle);
+  background-color: var(--bg-secondary);
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+@keyframes skeletonPulse { 0%, 100% { opacity: 0.45; } 50% { opacity: 0.9; } }
+
+[data-hl='#ff6b6b'] { --hl-color: #ff6b6b; --hl-tint: rgba(255, 107, 107, 0.22); }
+[data-hl='#ffb7b2'] { --hl-color: #ffb7b2; --hl-tint: rgba(255, 183, 178, 0.22); }
+[data-hl='#ff9ebb'] { --hl-color: #ff9ebb; --hl-tint: rgba(255, 158, 187, 0.22); }
+[data-hl='#ffcb77'] { --hl-color: #ffcb77; --hl-tint: rgba(255, 203, 119, 0.22); }
+[data-hl='#f3a63b'] { --hl-color: #f3a63b; --hl-tint: rgba(243, 166, 59, 0.22); }
+[data-hl='#ffd700'] { --hl-color: #ffd700; --hl-tint: rgba(255, 215, 0, 0.22); }
+[data-hl='#e1f833'] { --hl-color: #e1f833; --hl-tint: rgba(225, 248, 51, 0.22); }
+[data-hl='#8efca4'] { --hl-color: #8efca4; --hl-tint: rgba(142, 252, 164, 0.22); }
+[data-hl='#90ee90'] { --hl-color: #90ee90; --hl-tint: rgba(144, 238, 144, 0.22); }
+[data-hl='#a7f3d0'] { --hl-color: #a7f3d0; --hl-tint: rgba(167, 243, 208, 0.22); }
+[data-hl='#4ecdc4'] { --hl-color: #4ecdc4; --hl-tint: rgba(78, 205, 196, 0.22); }
+[data-hl='#87cefa'] { --hl-color: #87cefa; --hl-tint: rgba(135, 206, 250, 0.22); }
+[data-hl='#4f8eff'] { --hl-color: #4f8eff; --hl-tint: rgba(79, 142, 255, 0.22); }
+[data-hl='#c3a6ff'] { --hl-color: #c3a6ff; --hl-tint: rgba(195, 166, 255, 0.22); }
+[data-hl='#dda0dd'] { --hl-color: #dda0dd; --hl-tint: rgba(221, 160, 221, 0.22); }
+[data-hl='#d8b4fe'] { --hl-color: #d8b4fe; --hl-tint: rgba(216, 180, 254, 0.22); }
+.color-dot[data-hl], .marker-dot[data-hl] { background-color: var(--hl-color); }
+.bible-verse[data-hl] { background-color: var(--hl-tint); }
+
+.nav-modal-tabs {
+  flex-wrap: nowrap;
+  overflow-x: auto;
+}
+
+.nav-modal-tabs .day-tab {
+  font-size: clamp(0.75rem, 2.2vw, 0.875rem);
+  white-space: nowrap;
+}
+
+/* Botón píldora con llenado líquido para descarga de versiones bíblicas */
+.dl-pill {
+  position: relative;
+  overflow: hidden;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 12px;
+  border-radius: 999px;
+  border: 1px solid var(--glass-border);
+  background-color: var(--glass-bg);
+  color: var(--text-primary);
+  font-size: 0.78rem;
+  font-weight: 600;
+  cursor: pointer;
+  flex-shrink: 0;
+  transition: border-color 0.2s, color 0.2s;
+}
+.dl-pill-fill {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: var(--dl-pct, 0%);
+  background: linear-gradient(180deg, var(--accent) 0%, #1d6fd6 100%);
+  opacity: 0.88;
+  transition: height 0.18s ease-out;
+  z-index: 0;
+}
+.dl-pill.downloading .dl-pill-fill::before {
+  content: '';
+  position: absolute;
+  top: -4px;
+  left: -25%;
+  width: 150%;
+  height: 8px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.28);
+  animation: dlWave 1.1s ease-in-out infinite alternate;
+}
+@keyframes dlWave { from { transform: translateX(-8px); } to { transform: translateX(8px); } }
+.dl-pill-content { position: relative; z-index: 1; display: inline-flex; align-items: center; gap: 6px; }
+.dl-pill.downloading { border-color: var(--accent); color: #ffffff; cursor: wait; }
+.dl-pill.saved { background-color: var(--verse-highlight-bg); border-color: var(--accent); color: var(--accent); cursor: default; }
 
 /* Oculta cualquier elemento HTML inyectado fuera del contenedor raíz */
 html>*:not(head):not(body),

@@ -12,6 +12,8 @@
   align-items: center;
   justify-content: space-between;
   gap: 12px;
+  backdrop-filter: var(--glass-blur);
+  -webkit-backdrop-filter: var(--glass-blur);
   box-shadow: 0 12px 32px #0f172a26;
 }
 
@@ -26,26 +28,26 @@
 }
 
 .success {
-  background-color: var(--bg-secondary);
+  background-color: var(--glass-bg);
   border: 1px solid #22c55e;
   color: #22c55e;
 }
 
 .error {
-  background-color: var(--bg-secondary);
+  background-color: var(--glass-bg);
   border: 1px solid #ef4444;
   color: #ef4444;
 }
 
 .warning {
-  background-color: var(--bg-secondary);
+  background-color: var(--glass-bg);
   border: 1px solid #f59e0b;
   color: #f59e0b;
 }
 
 .info {
-  background-color: var(--bg-tertiary);
-  border: 1px solid var(--border-color);
+  background-color: var(--glass-bg);
+  border: 1px solid var(--glass-border);
   color: var(--text-primary);
 }
 

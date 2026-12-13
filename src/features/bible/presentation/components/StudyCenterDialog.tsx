@@ -105,7 +105,7 @@ export function StudyCenterDialog({ open, books, highlights, studiedChapters, on
                   return (
                     <div key={item.key} className="study-row-card">
                       <button type="button" className="study-item-btn" onClick={() => { onJumpTo(book, chap, verse); onClose(); }}>
-                        <span className="marker-dot" style={{ backgroundColor: hex }} />
+                        <span className="marker-dot" data-hl={hex} />
                         <div><h4>{book.replace(/-/g, ' ')} {chap}:{verse}</h4><p>Versículo resaltado</p></div>
                       </button>
                       <button type="button" aria-label="Eliminar marcador" className="btn-danger-icon" onClick={() => onDeleteEntry(item.key, false)}><Trash2 size={15} /></button>

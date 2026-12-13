@@ -1,5 +1,5 @@
-import { useState } from 'react';
-import { NavLink } from 'react-router-dom';
+import { useLayoutEffect, useRef, useState } from 'react';
+import { NavLink, useLocation } from 'react-router-dom';
 import { ChevronLeft, Menu, X } from 'lucide-react';
 import { DonationAction } from './DonationAction';
 import { AppIcons } from '../theme/app_icon';
@@ -15,14 +15,26 @@ const SECONDARY_ITEMS = [
   { to: '/app/fe-jesus', label: 'Fe de Jesús', Icon: AppIcons.FeJesus },
   { to: '/app/dictionary', label: 'Diccionario', Icon: AppIcons.Dictionary },
   { to: '/app/settings', label: 'Configuración', Icon: AppIcons.Settings },
-  { to: '/app/privacidad', label: 'Privacidad', Icon: AppIcons.Privacy },
-  { to: '/app/terminos', label: 'Términos', Icon: AppIcons.Terms },
+  { to: '/app/legal', label: 'Privacidad y Términos', Icon: AppIcons.Privacy },
 ];
 
-// Sidebar responsivo: principales (Biblia, ES, Himnario, Material, Uriel IA en móvil) seguidos de secundarios
+// Sidebar responsivo con indicador activo deslizante y colapsable en escritorio
 export function SideBarFormat() {
+  const { pathname } = useLocation();
   const [collapsed, setCollapsed] = useState(() => (typeof window !== 'undefined' ? window.innerWidth <= 1024 : false));
   const [mobileOpen, setMobileOpen] = useState(false);
+  const navRef = useRef<HTMLElement>(null);
+  const indicatorRef = useRef<HTMLSpanElement>(null);
+
+  useLayoutEffect(() => {
+    const nav = navRef.current;
+    const indicator = indicatorRef.current;
+    const active = nav?.querySelector<HTMLElement>('.nav-link.active');
+    if (!nav || !indicator || !active) { if (indicator) indicator.style.opacity = '0'; return; }
+    indicator.style.opacity = '1';
+    indicator.style.height = `${active.offsetHeight}px`;
+    indicator.style.transform = `translateY(${active.offsetTop}px)`;
+  }, [pathname, collapsed, mobileOpen]);
 
   return (
     <>
@@ -47,7 +59,8 @@ export function SideBarFormat() {
             <X size={16} />
           </button>
         </div>
-        <nav className="sidebar-nav">
+        <nav ref={navRef} className="sidebar-nav">
+          <span ref={indicatorRef} className="sidebar-indicator" aria-hidden="true" />
           {PRIMARY_ITEMS.map(({ to, label, Icon }) => (
             <NavLink key={to} to={to} end={to === '/app'} title={label} onClick={() => setMobileOpen(false)} className={({ isActive }) => `nav-link ${isActive ? 'active' : ''}`}>
               <Icon size={18} />

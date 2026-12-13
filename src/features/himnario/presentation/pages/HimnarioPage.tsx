@@ -169,7 +169,7 @@ export function HimnarioPage() {
     };
     const onKeyDown = (e: KeyboardEvent) => {
       const tag = (e.target as HTMLElement | null)?.tagName;
-      if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return;
+      if (e.ctrlKey || e.metaKey || e.altKey || tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return;
       if (e.key === 'ArrowDown' || e.key === 'ArrowRight') { e.preventDefault(); move(1); }
       else if (e.key === 'ArrowUp' || e.key === 'ArrowLeft') { e.preventDefault(); move(-1); }
     };
@@ -276,7 +276,11 @@ export function HimnarioPage() {
               </div>
             ))}
           </div>
-        ) : <p>{isLoading ? 'Cargando himnario...' : 'No hay himnos disponibles.'}</p>}
+        ) : isLoading ? (
+          <div className="col-gap" aria-busy="true" aria-label="Cargando himnario">
+            {[1, 2, 3].map((i) => <div key={i} className="skeleton-card"><div className="skeleton-line short" /><div className="skeleton-line" /><div className="skeleton-line medium" /></div>)}
+          </div>
+        ) : <p>No hay himnos disponibles.</p>}
       </ContainerFormat>
       <SnackBarFormat message={error || videoFormError || videoStatus.error || ''} type="error" onClose={() => setVideoFormError(null)} />
     </>

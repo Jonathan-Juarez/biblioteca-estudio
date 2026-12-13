@@ -41,7 +41,11 @@ export function DictionaryPage() {
       <VersePreviewDialog reference={versePreview} onClose={() => setVersePreview(null)} />
 
       <ContainerFormat>
-        {isLoading && <p>Cargando términos...</p>}
+        {isLoading && (
+          <div className="col-gap" aria-busy="true" aria-label="Cargando términos">
+            {[1, 2, 3, 4].map((i) => <div key={i} className="skeleton-card"><div className="skeleton-line short" /><div className="skeleton-line" /><div className="skeleton-line medium" /></div>)}
+          </div>
+        )}
         {!isLoading && (
           <div className="col-gap">
             {data.slice(0, 50).map((entry) => (
