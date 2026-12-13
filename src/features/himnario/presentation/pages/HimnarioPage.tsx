@@ -1,9 +1,9 @@
 import { useCallback, useEffect, useRef, useState, type FormEvent } from 'react';
 import { ChevronDown, FileText, Link2, MonitorPlay, Pause, Play, RotateCcw, Volume2 } from 'lucide-react';
 import { ContainerFormat } from '../../../../core/components/ContainerFormat';
-import { SearchableSelect } from '../../../../core/components/SearchableSelect';
+import { NavigationPillFormat } from '../../../../core/components/NavigationPillFormat';
 import { SnackBarFormat } from '../../../../core/components/SnackBarFormat';
-import { projectorChannel, type ProjectorVideoStatus } from '../../../../core/realtime/projector_channel';
+import { projectorChannel, type ProjectorPayload, type ProjectorVideoStatus } from '../../../../core/realtime/projector_channel';
 import { useSwipeNavigation } from '../../../../core/utils/use_swipe_navigation';
 import type { Hymn, HymnVideoSelection } from '../../domain/entities/Hymn';
 import { useHymnLibrary } from '../hooks/useHymnLibrary';
@@ -12,6 +12,7 @@ type HymnSlide = { kind: 'cover'; num: number; title: string } | { kind: 'stanza
 const INITIAL_VIDEO_STATUS: ProjectorVideoStatus = { currentTime: 0, duration: 0, isPlaying: false };
 
 const cleanChorusPrefix = (text: string) => text.replace(/^Coro\s*:?\s*/i, '').trim();
+const normalizeSearch = (s: string) => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
 const buildHymnSlides = (hymn: Hymn): HymnSlide[] => {
   const slides: HymnSlide[] = [{ kind: 'cover', num: hymn.num, title: hymn.title }];
   if (hymn.hasChorus) {
@@ -40,6 +41,8 @@ export function HimnarioPage() {
   const [videoMenuOpen, setVideoMenuOpen] = useState(false);
   const [videoStatus, setVideoStatus] = useState(INITIAL_VIDEO_STATUS);
   const [videoVolume, setVideoVolume] = useState(70);
+  const [hymnModalOpen, setHymnModalOpen] = useState(false);
+  const [hymnFilter, setHymnFilter] = useState('');
   const videoMenuRef = useRef<HTMLDivElement>(null);
   const isVideoProjected = projectionMode === 'video';
 
@@ -83,10 +86,13 @@ export function HimnarioPage() {
 
   const sendSlide = useCallback((hymn: Hymn, index: number) => {
     const allSlides = buildHymnSlides(hymn);
-    const slide = allSlides[index];
-    if (!slide) return;
-    if (slide.kind === 'cover') projectorChannel.send({ type: 'hymn-cover', title: String(slide.num), content: slide.title, slideCurrent: index + 1, slideTotal: allSlides.length });
-    else projectorChannel.send({ type: 'hymn', title: `Himno ${hymn.num} — ${hymn.title}`, content: slide.text, cornerBadge: slide.badge, slideCurrent: index + 1, slideTotal: allSlides.length });
+    const slidePayloads: Omit<ProjectorPayload, 'slides'>[] = allSlides.map((slide, idx) =>
+      slide.kind === 'cover'
+        ? { type: 'hymn-cover', title: String(slide.num), content: slide.title, slideCurrent: idx + 1, slideTotal: allSlides.length }
+        : { type: 'hymn', title: `Himno ${hymn.num} — ${hymn.title}`, content: slide.text, cornerBadge: slide.badge, slideCurrent: idx + 1, slideTotal: allSlides.length },
+    );
+    const current = slidePayloads[index];
+    if (current) projectorChannel.send({ ...current, slides: slidePayloads });
   }, []);
 
   const openVideoDialog = () => {
@@ -179,6 +185,8 @@ export function HimnarioPage() {
       if (e.ctrlKey || e.metaKey || e.altKey || tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return;
       if (e.key === 'ArrowDown' || e.key === 'ArrowRight') { e.preventDefault(); move(1); }
       else if (e.key === 'ArrowUp' || e.key === 'ArrowLeft') { e.preventDefault(); move(-1); }
+      else if (e.key.toLowerCase() === 'b') { e.preventDefault(); setHymnFilter(''); setHymnModalOpen(true); }
+      else if (e.key === 'Escape') setHymnModalOpen(false);
     };
     window.addEventListener('keydown', onKeyDown);
     const unsub = projectorChannel.subscribeCommands((cmd) => {
@@ -190,22 +198,33 @@ export function HimnarioPage() {
   const youtubeUrl = selected ? `https://www.youtube.com/results?search_query=${encodeURIComponent(`Himno ${selected.num} ${selected.title} Himnario Adventista`)}` : '';
   const formatTime = (seconds: number) => `${Math.floor(seconds / 60)}:${Math.floor(seconds % 60).toString().padStart(2, '0')}`;
 
+  const needle = normalizeSearch(hymnFilter.trim());
+  const filteredHymns = needle
+    ? [
+      ...hymns.filter((h) => normalizeSearch(`${h.num} ${h.title}`).includes(needle)),
+      ...hymns.filter((h) => !normalizeSearch(`${h.num} ${h.title}`).includes(needle) && normalizeSearch(h.stanzas.join(' ')).includes(needle)),
+    ]
+    : hymns;
+
   return (
     <>
-      <div className="page-header"><h2>Himnario Adventista</h2></div>
-      <div className="bible-toolbar">
-        <SearchableSelect
-          placeholder="Buscar y seleccionar himno..."
-          value={String(selected?.num ?? 1)}
-          options={hymns.map((h) => ({ value: String(h.num), label: `${h.num}. ${h.title}` }))}
-          onChange={(val) => handleSelectHymn(Number(val))}
-        />
+      <div className="page-header">
+        <h2>Himnario Adventista</h2>
         {selected && (
           <div className="row-gap hymn-action-row">
+            <button type="button" className="btn-secondary" title="Solo diapositivas de letra (ideal para piano o canto en vivo)" onClick={() => {
+              setProjectionMode('slides');
+              setVideoStatus(INITIAL_VIDEO_STATUS);
+              setSlideIndex(0);
+              sendSlide(selected, 0);
+              projectorChannel.openWindow();
+            }}>
+              <FileText size={16} /><span>Letra</span>
+            </button>
             <div className="tools-menu-wrap" ref={videoMenuRef}>
               <div className="split-btn-group">
                 <button type="button" className="btn-primary split-btn-main" disabled={!videoSelection.videoId} onClick={toggleVideoProjection}>
-                  <MonitorPlay size={16} /><span>{isVideoProjected ? 'Detener video' : 'Proyectar video'}</span>
+                  <MonitorPlay size={16} /><span>{isVideoProjected ? 'Detener' : 'Video'}</span>
                 </button>
                 <button type="button" aria-label="Opciones de video" className="btn-primary split-btn-caret" onClick={() => setVideoMenuOpen((open) => !open)}>
                   <ChevronDown size={15} />
@@ -227,18 +246,27 @@ export function HimnarioPage() {
                 </div>
               )}
             </div>
-            <button type="button" className="btn-secondary" title="Solo diapositivas de letra (ideal para piano o canto en vivo)" onClick={() => {
-              setProjectionMode('slides');
-              setVideoStatus(INITIAL_VIDEO_STATUS);
-              setSlideIndex(0);
-              sendSlide(selected, 0);
-              projectorChannel.openWindow();
-            }}>
-              <FileText size={16} /><span>Proyectar letra (sin audio)</span>
-            </button>
           </div>
         )}
       </div>
+      {hymnModalOpen && (
+        <div className="modal-backdrop" onClick={() => setHymnModalOpen(false)}>
+          <div className="modal-card modal-wide" onClick={(event) => event.stopPropagation()}>
+            <div className="modal-header"><h3>Seleccionar himno</h3></div>
+            <input autoFocus type="search" className="form-input" placeholder="Buscar por número, título o letra..." value={hymnFilter} onChange={(event) => setHymnFilter(event.target.value)} />
+            <div className="modal-body col-gap">
+                {
+                  filteredHymns.map((h) => (
+                    <button key={h.num} type="button" className={`study-row-card ${selected?.num === h.num ? 'active' : ''}`} onClick={() => { handleSelectHymn(h.num); setHymnModalOpen(false); }}>
+                      <span>{h.num}. {h.title}</span>
+                    </button>
+                  ))
+                }
+            </div>
+            <div className="row-end"><button type="button" className="btn-secondary" onClick={() => setHymnModalOpen(false)}>Cerrar</button></div>
+          </div>
+        </div>
+      )}
       {isVideoProjected && (
         <div className="row-gap hymn-video-controls">
           <button type="button" className="btn-secondary" aria-label={videoStatus.isPlaying ? 'Pausar video' : 'Reproducir video'} onClick={() => projectorChannel.sendVideoCommand({ action: videoStatus.isPlaying ? 'pause' : 'play' })}>
@@ -268,29 +296,39 @@ export function HimnarioPage() {
       )}
       <ContainerFormat>
         <div onTouchStart={swipe.onTouchStart} onTouchEnd={swipe.onTouchEnd}>
-        {selected ? (
-          <div key={selected.num} className={`col-gap ${swipe.animClass}`}>
-            {selected.stanzas.map((stanza, idx) => (
-              <div key={idx} className={`question-card ${stanzaIdx === idx ? 'selected' : ''}`} onClick={() => {
-                setStanzaIdx(idx);
-                const targetIndex = slides.findIndex((slide) => slide.kind === 'stanza' && slide.stanzaIndex === idx);
-                const nextSlide = targetIndex >= 0 ? targetIndex : 0;
-                setSlideIndex(nextSlide);
-                if (projectionMode === 'video') setProjectionMode('slides');
-                sendSlide(selected, nextSlide);
-              }}>
-                <span className="status-badge">{getStanzaLabel(idx)}</span>
-                <p className="hymn-stanza">{stanza}</p>
-              </div>
-            ))}
-          </div>
-        ) : isLoading ? (
-          <div className="col-gap" aria-busy="true" aria-label="Cargando himnario">
-            {[1, 2, 3].map((i) => <div key={i} className="skeleton-card"><div className="skeleton-line short" /><div className="skeleton-line" /><div className="skeleton-line medium" /></div>)}
-          </div>
-        ) : <p>No hay himnos disponibles.</p>}
+          {selected ? (
+            <div key={selected.num} className={`col-gap ${swipe.animClass}`}>
+              {selected.stanzas.map((stanza, idx) => (
+                <div key={idx} className={`question-card ${stanzaIdx === idx ? 'selected' : ''}`} onClick={() => {
+                  setStanzaIdx(idx);
+                  const targetIndex = slides.findIndex((slide) => slide.kind === 'stanza' && slide.stanzaIndex === idx);
+                  const nextSlide = targetIndex >= 0 ? targetIndex : 0;
+                  setSlideIndex(nextSlide);
+                  if (projectionMode === 'video') setProjectionMode('slides');
+                  sendSlide(selected, nextSlide);
+                }}>
+                  <span className="status-badge">{getStanzaLabel(idx)}</span>
+                  <p className="hymn-stanza">{stanza}</p>
+                </div>
+              ))}
+            </div>
+          ) : isLoading ? (
+            <div className="col-gap" aria-busy="true" aria-label="Cargando himnario">
+              {[1, 2, 3].map((i) => <div key={i} className="skeleton-card"><div className="skeleton-line short" /><div className="skeleton-line" /><div className="skeleton-line medium" /></div>)}
+            </div>
+          ) : <p>No hay himnos disponibles.</p>}
         </div>
       </ContainerFormat>
+      <NavigationPillFormat
+        title={selected ? `${selected.num}. ${selected.title}` : 'Himnario'}
+        prevLabel="Himno anterior"
+        nextLabel="Himno siguiente"
+        prevDisabled={hymnIdx <= 0}
+        nextDisabled={hymnIdx < 0 || hymnIdx >= hymns.length - 1}
+        onPrev={() => { if (hymnIdx > 0) handleSelectHymn(hymns[hymnIdx - 1].num); }}
+        onNext={() => { if (hymnIdx >= 0 && hymnIdx < hymns.length - 1) handleSelectHymn(hymns[hymnIdx + 1].num); }}
+        onOpen={() => { setHymnFilter(''); setHymnModalOpen(true); }}
+      />
       <SnackBarFormat message={error || videoFormError || videoStatus.error || ''} type="error" onClose={() => setVideoFormError(null)} />
     </>
   );

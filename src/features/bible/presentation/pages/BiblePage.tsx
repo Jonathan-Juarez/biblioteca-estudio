@@ -2,6 +2,7 @@ import { useCallback, useEffect, useRef, useState, type FormEvent } from 'react'
 import { useLocation } from 'react-router-dom';
 import { Volume2, Square, MonitorPlay, ChevronLeft, ChevronRight, MoreHorizontal, BookMarked, CheckCircle2, Calendar, FolderKanban, Copy, Pencil, Eraser, X, Search, Globe, Columns2 } from 'lucide-react';
 import { ContainerFormat } from '../../../../core/components/ContainerFormat';
+import { NavigationPillFormat } from '../../../../core/components/NavigationPillFormat';
 import { SnackBarFormat } from '../../../../core/components/SnackBarFormat';
 import { projectorChannel } from '../../../../core/realtime/projector_channel';
 import { BIBLE_VERSIONS, getVersionTestamentWarning } from '../../../../core/utils/bible_constants';
@@ -19,7 +20,7 @@ import { useBible } from '../hooks/useBible';
 export function BiblePage() {
   const location = useLocation();
   const navState = (location.state as { book?: string; chapter?: number; verse?: number } | null) ?? null;
-  const { data, studied, verseHintSeen, downloadedVersions, dismissVerseHint, downloadVersion, removeOfflineVersion, isLoading, error, selectBook, selectChapter, selectVersion, setCompareVersion, searchBible, selectVerse, toggleHighlight, removeHighlightEntry, saveVerseNote, toggleSpeech, projectActiveVerse, loadChapter, toggleStudiedChapter } = useBible(navState?.book ?? 'Genesis', navState?.chapter ?? 1, navState?.verse ?? null);
+  const { data, studied, verseHintSeen, downloadedVersions, dismissVerseHint, downloadVersion, removeOfflineVersion, isLoading, error, selectBook, selectChapter, selectVersion, setCompareVersion, searchBible, selectVerse, toggleHighlight, removeHighlightEntry, saveVerseNote, toggleSpeech, projectActiveVerse, loadChapter, toggleStudiedChapter } = useBible(navState?.book, navState?.chapter, navState?.verse ?? null);
   const [query, setQuery] = useState('');
   const [visibleHits, setVisibleHits] = useState(50);
   const [toolsOpen, setToolsOpen] = useState(false);
@@ -179,6 +180,8 @@ export function BiblePage() {
         return;
       }
       if (!chapter) return;
+      const latestType = projectorChannel.getLatest().type;
+      if (latestType === 'hymn' || latestType === 'hymn-cover' || latestType === 'youtube-video') return;
       if (activeTheme) moveThemeQuote(cmd === 'next' ? 1 : -1);
       else selectVerse(cmd === 'next' ? Math.min((data.selectedVerse ?? 0) + 1, chapter.verses.length) : Math.max((data.selectedVerse ?? 2) - 1, 1), true);
     });
@@ -196,18 +199,8 @@ export function BiblePage() {
 
   return (
     <>
-      <div className="bible-appbar">
-        <div className="chapter-pill-bar">
-          <button type="button" aria-label="Capítulo anterior" className="chapter-pill-arrow" disabled={isLoading || data.selectedChapter <= 1} onClick={() => selectChapter(data.selectedChapter - 1)}>
-            <ChevronLeft size={18} />
-          </button>
-          <button type="button" className="chapter-pill-title" onClick={() => setNavModal('chapters')}>
-            {chapter ? `${chapter.bookName} ${chapter.chapter}` : 'Biblia'}
-          </button>
-          <button type="button" aria-label="Capítulo siguiente" className="chapter-pill-arrow" disabled={isLoading || !chapter || data.selectedChapter >= chapter.totalChapters} onClick={() => selectChapter(data.selectedChapter + 1)}>
-            <ChevronRight size={18} />
-          </button>
-        </div>
+      <div className="page-header">
+        <h2>Santa Biblia</h2>
         <div className="row-gap">
           <button type="button" aria-label="Buscar en Biblia" className="btn-secondary" onClick={openSearch}><Search size={16} /></button>
           <button type="button" className="version-pill" onClick={() => setVersionModal('primary')}>
@@ -543,6 +536,17 @@ export function BiblePage() {
           );
         })()}
       </ContainerFormat>
+
+      <NavigationPillFormat
+        title={chapter ? `${chapter.bookName} ${chapter.chapter}` : 'Biblia'}
+        prevLabel="Capítulo anterior"
+        nextLabel="Capítulo siguiente"
+        prevDisabled={isLoading || data.selectedChapter <= 1}
+        nextDisabled={isLoading || !chapter || data.selectedChapter >= chapter.totalChapters}
+        onPrev={() => selectChapter(data.selectedChapter - 1)}
+        onNext={() => selectChapter(data.selectedChapter + 1)}
+        onOpen={() => setNavModal('chapters')}
+      />
 
       {activeTheme && (
         <div className="theme-chain-bar">

@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { BookOpen } from 'lucide-react';
 import { ContainerFormat } from '../../../../core/components/ContainerFormat';
+import { NavigationPillFormat } from '../../../../core/components/NavigationPillFormat';
 import { SnackBarFormat } from '../../../../core/components/SnackBarFormat';
 import { VersePreviewDialog } from '../../../../core/components/VersePreviewDialog';
 import { resolveBibleReference, type ResolvedReference } from '../../../../core/utils/bible_reference';
@@ -8,9 +9,9 @@ import { useSwipeNavigation } from '../../../../core/utils/use_swipe_navigation'
 import { useFeJesus } from '../hooks/useFeJesus';
 
 const SECTIONS = [
-  { id: 'basico', label: 'Curso Básico (1–20)' },
-  { id: 'avanzado', label: 'Curso Avanzado (21–30)' },
-  { id: 'jovenes', label: 'Suplemento Jóvenes (31–36)' },
+  { id: 'basico', label: 'Básico' },
+  { id: 'avanzado', label: 'Avanzado' },
+  { id: 'jovenes', label: 'Jóvenes' },
 ];
 
 // Página del curso doctrinal La Fe de Jesús con selectores limpios
@@ -19,6 +20,8 @@ export function FeJesusPage() {
   const [section, setSection] = useState('basico');
   const [lessonId, setLessonId] = useState(1);
   const [versePreview, setVersePreview] = useState<ResolvedReference | null>(null);
+  const [navModalOpen, setNavModalOpen] = useState(false);
+  const [lessonFilter, setLessonFilter] = useState('');
 
   const sectionLessons = lessons.filter((l) => l.section === section);
   const current = lessons.find((l) => l.id === lessonId) ?? sectionLessons[0] ?? null;
@@ -33,21 +36,38 @@ export function FeJesusPage() {
     if (resolved) setVersePreview(resolved);
   };
 
+  const filteredLessons = lessonFilter.trim()
+    ? sectionLessons.filter((l) => `${l.id} ${l.title}`.toLowerCase().includes(lessonFilter.trim().toLowerCase()))
+    : sectionLessons;
+
   return (
     <>
       <div className="page-header"><h2>La Fe de Jesús</h2></div>
-      <div className="bible-toolbar">
-        <select aria-label="Curso" className="form-select" value={section} onChange={(e) => {
-          setSection(e.target.value);
-          const first = lessons.find((l) => l.section === e.target.value);
-          if (first) setLessonId(first.id);
-        }}>
-          {SECTIONS.map((s) => <option key={s.id} value={s.id}>{s.label}</option>)}
-        </select>
-        <select aria-label="Lección" className="form-select" value={current?.id ?? 1} onChange={(e) => setLessonId(Number(e.target.value))}>
-          {sectionLessons.map((l) => <option key={l.id} value={l.id}>Lección {l.id}: {l.title}</option>)}
-        </select>
-      </div>
+
+      {navModalOpen && (
+        <div className="modal-backdrop" onClick={() => setNavModalOpen(false)}>
+          <div className="modal-card modal-wide" onClick={(e) => e.stopPropagation()}>
+            <div className="day-tabs nav-modal-tabs">
+              {SECTIONS.map((s) => (
+                <button key={s.id} type="button" className={`day-tab ${section === s.id ? 'active' : ''}`} onClick={() => {
+                  setSection(s.id);
+                  const first = lessons.find((l) => l.section === s.id);
+                  if (first) setLessonId(first.id);
+                }}>{s.label}</button>
+              ))}
+            </div>
+            <input autoFocus type="search" className="form-input" placeholder="Buscar lección..." value={lessonFilter} onChange={(e) => setLessonFilter(e.target.value)} />
+            <div className="modal-body col-gap">
+              {filteredLessons.map((l) => (
+                <button key={l.id} type="button" className={`study-row-card ${current?.id === l.id ? 'active' : ''}`} onClick={() => { setLessonId(l.id); setNavModalOpen(false); }}>
+                  <span>Lección {l.id}: {l.title}</span>
+                </button>
+              ))}
+            </div>
+            <div className="row-end"><button type="button" className="btn-secondary" onClick={() => setNavModalOpen(false)}>Cerrar</button></div>
+          </div>
+        </div>
+      )}
 
       <VersePreviewDialog reference={versePreview} onClose={() => setVersePreview(null)} />
 
@@ -55,7 +75,6 @@ export function FeJesusPage() {
         <div onTouchStart={swipe.onTouchStart} onTouchEnd={swipe.onTouchEnd}>
         {current ? (
           <div key={current.id} className={`col-gap lesson-content ${swipe.animClass}`}>
-            <h3>{current.id}. {current.title}</h3>
             {current.intro && <p>{current.intro}</p>}
             <hr className="divider" />
             {current.questions.map((item, idx) => {
@@ -82,6 +101,16 @@ export function FeJesusPage() {
         ) : <p>No hay lecciones disponibles.</p>}
         </div>
       </ContainerFormat>
+      <NavigationPillFormat
+        title={current ? `Lección ${current.id}: ${current.title}` : 'La Fe de Jesús'}
+        prevLabel="Lección anterior"
+        nextLabel="Lección siguiente"
+        prevDisabled={lessonIdx <= 0}
+        nextDisabled={lessonIdx < 0 || lessonIdx >= sectionLessons.length - 1}
+        onPrev={() => { if (lessonIdx > 0) setLessonId(sectionLessons[lessonIdx - 1].id); }}
+        onNext={() => { if (lessonIdx >= 0 && lessonIdx < sectionLessons.length - 1) setLessonId(sectionLessons[lessonIdx + 1].id); }}
+        onOpen={() => { setLessonFilter(''); setNavModalOpen(true); }}
+      />
       <SnackBarFormat message={error ?? ''} type="error" onClose={clearError} />
     </>
   );

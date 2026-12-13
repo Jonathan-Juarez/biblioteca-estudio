@@ -24,7 +24,7 @@ export function DonationPage() {
 
   return (
     <>
-      <div className="page-header"><h2>Aportaciones voluntarias</h2></div>
+      <div className="page-header"><h2>Aportación voluntaria</h2></div>
       <div className="donation-page">
         <p className="donation-intro">Si Biblioteca de Estudio acompaña tu estudio, puedes contribuir a que siga creciendo y llegue a más personas. Cada aportación ayuda a sostener su mantenimiento y el desarrollo de nuevas herramientas.</p>
         <ContainerFormat variant="primary" className="donation-card">

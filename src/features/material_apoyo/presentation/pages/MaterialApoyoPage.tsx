@@ -1,6 +1,7 @@
 import { useState, type FormEvent } from 'react';
-import { ChevronLeft, ChevronRight, FolderPlus, Pencil, Plus, Tags, Trash2, X } from 'lucide-react';
+import { FolderPlus, Pencil, Plus, Tags, Trash2, X } from 'lucide-react';
 import { ContainerFormat } from '../../../../core/components/ContainerFormat';
+import { NavigationPillFormat } from '../../../../core/components/NavigationPillFormat';
 import { SnackBarFormat } from '../../../../core/components/SnackBarFormat';
 import { useSwipeNavigation } from '../../../../core/utils/use_swipe_navigation';
 import type { MaterialCategory, MaterialItem } from '../../data/sources/material_local_source';
@@ -47,6 +48,8 @@ export function MaterialApoyoPage() {
   const [categoryDraft, setCategoryDraft] = useState('');
   const [categoryToDelete, setCategoryToDelete] = useState<MaterialCategory | null>(null);
   const [deleteTarget, setDeleteTarget] = useState(CATEGORIES[0].id);
+  const [navTab, setNavTab] = useState<'categories' | 'items' | null>(null);
+  const [materialFilter, setMaterialFilter] = useState('');
 
   const categories = [
     ...CATEGORIES,
@@ -178,25 +181,58 @@ export function MaterialApoyoPage() {
     ? customs.filter((item) => item.category === categoryToDelete.id).length
     : 0;
 
+  const visibleMaterials = materialFilter.trim()
+    ? filtered.filter((item) => item.title.toLowerCase().includes(materialFilter.trim().toLowerCase()))
+    : filtered;
+
   return (
     <>
-      <div className="page-header"><h2>Material de Apoyo</h2></div>
-      <div className="material-toolbar">
-        <div className="material-selectors">
-          <select aria-label="Categoría" className="form-select" value={category} onChange={(event) => { setCategory(event.target.value); setIndex(0); }}>
-            {categories.map((item) => <option key={item.id} value={item.id}>{item.label}</option>)}
-          </select>
-          <select aria-label="Material" className="form-select" value={safeIndex} onChange={(event) => setIndex(Number(event.target.value))}>
-            {filtered.map((item, itemIndex) => <option key={item.id} value={itemIndex}>{itemIndex + 1}. {item.title}</option>)}
-          </select>
+      <div className="page-header">
+        <h2>Material de Apoyo</h2>
+        <div className="row-gap">
+          <button type="button" className="btn-secondary" onClick={() => { setCategoryError(null); setManageCategoriesOpen(true); }}>
+            <Tags size={16} /><span>Categorías</span>
+          </button>
+          <button type="button" className="btn-primary" onClick={openNewMaterial}>
+            <Plus size={16} /><span>Nuevo material</span>
+          </button>
         </div>
-        <button type="button" className="btn-secondary material-categories-btn" onClick={() => { setCategoryError(null); setManageCategoriesOpen(true); }}>
-          <Tags size={16} /><span>Categorías</span>
-        </button>
-        <button type="button" className="btn-primary material-add-btn" onClick={openNewMaterial}>
-          <Plus size={16} /><span>Nuevo material</span>
-        </button>
       </div>
+
+      {navTab && (
+        <div className="modal-backdrop" onClick={() => setNavTab(null)}>
+          <div className="modal-card modal-wide" onClick={(event) => event.stopPropagation()}>
+            <div className="day-tabs nav-modal-tabs">
+              <button type="button" className={`day-tab ${navTab === 'categories' ? 'active' : ''}`} onClick={() => setNavTab('categories')}>Categorías</button>
+              <button type="button" className={`day-tab ${navTab === 'items' ? 'active' : ''}`} onClick={() => setNavTab('items')}>Materiales ({filtered.length})</button>
+            </div>
+            {navTab === 'categories' ? (
+              <div className="modal-body col-gap">
+                {categories.map((item) => (
+                  <button key={item.id} type="button" className={`study-row-card ${category === item.id ? 'active' : ''}`} onClick={() => { setCategory(item.id); setIndex(0); setNavTab('items'); }}>
+                    <span>{item.label}</span>
+                  </button>
+                ))}
+              </div>
+            ) : (
+              <>
+                <input autoFocus type="search" className="form-input" placeholder="Buscar material..." value={materialFilter} onChange={(event) => setMaterialFilter(event.target.value)} />
+                <div className="modal-body col-gap">
+                  {visibleMaterials.map((item) => {
+                    const idx = filtered.findIndex((f) => f.id === item.id);
+                    return (
+                      <button key={item.id} type="button" className={`study-row-card ${idx === safeIndex ? 'active' : ''}`} onClick={() => { if (idx >= 0) setIndex(idx); setNavTab(null); }}>
+                        <span>{idx + 1}. {item.title}</span>
+                      </button>
+                    );
+                  })}
+                </div>
+              </>
+            )}
+            <div className="row-end"><button type="button" className="btn-secondary" onClick={() => setNavTab(null)}>Cerrar</button></div>
+          </div>
+        </div>
+      )}
 
       {modalOpen && (
         <div className="modal-backdrop" onClick={() => setModalOpen(false)}>
@@ -296,12 +332,8 @@ export function MaterialApoyoPage() {
             )}
             <div className="lesson-content" dangerouslySetInnerHTML={{ __html: `<p>${formatMarkdown(current.content, current.title)}</p>` }} />
             <hr className="divider" />
-            <div className="row-between">
+            <div className="row-end">
               <span className="status-badge">{safeIndex + 1} de {filtered.length}</span>
-              <div className="row-gap">
-                <button type="button" className="btn-secondary" disabled={safeIndex === 0} onClick={() => setIndex((value) => value - 1)}><ChevronLeft size={16} /></button>
-                <button type="button" className="btn-secondary" disabled={safeIndex >= filtered.length - 1} onClick={() => setIndex((value) => value + 1)}><ChevronRight size={16} /></button>
-              </div>
             </div>
           </div>
         ) : isLoading ? (
@@ -311,6 +343,16 @@ export function MaterialApoyoPage() {
         ) : <p>No hay materiales en esta categoría.</p>}
         </div>
       </ContainerFormat>
+      <NavigationPillFormat
+        title={current ? `${safeIndex + 1}. ${current.title}` : 'Material'}
+        prevLabel="Material anterior"
+        nextLabel="Material siguiente"
+        prevDisabled={safeIndex <= 0}
+        nextDisabled={safeIndex >= filtered.length - 1}
+        onPrev={() => setIndex((value) => value - 1)}
+        onNext={() => setIndex((value) => value + 1)}
+        onOpen={() => { setMaterialFilter(''); setNavTab('items'); }}
+      />
       <SnackBarFormat message={categoryError ?? error ?? ''} type="error" onClose={() => { setCategoryError(null); clearError(); }} />
     </>
   );
