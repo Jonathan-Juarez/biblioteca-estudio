@@ -23,7 +23,6 @@ const buildHymnSlides = (hymn: Hymn): HymnSlide[] => {
   } else {
     hymn.stanzas.forEach((text, i) => slides.push({ kind: 'stanza', badge: String(i + 1), text, stanzaIndex: i }));
   }
-  slides.push({ kind: 'cover', num: hymn.num, title: hymn.title });
   return slides;
 };
 
@@ -211,7 +210,7 @@ export function HimnarioPage() {
       <div className="page-header">
         <h2>Himnario Adventista</h2>
         {selected && (
-          <div className="row-gap hymn-action-row">
+          <div className="row-gap hymn-action-row" data-tour="hymn-project">
             <button type="button" className="btn-secondary" title="Solo diapositivas de letra (ideal para piano o canto en vivo)" onClick={() => {
               setProjectionMode('slides');
               setVideoStatus(INITIAL_VIDEO_STATUS);

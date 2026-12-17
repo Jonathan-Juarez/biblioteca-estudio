@@ -1,0 +1,124 @@
+[
+  {
+    "id": "aventureros",
+    "chipLabel": "Aventureros",
+    "title": "Club de Aventureros",
+    "cover": "/data/ja_covers/aventureros.png",
+    "bgColor": "#173b6c",
+    "defaultVideoId": "ZzNUxtLPJqc",
+    "defaultYoutubeQuery": "Voto y Ley de los Aventureros Adventista",
+    "items": [
+      {
+        "label": "Voto",
+        "dia": "Porque Jesús me ama, siempre haré lo mejor.",
+        "dsa": "Por amor a Jesús, haré siempre lo mejor."
+      },
+      {
+        "label": "Ley",
+        "dia": "La Ley del Aventurero me manda:\nSer obediente.\nSer puro.\nSer leal.\nSer bondadoso.\nSer respetuoso.\nSer atento.\nSer útil.\nSer alegre.\nSer considerado.\nSer reverente.",
+        "dsa": "Jesús me ayuda a ser:\nObediente.\nPuro.\nReverente.\nBondadoso.\nColaborador."
+      }
+    ]
+  },
+  {
+    "id": "conquistadores",
+    "chipLabel": "Conquistadores",
+    "title": "Club de Conquistadores",
+    "cover": "/data/ja_covers/conquistadores.png",
+    "bgColor": "#1f4d2e",
+    "defaultVideoId": "CVNBNfCVd4A",
+    "defaultYoutubeQuery": "Voto y Ley de los Conquistadores Adventista",
+    "items": [
+      {
+        "label": "Voto",
+        "dia": "Por la gracia de Dios seré puro, bondadoso y leal. Guardaré la Ley del Conquistador, seré siervo de Dios y amigo de la humanidad.",
+        "dsa": "Por la gracia de Dios seré puro, bondadoso y leal, guardaré la Ley del Conquistador, seré siervo de Dios y amigo de todos."
+      },
+      {
+        "label": "Ley",
+        "dia": "La Ley del Conquistador me manda:\nObservar la devoción matutina.\nCumplir con la parte que me toca.\nCuidar mi cuerpo.\nTener una mirada franca.\nSer cortés y obediente.\nAndar con reverencia en la casa de Dios.\nConservar una canción en el corazón.\nTrabajar para Dios.",
+        "dsa": "La Ley del Conquistador me ordena:\nObservar la devoción matutina.\nCumplir fielmente con la parte que me corresponde.\nCuidar mi cuerpo.\nTener una conciencia limpia.\nSer cortés y obediente.\nAndar con reverencia en la casa de Dios.\nTener una canción en el corazón.\nIr donde Dios me mande."
+      },
+      {
+        "label": "Blanco",
+        "common": "El mensaje del advenimiento a todo el mundo en mi generación."
+      },
+      {
+        "label": "Lema",
+        "common": "El amor de Cristo me motiva."
+      }
+    ]
+  },
+  {
+    "id": "mexico",
+    "chipLabel": "Bandera MX",
+    "title": "Bandera de México",
+    "cover": "/data/ja_covers/mexico.png",
+    "bgColor": "#6b1d24",
+    "defaultVideoId": "DY1NcYO_Pe4",
+    "defaultYoutubeQuery": "Juramento a la Bandera de México Toque de Bandera",
+    "items": [
+      {
+        "label": "Juramento a la Bandera",
+        "common": "¡Bandera de México!\nLegado de nuestros héroes, símbolo de la unidad de nuestros padres y nuestros hermanos.\nTe prometemos ser siempre fieles a los principios de libertad y de justicia que hacen de nuestra patria la nación independiente, humana y generosa a la que entregamos nuestra existencia."
+      }
+    ]
+  },
+  {
+    "id": "ja",
+    "chipLabel": "JA",
+    "title": "Guías Mayores y Jóvenes Adventistas (JA)",
+    "cover": "/data/ja_covers/ja.png",
+    "bgColor": "#374151",
+    "defaultVideoId": "u5RZvIkFWDI",
+    "defaultYoutubeQuery": "Voto JA Jovenes Adventistas",
+    "items": [
+      {
+        "label": "Voto JA",
+        "dia": "Por amor al Señor Jesús, prometo tomar parte activa en la obra de la Sociedad de Jóvenes Adventistas, haciendo cuanto pueda para ayudar a otros y para terminar la obra del evangelio en todo el mundo.",
+        "dsa": "Por amor al Señor Jesús, prometo tomar parte activa en el Ministerio Joven de la Iglesia, haciendo todo lo que pueda para ayudar a otros y para terminar la obra del Evangelio en todo el mundo."
+      },
+      {
+        "label": "Blanco JA",
+        "common": "El mensaje del advenimiento a todo el mundo en mi generación."
+      },
+      {
+        "label": "Lema JA",
+        "common": "El amor de Cristo me motiva."
+      },
+      {
+        "label": "Objetivo JA",
+        "common": "Salvar del pecado y guiar en el servicio."
+      },
+      {
+        "label": "Propósito JA",
+        "common": "Los jóvenes por los jóvenes, los jóvenes por la iglesia, los jóvenes por sus semejantes."
+      },
+      {
+        "label": "Misión JA",
+        "dsa": "Llevar al joven a tener una relación de salvación con Jesús, ayudándole a aceptar su llamado al discipulado."
+      },
+      {
+        "label": "Legión de Honor",
+        "dia": "Por la gracia y el poder de Dios, me uno voluntariamente a la Legión de Honor de los Jóvenes Adventistas, prometiendo:\nHonrar a Cristo en lo que escoja ver.\nHonrar a Cristo en lo que escoja oír.\nHonrar a Cristo en los lugares donde escoja ir.\nHonrar a Cristo en la selección de mis compañeros.\nHonrar a Cristo en la selección de mis palabras y mis pensamientos.\nHonrar a Cristo en el cuidado esmerado del templo de mi cuerpo.",
+        "dsa": "Me uno voluntariamente a la Legión de Honor JA, y por la gracia y el poder de Dios prometo:\nHonrar a Cristo en lo que decido ver.\nHonrar a Cristo en lo que decido escuchar.\nHonrar a Cristo en la elección de los sitios a los que decido ir.\nHonrar a Cristo en la elección de mis amistades.\nHonrar a Cristo en lo que decida hablar.\nHonrar a Cristo en el cuidado del templo de mi cuerpo."
+      }
+    ]
+  },
+  {
+    "id": "biblia",
+    "chipLabel": "Biblia",
+    "title": "Voto a la Biblia",
+    "cover": "/data/ja_covers/biblia.png",
+    "bgColor": "#2a213d",
+    "defaultVideoId": "",
+    "defaultYoutubeQuery": "Voto a la Biblia Conquistadores Adventista",
+    "items": [
+      {
+        "label": "Voto",
+        "dia": "Prometo lealtad a la Biblia, la Santa Palabra de Dios. Haré de ella una lámpara a mis pies y una luz a mi camino, y guardaré sus palabras en mi corazón para no pecar contra Dios.",
+        "dsa": "Prometo fidelidad a la Biblia, a su mensaje de un Salvador crucificado, resucitado y pronto a venir, dador de vida y libertad a todos los que creen en Él."
+      }
+    ]
+  }
+]
