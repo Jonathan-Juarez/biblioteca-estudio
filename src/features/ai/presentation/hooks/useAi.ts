@@ -1,4 +1,5 @@
 import { useCallback, useState } from 'react';
+import { HttpError } from '../../../../core/network/http_client';
 import { aiLocalSource } from '../../data/sources/ai_local_source';
 import { aiRemoteSource } from '../../data/sources/ai_remote_source';
 import { AI_API_KEY_REQUIRED, type ChatMessage } from '../../domain/entities/ChatMessage';
@@ -25,7 +26,7 @@ export function useAi() {
       const message = err instanceof Error ? err.message : '';
       setError(message === AI_API_KEY_REQUIRED
         ? AI_API_KEY_REQUIRED
-        : message.includes('429')
+        : err instanceof HttpError && err.status === 429
           ? 'Uriel está recibiendo muchas consultas. Intenta de nuevo pronto.'
           : 'No se pudo conectar con Uriel. Revisa tu conexión e inténtalo de nuevo.');
     } finally { setIsLoading(false); }

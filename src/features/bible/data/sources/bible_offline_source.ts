@@ -48,7 +48,11 @@ export const bibleOfflineSource = {
     let response: Response;
     try { response = await fetch(translationUrl(meta.apiId)); }
     catch (err) { throw new Error('Sin conexión a internet para descargar la versión.', { cause: err }); }
-    if (!response.ok) throw new Error(`Error HTTP ${response.status} al descargar ${meta.bolls}.`);
+    if (!response.ok) {
+      throw new Error(response.status === 429
+        ? 'El servicio recibió demasiadas descargas seguidas. Intenta de nuevo en unos segundos.'
+        : 'No se pudo descargar esta versión en este momento.');
+    }
 
     const total = Number(response.headers.get('Content-Length') ?? 0);
     let bytes: Uint8Array<ArrayBuffer>;

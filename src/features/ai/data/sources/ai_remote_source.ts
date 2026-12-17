@@ -1,4 +1,4 @@
-import { httpPostJson } from '../../../../core/network/http_client';
+import { HttpError, httpPostJson } from '../../../../core/network/http_client';
 import { AI_API_KEY_REQUIRED, type ChatMessage } from '../../domain/entities/ChatMessage';
 import { settingsLocalSource } from '../../../settings/data/sources/settings_local_source';
 
@@ -62,8 +62,7 @@ export const aiRemoteSource = {
       const res = await httpPostJson<GeminiResponse>(url, { contents: [{ parts: [{ text: compilation }] }] });
       return res.candidates?.[0]?.content?.parts?.[0]?.text?.trim() ?? 'No se obtuvo respuesta.';
     } catch (err) {
-      const msg = err instanceof Error ? err.message : '';
-      if (msg.includes('429')) throw new Error('Límite de peticiones alcanzado (429). Intenta de nuevo en unos momentos.', { cause: err });
+      if (err instanceof HttpError && err.status === 429) throw new HttpError(429, 'Uriel está recibiendo muchas consultas. Intenta de nuevo en unos momentos.');
       throw err;
     }
   },
