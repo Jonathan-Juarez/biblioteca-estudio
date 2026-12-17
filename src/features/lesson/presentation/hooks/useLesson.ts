@@ -3,6 +3,7 @@ import type { LessonDayContent, LessonDaySummary, LessonSummary, Quarterly } fro
 import { LessonUseCases } from '../../domain/usecases/LessonUseCases';
 import { LessonRepositoryImpl } from '../../data/repositories/lesson_repository_impl';
 import { lessonLocalSource } from '../../data/sources/lesson_local_source';
+import { lessonRemoteSource } from '../../data/sources/lesson_remote_source';
 
 export interface LessonDataState {
   quarterlies: Quarterly[];
@@ -32,6 +33,9 @@ export function useLesson() {
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [notes, setNotes] = useState<Record<string, string>>(() => lessonLocalSource.getNotes());
+  const [downloadedQuarterlies, setDownloadedQuarterlies] = useState<string[]>(() => lessonRemoteSource.getDownloadedQuarterlies());
+  const [downloadingId, setDownloadingId] = useState<string | null>(null);
+  const [downloadProgress, setDownloadProgress] = useState(0);
 
   const loadDay = useCallback(async (qId: string, lId: string, dId: string) => {
     setIsLoading(true);
@@ -106,5 +110,25 @@ export function useLesson() {
     lessonLocalSource.saveNote(noteKey, text);
   }, []);
 
-  return { data, isLoading, error, notes, saveNote, selectQuarterly, selectLesson, selectDay: (dId: string) => loadDay(data.selectedQuarterly, data.selectedLesson, dId) };
+  const downloadQuarterly = useCallback(async (qId: string): Promise<boolean> => {
+    if (downloadingId) return false;
+    setDownloadingId(qId);
+    setDownloadProgress(0);
+    setError(null);
+    try {
+      await lessonRemoteSource.downloadQuarterly(qId, setDownloadProgress);
+      setDownloadedQuarterlies(lessonRemoteSource.getDownloadedQuarterlies());
+      return true;
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'No se pudo descargar el trimestre.');
+      return false;
+    } finally {
+      setDownloadingId(null);
+      setDownloadProgress(0);
+    }
+  }, [downloadingId]);
+
+  const clearError = useCallback(() => setError(null), []);
+
+  return { data, isLoading, error, clearError, notes, saveNote, downloadedQuarterlies, downloadingId, downloadProgress, downloadQuarterly, selectQuarterly, selectLesson, selectDay: (dId: string) => loadDay(data.selectedQuarterly, data.selectedLesson, dId) };
 }

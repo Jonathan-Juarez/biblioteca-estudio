@@ -1,4 +1,5 @@
 import { useState, type MouseEvent } from 'react';
+import { CheckCircle2, Download } from '../../../../core/theme/app_icon';
 import { ContainerFormat } from '../../../../core/components/ContainerFormat';
 import { sanitizeHtml } from '../../../../core/security/html_sanitizer';
 import { NavigationPillFormat } from '../../../../core/components/NavigationPillFormat';
@@ -60,9 +61,10 @@ function formatLessonDate(value: string): string {
 
 // Página de lectura de Escuela Sabática con preguntas inline, EGW separado y diálogo de citas
 export function LessonPage() {
-  const { data, isLoading, error, notes, saveNote, selectQuarterly, selectLesson, selectDay } = useLesson();
+  const { data, isLoading, error, clearError, notes, saveNote, downloadedQuarterlies, downloadingId, downloadProgress, downloadQuarterly, selectQuarterly, selectLesson, selectDay } = useLesson();
   const [versePreview, setVersePreview] = useState<ResolvedReference | null>(null);
   const [navTab, setNavTab] = useState<'quarterlies' | 'lessons' | 'days' | null>(null);
+  const [toast, setToast] = useState<{ message: string; type: 'success' | 'error' }>({ message: '', type: 'success' });
   const [failedCoverUrl, setFailedCoverUrl] = useState<string | null>(null);
   const baseKey = `${data.selectedQuarterly}_${data.selectedLesson}_${data.selectedDay}`;
   const dayIdx = data.days.findIndex((d) => d.id === data.selectedDay);
@@ -126,13 +128,32 @@ export function LessonPage() {
                 <div key={group} className="col-gap">
                   <h4>{group}</h4>
                   <div className="lesson-cover-grid">
-                    {info.items.map((q) => (
-                      <button key={q.id} type="button" className={`lesson-book-card ${data.selectedQuarterly === q.id ? 'active' : ''}`} onClick={() => { selectQuarterly(q.id); setNavTab('lessons'); }}>
-                        {q.cover && <img src={q.cover} alt={q.title} loading="lazy" />}
-                        <span>{q.title}</span>
-                        <small>{q.humanDate}</small>
-                      </button>
-                    ))}
+                    {info.items.map((q) => {
+                      const isDownloaded = downloadedQuarterlies.includes(q.id);
+                      const isDownloading = downloadingId === q.id;
+                      return (
+                        <div key={q.id} className="lesson-book-wrap">
+                          <button type="button" className={`lesson-book-card ${data.selectedQuarterly === q.id ? 'active' : ''}`} onClick={() => { selectQuarterly(q.id); setNavTab('lessons'); }}>
+                            {q.cover && <img src={q.cover} alt={q.title} loading="lazy" />}
+                            <span>{q.title}</span>
+                            <small>{q.humanDate}</small>
+                          </button>
+                          <button
+                            type="button"
+                            className={`btn-secondary lesson-download-fab ${isDownloaded ? 'downloaded' : ''}`}
+                            title={isDownloaded ? 'Trimestre guardado para usar sin internet' : 'Descargar trimestre para usar sin internet'}
+                            aria-label={isDownloaded ? `${q.title} descargado` : `Descargar ${q.title}`}
+                            disabled={Boolean(downloadingId)}
+                            onClick={async () => {
+                              const ok = await downloadQuarterly(q.id);
+                              if (ok) setToast({ message: `${q.title} descargado para usar sin conexión.`, type: 'success' });
+                            }}
+                          >
+                            {isDownloading ? <span>{downloadProgress}%</span> : isDownloaded ? <CheckCircle2 size={15} /> : <Download size={15} />}
+                          </button>
+                        </div>
+                      );
+                    })}
                   </div>
                 </div>
               ))}
@@ -207,7 +228,7 @@ export function LessonPage() {
         onNext={() => { if (dayIdx >= 0 && dayIdx < data.days.length - 1) selectDay(data.days[dayIdx + 1].id); }}
         onOpen={() => setNavTab('days')}
       />
-      <SnackBarFormat message={error ?? ''} type="error" />
+      <SnackBarFormat message={error || toast.message} type={error ? 'error' : toast.type} onClose={() => { clearError(); setToast({ message: '', type: 'success' }); }} />
     </>
   );
 }
