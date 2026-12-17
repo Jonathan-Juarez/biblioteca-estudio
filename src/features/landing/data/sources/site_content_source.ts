@@ -15,7 +15,7 @@ const SITE_CONTENT: SiteContent = {
     {
       title: 'Información almacenada en tu dispositivo',
       paragraphs: [
-        'Las notas de estudio, subrayados, progreso, temas, materiales propios, preferencias y enlaces de video personalizados se guardan en el almacenamiento local del navegador. La aplicación no los envía a un servidor propio en la versión actual.',
+        'Las notas de estudio, subrayados, progreso, temas, materiales propios, preferencias de Lemas JA (orden, división y videos), diccionario reciente y enlaces personalizados se guardan en el almacenamiento local del navegador. La aplicación no los envía a un servidor propio en la versión actual.',
         'El historial de Uriel, los fondos personalizados y el estado del proyector también permanecen en el dispositivo. Puedes exportar e importar un respaldo JSON desde Configuración; el respaldo excluye la clave API de Gemini.',
         'Borrar los datos del sitio en el navegador puede eliminar esta información. Conserva una copia del respaldo si deseas guardarla fuera del dispositivo.',
       ],
@@ -23,9 +23,18 @@ const SITE_CONTENT: SiteContent = {
     {
       title: 'Servicios externos utilizados',
       paragraphs: [
-        'Las versiones bíblicas disponibles, incluidas las que contienen texto en hebreo o griego, se consultan mediante servicios externos como Bolls.life y HelloAO; el contenido de Escuela Sabática se obtiene de Adventech. Estos textos y lecciones no se alojan en servidores propios de Biblioteca de Estudio. Al abrir un video, el navegador se conecta a YouTube.',
+        'Las versiones bíblicas disponibles, incluidas las que contienen texto en hebreo o griego, se consultan mediante servicios externos como Bolls.life y HelloAO; el contenido de Escuela Sabática se obtiene de Adventech. Estos textos y lecciones no se alojan en servidores propios de Biblioteca de Estudio. El Himnario, el Diccionario Bíblico, Material de Apoyo y los Lemas JA se cargan como recursos de referencia; al reproducir un video del Himnario o de Lemas JA, el navegador se conecta a YouTube.',
         'Si utilizas Uriel, la pregunta y el historial reciente de esa conversación se envían directamente desde el navegador a la API de Gemini de Google. Tu clave API se guarda localmente y se usa para autenticar esa solicitud; el desarrollador de Biblioteca de Estudio no la recibe mediante un servidor propio.',
+        'La colección de lecciones de La Fe de Jesús consultada como referencia también está enlazada aquí; la aplicación no la consulta en tiempo real.',
         'Estos proveedores reciben las solicitudes necesarias para prestar sus servicios y se rigen por sus propias políticas de privacidad.',
+      ],
+      links: [
+        { label: 'Biblia: Bolls.life', href: 'https://bolls.life/' },
+        { label: 'Biblia: HelloAO', href: 'https://bible.helloao.org/' },
+        { label: 'Escuela Sabática: Adventech', href: 'https://sabbath-school.adventech.io/api/v2/es' },
+        { label: 'Videos: YouTube', href: 'https://www.youtube.com/' },
+        { label: 'Uriel: API de Gemini', href: 'https://ai.google.dev/gemini-api/docs' },
+        { label: 'Estudio: La Fe de Jesús', href: 'https://lafedejesus.pages.dev/' },
       ],
     },
     {
@@ -55,7 +64,7 @@ const SITE_CONTENT: SiteContent = {
       title: 'Uso permitido y contenidos',
       paragraphs: [
         'Puedes usar las herramientas para estudio personal y congregacional. Los textos, lecciones, videos, marcas y demás contenidos de terceros pertenecen a sus respectivos titulares y se rigen por sus términos y licencias.',
-        'Las versiones bíblicas disponibles, incluidas las que contienen texto en hebreo o griego, y las lecciones se consultan desde servicios externos públicos; no se alojan en servidores propios de Biblioteca de Estudio.',
+        'Las versiones bíblicas disponibles, incluidas las que contienen texto en hebreo o griego, y las lecciones se consultan desde servicios externos públicos; el Himnario, el Diccionario Bíblico, los Lemas JA y La Fe de Jesús se ofrecen únicamente como apoyo para estudio personal y congregacional.',
         'No debes utilizar la aplicación para infringir derechos de terceros, redistribuir contenido sin autorización ni interferir con los servicios externos.',
       ],
     },

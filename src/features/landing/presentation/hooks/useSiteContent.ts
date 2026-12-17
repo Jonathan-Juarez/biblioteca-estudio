@@ -27,6 +27,7 @@ export function useSiteContent() {
   const acceptLegal = useCallback(() => {
     siteContentSource.acceptLegal();
     setAccepted(true);
+    window.dispatchEvent(new Event('be:legal-accepted'));
   }, []);
 
   return { data, accepted, isLoading, error, acceptLegal };

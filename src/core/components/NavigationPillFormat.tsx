@@ -14,7 +14,7 @@ interface NavigationPillFormatProps {
 // Píldora flotante estándar de navegación (< Título >) con selector modal central
 export function NavigationPillFormat({ title, onOpen, onPrev, onNext, prevDisabled, nextDisabled, prevLabel = 'Anterior', nextLabel = 'Siguiente' }: NavigationPillFormatProps) {
   return (
-    <div className="chapter-pill-bar">
+    <div className="chapter-pill-bar" data-tour="nav-pill">
       <button type="button" aria-label={prevLabel} className="chapter-pill-arrow" disabled={prevDisabled} onClick={onPrev}>
         <ChevronLeft size={18} />
       </button>

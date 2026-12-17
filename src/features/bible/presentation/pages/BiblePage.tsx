@@ -217,7 +217,7 @@ export function BiblePage() {
             {compareVersionBadge && <span>{compareVersionBadge}</span>}
           </button>
           <div className="tools-menu-wrap" ref={toolsMenuRef}>
-            <button type="button" aria-label="Herramientas" className="btn-secondary" onClick={() => setToolsOpen((o) => !o)}><MoreHorizontal size={16} /></button>
+            <button type="button" data-tour="bible-tools" aria-label="Herramientas" className="btn-secondary" onClick={() => setToolsOpen((o) => !o)}><MoreHorizontal size={16} /></button>
             {toolsOpen && (
               <div className="tools-menu" onClick={() => setToolsOpen(false)}>
                 <button type="button" className="tools-item" onClick={() => toggleSpeech()}>{data.isSpeaking ? <Square size={15} /> : <Volume2 size={15} />}<span>{data.isSpeaking ? 'Detener lectura (L)' : 'Escuchar lectura (L)'}</span></button>
