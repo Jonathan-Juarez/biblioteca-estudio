@@ -1,4 +1,5 @@
 import { appStorage } from '../../../../core/storage/app_storage';
+import { isAccentPreset } from '../../../settings/domain/entities/AppSettings';
 import { BACKUP_NAMESPACES, isValidBackupRecord, type BackupNamespace, type BackupRecord, type LocalBackup } from '../../domain/entities/LocalBackup';
 
 export { BACKUP_NAMESPACES };
@@ -7,6 +8,7 @@ export type { BackupNamespace, BackupRecord, LocalBackup };
 const METADATA_KEY = 'be_sync_records';
 const BACKUP_SETTING_KEYS = [
   'theme',
+  'accentPreset',
   'fontSize',
   'bibleVersion',
   'ttsRate',
@@ -16,6 +18,7 @@ const BACKUP_SETTING_KEYS = [
 ] as const;
 
 type BackupMetadata = Partial<Record<BackupNamespace, BackupRecord[]>>;
+export const MAX_BACKUP_SIZE_BYTES = 10 * 1024 * 1024;
 type LocalDataAdapter = {
   read(): BackupRecord[];
   write(records: BackupRecord[]): void;
@@ -101,6 +104,7 @@ function settingsAdapter(): LocalDataAdapter {
       appStorage.setJson('be_settings', merged);
       const theme = merged.theme;
       if (theme === 'light' || theme === 'dark') appStorage.setTheme(theme);
+      if (isAccentPreset(merged.accentPreset)) document.documentElement.setAttribute('data-accent', merged.accentPreset);
       if (typeof merged.fontSize === 'number' && Number.isFinite(merged.fontSize)) {
         document.documentElement.style.setProperty('--reader-font-size', `${merged.fontSize}px`);
       }
@@ -182,6 +186,9 @@ function parseBackup(value: unknown): LocalBackup {
   if (!isObject(value) || value.format !== 'biblioteca-estudio-backup' || value.version !== 1 || !isObject(value.records)) {
     throw new Error('El archivo no es un respaldo compatible de Biblioteca de Estudio.');
   }
+  if (new TextEncoder().encode(JSON.stringify(value)).length > MAX_BACKUP_SIZE_BYTES) {
+    throw new Error('El respaldo supera el tamaño máximo permitido de 10 MB.');
+  }
 
   const records = {} as Record<BackupNamespace, BackupRecord[]>;
   for (const namespace of BACKUP_NAMESPACES) {
@@ -251,7 +258,7 @@ export const localBackupSource = {
   exportBackup(): LocalBackup {
     this.captureAll();
     const metadata = getMetadata();
-    return {
+    const backup: LocalBackup = {
       format: 'biblioteca-estudio-backup',
       version: 1,
       exportedAt: Date.now(),
@@ -259,6 +266,10 @@ export const localBackupSource = {
         BACKUP_NAMESPACES.map((namespace) => [namespace, metadata[namespace] ?? []]),
       ) as Record<BackupNamespace, BackupRecord[]>,
     };
+    if (new TextEncoder().encode(JSON.stringify(backup)).length > MAX_BACKUP_SIZE_BYTES) {
+      throw new Error('El respaldo supera el tamaño máximo permitido de 10 MB.');
+    }
+    return backup;
   },
   mergeBackup(input: unknown): number {
     return this.applyBackup(input, 'merge');

@@ -1,3 +1,5 @@
+import { isAccentPreset } from '../../../settings/domain/entities/AppSettings';
+
 export const BACKUP_NAMESPACES = [
   'lesson_notes',
   'fe_jesus_notes',
@@ -66,8 +68,9 @@ export function isValidBackupRecord(namespace: BackupNamespace, record: BackupRe
   if (namespace === 'settings') {
     if (record.id !== 'preferences' || !isObject(record.value)) return false;
     return Object.entries(record.value).every(([key, setting]) => {
-      if (!['theme', 'fontSize', 'bibleVersion', 'ttsRate', 'ttsVoice', 'projectorBg', 'projectorScreen'].includes(key)) return false;
+      if (!['theme', 'accentPreset', 'fontSize', 'bibleVersion', 'ttsRate', 'ttsVoice', 'projectorBg', 'projectorScreen'].includes(key)) return false;
       if (key === 'theme') return setting === 'light' || setting === 'dark';
+      if (key === 'accentPreset') return isAccentPreset(setting);
       if (key === 'fontSize') return typeof setting === 'number' && Number.isFinite(setting) && setting >= 16 && setting <= 60;
       if (key === 'ttsRate') return typeof setting === 'number' && Number.isFinite(setting) && setting >= 0.5 && setting <= 2;
       if (key === 'bibleVersion' || key === 'ttsVoice' || key === 'projectorBg') return typeof setting === 'string';

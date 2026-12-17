@@ -1,5 +1,6 @@
 import { useState, type MouseEvent } from 'react';
 import { ContainerFormat } from '../../../../core/components/ContainerFormat';
+import { sanitizeHtml } from '../../../../core/security/html_sanitizer';
 import { NavigationPillFormat } from '../../../../core/components/NavigationPillFormat';
 import { SnackBarFormat } from '../../../../core/components/SnackBarFormat';
 import { VersePreviewDialog } from '../../../../core/components/VersePreviewDialog';
@@ -48,11 +49,21 @@ function splitLessonBlocks(html: string): Array<{ type: 'html' | 'question'; con
   }));
 }
 
+function formatLessonDate(value: string): string {
+  const dayFirst = value.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})$/);
+  const date = dayFirst
+    ? new Date(Date.UTC(Number(dayFirst[3]), Number(dayFirst[2]) - 1, Number(dayFirst[1]), 12))
+    : new Date(value);
+  if (Number.isNaN(date.getTime())) return value;
+  return new Intl.DateTimeFormat('es-MX', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' }).format(date);
+}
+
 // Página de lectura de Escuela Sabática con preguntas inline, EGW separado y diálogo de citas
 export function LessonPage() {
   const { data, isLoading, error, notes, saveNote, selectQuarterly, selectLesson, selectDay } = useLesson();
   const [versePreview, setVersePreview] = useState<ResolvedReference | null>(null);
   const [navTab, setNavTab] = useState<'quarterlies' | 'lessons' | 'days' | null>(null);
+  const [failedCoverUrl, setFailedCoverUrl] = useState<string | null>(null);
   const baseKey = `${data.selectedQuarterly}_${data.selectedLesson}_${data.selectedDay}`;
   const dayIdx = data.days.findIndex((d) => d.id === data.selectedDay);
   const swipe = useSwipeNavigation(
@@ -74,6 +85,7 @@ export function LessonPage() {
 
   const lessonIdx = data.lessons.findIndex((l) => l.id === data.selectedLesson);
   const activeLesson = lessonIdx >= 0 ? data.lessons[lessonIdx] : null;
+  const heroCover = activeLesson?.cover && activeLesson.cover !== failedCoverUrl ? activeLesson.cover : null;
   const pillTitle = dayIdx >= 0 ? `${FULL_DAYS[dayIdx] ?? data.days[dayIdx].title} · Lec. ${lessonIdx >= 0 ? lessonIdx + 1 : 1}` : 'Lección';
 
   const groupedQuarterlies = Array.from(
@@ -88,7 +100,18 @@ export function LessonPage() {
 
   return (
     <>
-      <div className="page-header"><h2>Escuela Sabática</h2></div>
+      <div className="page-header lesson-appbar"><h2>Escuela Sabática</h2></div>
+      {heroCover && data.dayContent && (
+        <div className="lesson-reading-width">
+          <div className="lesson-cover-hero">
+            <img src={heroCover} alt="" className="lesson-header-cover" onError={() => setFailedCoverUrl(heroCover)} />
+            <div className="lesson-cover-caption">
+              <h3>{data.dayContent.title}</h3>
+              {data.dayContent.date && <p>{formatLessonDate(data.dayContent.date)}</p>}
+            </div>
+          </div>
+        </div>
+      )}
 
       {navTab && (
         <div className="modal-backdrop" onClick={() => setNavTab(null)}>
@@ -138,37 +161,42 @@ export function LessonPage() {
 
       <VersePreviewDialog reference={versePreview} onClose={() => setVersePreview(null)} />
 
-      <ContainerFormat>
-        <div onTouchStart={swipe.onTouchStart} onTouchEnd={swipe.onTouchEnd}>
-          {isLoading && !data.dayContent && (
-            <div className="col-gap" aria-busy="true" aria-label="Cargando lección">
-              {[1, 2, 3].map((i) => <div key={i} className="skeleton-card"><div className="skeleton-line short" /><div className="skeleton-line" /><div className="skeleton-line medium" /></div>)}
-            </div>
-          )}
-          {data.dayContent && (
-            <article key={baseKey} className={`lesson-content ${swipe.animClass}`} onClick={handleLessonClick}>
-            {activeLesson?.cover && <img src={activeLesson.cover} alt={activeLesson.title} loading="lazy" className="lesson-cover-banner" />}
-            <h3>{data.dayContent.title}</h3>
-            {data.dayContent.date && <p className="mb-20"><span className="status-badge">{data.dayContent.date}</span></p>}
-            {blocks.map((b, idx) => b.type === 'question' ? (
-              <div key={idx} className="question-card">
-                <div dangerouslySetInnerHTML={{ __html: b.content }} />
-                <textarea className="lesson-note-box" placeholder="Escribe tu respuesta aquí..." value={notes[`${baseKey}_q${idx}`] ?? ''} onChange={(e) => saveNote(`${baseKey}_q${idx}`, e.target.value)} />
+      <div className="lesson-reading-width">
+        <ContainerFormat>
+          <div onTouchStart={swipe.onTouchStart} onTouchEnd={swipe.onTouchEnd}>
+            {isLoading && !data.dayContent && (
+              <div className="col-gap" aria-busy="true" aria-label="Cargando lección">
+                {[1, 2, 3].map((i) => <div key={i} className="skeleton-card"><div className="skeleton-line short" /><div className="skeleton-line" /><div className="skeleton-line medium" /></div>)}
               </div>
-            ) : (
-              <div key={idx} dangerouslySetInnerHTML={{ __html: b.content }} />
-            ))}
-            {formattedEgwHtml && (
-              <>
-                <hr className="divider" />
-                <h3>Comentarios de Elena G. de White</h3>
-                <div dangerouslySetInnerHTML={{ __html: formattedEgwHtml }} />
-              </>
             )}
-          </article>
-          )}
-        </div>
-      </ContainerFormat>
+            {data.dayContent && (
+              <article key={baseKey} className={`lesson-content ${swipe.animClass}`} onClick={handleLessonClick}>
+                {!heroCover && (
+                  <>
+                    <h3>{data.dayContent.title}</h3>
+                    {data.dayContent.date && <p className="mb-20"><span className="status-badge">{data.dayContent.date}</span></p>}
+                  </>
+                )}
+                {blocks.map((b, idx) => b.type === 'question' ? (
+                  <div key={idx} className="question-card">
+                    <div dangerouslySetInnerHTML={{ __html: sanitizeHtml(b.content) }} />
+                    <textarea className="lesson-note-box" placeholder="Escribe tu respuesta aquí..." value={notes[`${baseKey}_q${idx}`] ?? ''} onChange={(e) => saveNote(`${baseKey}_q${idx}`, e.target.value)} />
+                  </div>
+                ) : (
+                  <div key={idx} dangerouslySetInnerHTML={{ __html: sanitizeHtml(b.content) }} />
+                ))}
+                {formattedEgwHtml && (
+                  <>
+                    <hr className="divider" />
+                    <h3>Comentarios de Elena G. de White</h3>
+                    <div dangerouslySetInnerHTML={{ __html: sanitizeHtml(formattedEgwHtml) }} />
+                  </>
+                )}
+              </article>
+            )}
+          </div>
+        </ContainerFormat>
+      </div>
       <NavigationPillFormat
         title={pillTitle}
         prevLabel="Día anterior"
