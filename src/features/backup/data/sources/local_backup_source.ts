@@ -1,4 +1,4 @@
-import { appStorage } from '../../../../core/storage/app_storage';
+import { appStorage, STUDY_POSITIONS_KEY } from '../../../../core/storage/app_storage';
 import { isAccentPreset } from '../../../settings/domain/entities/AppSettings';
 import { BACKUP_NAMESPACES, isValidBackupRecord, type BackupNamespace, type BackupRecord, type LocalBackup } from '../../domain/entities/LocalBackup';
 
@@ -103,11 +103,24 @@ function settingsAdapter(): LocalDataAdapter {
       }
       appStorage.setJson('be_settings', merged);
       const theme = merged.theme;
-      if (theme === 'light' || theme === 'dark') appStorage.setTheme(theme);
+      if (theme === 'system' || theme === 'light' || theme === 'dark') appStorage.setTheme(theme);
       if (isAccentPreset(merged.accentPreset)) document.documentElement.setAttribute('data-accent', merged.accentPreset);
       if (typeof merged.fontSize === 'number' && Number.isFinite(merged.fontSize)) {
         document.documentElement.style.setProperty('--reader-font-size', `${merged.fontSize}px`);
       }
+    },
+  };
+}
+
+function jaIdealsPrefsAdapter(): LocalDataAdapter {
+  return {
+    read() {
+      const value = readObject('be_ja_ideals_prefs');
+      return Object.keys(value).length > 0 ? [{ id: 'prefs', value, updatedAt: 0 }] : [];
+    },
+    write(records) {
+      const prefs = records.find((record) => record.id === 'prefs' && !record.deletedAt);
+      if (prefs && isObject(prefs.value)) appStorage.setJson('be_ja_ideals_prefs', prefs.value);
     },
   };
 }
@@ -120,6 +133,8 @@ const adapters: Record<BackupNamespace, LocalDataAdapter> = {
   studied_chapters: studiedChaptersAdapter(),
   material_custom: arrayAdapter('be_material_custom'),
   material_categories: arrayAdapter('be_material_categories'),
+  reading_positions: objectMapAdapter(STUDY_POSITIONS_KEY),
+  ja_ideals_prefs: jaIdealsPrefsAdapter(),
   hymn_video_overrides: objectMapAdapter('be_hymn_video_overrides'),
   settings: settingsAdapter(),
 };

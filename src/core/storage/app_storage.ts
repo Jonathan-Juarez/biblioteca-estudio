@@ -1,17 +1,23 @@
 // Servicio centralizado para persistencia local en navegador
-export type ThemeMode = 'light' | 'dark';
+export type ThemeMode = 'system' | 'light' | 'dark';
 
 const THEME_KEY = 'pref_theme';
+export const STUDY_POSITIONS_KEY = 'be_study_positions';
+
+export const isJsonObject = (value: unknown): value is Record<string, unknown> =>
+  typeof value === 'object' && value !== null && !Array.isArray(value);
+
+const resolveTheme = (mode: ThemeMode): 'light' | 'dark' =>
+  mode === 'system' ? (window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light') : mode;
 
 export const appStorage = {
   getTheme(): ThemeMode {
     const saved = localStorage.getItem(THEME_KEY);
-    if (saved === 'light' || saved === 'dark') return saved;
-    return window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+    return saved === 'light' || saved === 'dark' || saved === 'system' ? saved : 'system';
   },
   setTheme(mode: ThemeMode): void {
     localStorage.setItem(THEME_KEY, mode);
-    document.documentElement.setAttribute('data-theme', mode);
+    document.documentElement.setAttribute('data-theme', resolveTheme(mode));
   },
   getJson<T>(key: string, fallback: T): T {
     try {

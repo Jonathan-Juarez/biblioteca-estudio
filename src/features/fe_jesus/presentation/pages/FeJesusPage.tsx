@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { BookOpen } from '../../../../core/theme/app_icon';
 import { ContainerFormat } from '../../../../core/components/ContainerFormat';
 import { NavigationPillFormat } from '../../../../core/components/NavigationPillFormat';
@@ -16,20 +16,33 @@ const SECTIONS = [
 
 // Página del curso doctrinal La Fe de Jesús con selectores limpios
 export function FeJesusPage() {
-  const { data: lessons, notes, isLoading, error, saveNote, clearError } = useFeJesus();
-  const [section, setSection] = useState('basico');
-  const [lessonId, setLessonId] = useState(1);
+  const { data: lessons, supplements, notes, position, isLoading, error, saveNote, savePosition, clearError } = useFeJesus();
+  const [section, setSection] = useState(() => position?.section ?? 'basico');
+  const [lessonId, setLessonId] = useState(() => position?.lessonId ?? 1);
   const [versePreview, setVersePreview] = useState<ResolvedReference | null>(null);
   const [navModalOpen, setNavModalOpen] = useState(false);
   const [lessonFilter, setLessonFilter] = useState('');
 
   const sectionLessons = lessons.filter((l) => l.section === section);
-  const current = lessons.find((l) => l.id === lessonId) ?? sectionLessons[0] ?? null;
+  const current = sectionLessons.find((l) => l.id === lessonId) ?? sectionLessons[0] ?? null;
+  const currentLessonId = current?.id;
+  const currentSection = current?.section;
+  const supplement = supplements.find((item) => item.id === current?.id) ?? null;
+  const studyParagraphs = supplement?.study
+    .replace(/(?<=[a-záéíóú])(?=[A-ZÁÉÍÓÚÑ])/gu, '\n\n')
+    .replace(/([.!?])(?=[A-ZÁÉÍÓÚÜ¿«])/gu, '$1\n\n')
+    .split(/\n{2,}/u)
+    .map((paragraph) => paragraph.trim())
+    .filter(Boolean) ?? [];
   const lessonIdx = sectionLessons.findIndex((l) => l.id === current?.id);
   const swipe = useSwipeNavigation(
     () => { if (lessonIdx > 0) setLessonId(sectionLessons[lessonIdx - 1].id); },
     () => { if (lessonIdx >= 0 && lessonIdx < sectionLessons.length - 1) setLessonId(sectionLessons[lessonIdx + 1].id); },
   );
+
+  useEffect(() => {
+    if (currentLessonId !== undefined && currentSection) savePosition({ section: currentSection, lessonId: currentLessonId });
+  }, [currentLessonId, currentSection, savePosition]);
 
   const openRef = async (refText: string) => {
     const resolved = await resolveBibleReference(refText);
@@ -93,6 +106,40 @@ export function FeJesusPage() {
                 </div>
               );
             })}
+            {supplement && (
+              <>
+                <hr className="divider" />
+                {supplement.actions.length > 0 && (
+                  <section className="col-gap">
+                    <h3>¿Qué debo hacer?</h3>
+                    {supplement.actions.map((item, idx) => (
+                      <div key={idx} className="row-between">
+                        <span>{item.text}</span>
+                        <button type="button" className="chip-btn row-gap" onClick={() => openRef(item.ref)}>
+                          <BookOpen size={13} /><span>{item.ref}</span>
+                        </button>
+                      </div>
+                    ))}
+                  </section>
+                )}
+                {supplement.actions.length > 0 && supplement.resolution && <hr className="divider" />}
+                {supplement.resolution && (
+                  <section className="col-gap">
+                    <h3>Mi resolución</h3>
+                    <p>{supplement.resolution}</p>
+                  </section>
+                )}
+                {(supplement.actions.length > 0 || supplement.resolution) && <hr className="divider" />}
+                <section className="col-gap">
+                  <h3>Estudio adicional</h3>
+                  {studyParagraphs.map((paragraph, idx) => (
+                    /^[A-ZÁÉÍÓÚÜ¿«]/u.test(paragraph) && !/[.!?]/u.test(paragraph) && paragraph.length < 90
+                      ? <h4 key={idx}>{paragraph}</h4>
+                      : <p key={idx}>{paragraph}</p>
+                  ))}
+                </section>
+              </>
+            )}
           </div>
         ) : isLoading ? (
           <div className="col-gap" aria-busy="true" aria-label="Cargando lecciones">

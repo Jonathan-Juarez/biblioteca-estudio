@@ -1,4 +1,4 @@
-import { useState, type FormEvent } from 'react';
+import { useEffect, useState, type FormEvent } from 'react';
 import { FolderPlus, Pencil, Plus, Tags, Trash2, X } from '../../../../core/theme/app_icon';
 import { ContainerFormat } from '../../../../core/components/ContainerFormat';
 import { NavigationPillFormat } from '../../../../core/components/NavigationPillFormat';
@@ -34,9 +34,13 @@ function formatMarkdown(text: string, title?: string): string {
 }
 
 export function MaterialApoyoPage() {
-  const { data: defaults, customs, customCategories, isLoading, error, saveCustoms, saveCategories, clearError } = useMaterialApoyo();
-  const [category, setCategory] = useState(CATEGORIES[0].id);
-  const [index, setIndex] = useState(0);
+  const { data: defaults, customs, customCategories, position, isLoading, error, saveCustoms, saveCategories, savePosition, clearError } = useMaterialApoyo();
+  const categories = [
+    ...CATEGORIES,
+    ...customCategories.filter((item) => !item.deletedAt),
+  ];
+  const [category, setCategory] = useState(() => position && categories.some((item) => item.id === position.category) ? position.category : CATEGORIES[0].id);
+  const [selectedItemId, setSelectedItemId] = useState<string | null>(() => position?.itemId ?? null);
   const [modalOpen, setModalOpen] = useState(false);
   const [manageCategoriesOpen, setManageCategoriesOpen] = useState(false);
   const [editingItemId, setEditingItemId] = useState<string | null>(null);
@@ -51,11 +55,6 @@ export function MaterialApoyoPage() {
   const [deleteTarget, setDeleteTarget] = useState(CATEGORIES[0].id);
   const [navTab, setNavTab] = useState<'categories' | 'items' | null>(null);
   const [materialFilter, setMaterialFilter] = useState('');
-
-  const categories = [
-    ...CATEGORIES,
-    ...customCategories.filter((item) => !item.deletedAt),
-  ];
 
   const openNewMaterial = () => {
     setEditingItemId(null);
@@ -91,6 +90,7 @@ export function MaterialApoyoPage() {
     saveCategories([...customCategories, nextCategory]);
     setFormCategory(id);
     setCategory(id);
+    setSelectedItemId(null);
     setNewCategoryName('');
     setCreatingCategory(false);
     setCategoryError(null);
@@ -100,6 +100,7 @@ export function MaterialApoyoPage() {
     event.preventDefault();
     if (!form.title.trim() || !form.content.trim()) return;
 
+    let savedItemId = editingItemId;
     if (editingItemId) {
       const existing = customs.find((item) => item.id === editingItemId);
       if (!existing) {
@@ -110,8 +111,9 @@ export function MaterialApoyoPage() {
         ? { ...item, category: formCategory, title: form.title.trim(), content: form.content.trim() }
         : item));
     } else {
+      savedItemId = crypto.randomUUID();
       saveCustoms([{
-        id: crypto.randomUUID(),
+        id: savedItemId,
         category: formCategory,
         title: form.title.trim(),
         is_custom: true,
@@ -120,8 +122,8 @@ export function MaterialApoyoPage() {
     }
 
     setCategory(formCategory);
+    setSelectedItemId(savedItemId);
     setForm({ title: '', content: '' });
-    setIndex(0);
     setEditingItemId(null);
     setModalOpen(false);
   };
@@ -166,18 +168,27 @@ export function MaterialApoyoPage() {
     saveCategories(customCategories.map((item) => item.id === categoryToDelete.id
       ? { ...item, updatedAt: now, deletedAt: now }
       : item));
-    if (category === categoryToDelete.id) setCategory(deleteTarget || CATEGORIES[0].id);
+    if (category === categoryToDelete.id) {
+      setCategory(deleteTarget || CATEGORIES[0].id);
+      setSelectedItemId(null);
+    }
     setCategoryToDelete(null);
     setCategoryError(null);
   };
 
   const filtered = [...customs, ...defaults].filter((item) => item.category === category);
-  const safeIndex = Math.min(index, Math.max(0, filtered.length - 1));
+  const selectedIndex = filtered.findIndex((item) => item.id === selectedItemId);
+  const safeIndex = selectedIndex >= 0 ? selectedIndex : 0;
   const current = filtered[safeIndex] ?? null;
+  const currentItemId = current?.id;
   const swipe = useSwipeNavigation(
-    () => { if (safeIndex > 0) setIndex((value) => value - 1); },
-    () => { if (safeIndex < filtered.length - 1) setIndex((value) => value + 1); },
+    () => { if (safeIndex > 0) setSelectedItemId(filtered[safeIndex - 1].id); },
+    () => { if (safeIndex < filtered.length - 1) setSelectedItemId(filtered[safeIndex + 1].id); },
   );
+
+  useEffect(() => {
+    if (currentItemId) savePosition({ category, itemId: currentItemId });
+  }, [category, currentItemId, savePosition]);
   const materialsToMove = categoryToDelete
     ? customs.filter((item) => item.category === categoryToDelete.id).length
     : 0;
@@ -194,7 +205,7 @@ export function MaterialApoyoPage() {
           <button type="button" className="btn-secondary" onClick={() => { setCategoryError(null); setManageCategoriesOpen(true); }}>
             <Tags size={16} /><span>Categorías</span>
           </button>
-          <button type="button" className="btn-primary" onClick={openNewMaterial}>
+          <button type="button" data-tour="material-new" className="btn-primary" onClick={openNewMaterial}>
             <Plus size={16} /><span>Nuevo material</span>
           </button>
         </div>
@@ -210,7 +221,7 @@ export function MaterialApoyoPage() {
             {navTab === 'categories' ? (
               <div className="modal-body col-gap">
                 {categories.map((item) => (
-                  <button key={item.id} type="button" className={`study-row-card ${category === item.id ? 'active' : ''}`} onClick={() => { setCategory(item.id); setIndex(0); setNavTab('items'); }}>
+                  <button key={item.id} type="button" className={`study-row-card ${category === item.id ? 'active' : ''}`} onClick={() => { setCategory(item.id); setSelectedItemId(null); setNavTab('items'); }}>
                     <span>{item.label}</span>
                   </button>
                 ))}
@@ -222,7 +233,7 @@ export function MaterialApoyoPage() {
                   {visibleMaterials.map((item) => {
                     const idx = filtered.findIndex((f) => f.id === item.id);
                     return (
-                      <button key={item.id} type="button" className={`study-row-card ${idx === safeIndex ? 'active' : ''}`} onClick={() => { if (idx >= 0) setIndex(idx); setNavTab(null); }}>
+                      <button key={item.id} type="button" className={`study-row-card ${idx === safeIndex ? 'active' : ''}`} onClick={() => { setSelectedItemId(item.id); setNavTab(null); }}>
                         <span>{idx + 1}. {item.title}</span>
                       </button>
                     );
@@ -350,8 +361,8 @@ export function MaterialApoyoPage() {
         nextLabel="Material siguiente"
         prevDisabled={safeIndex <= 0}
         nextDisabled={safeIndex >= filtered.length - 1}
-        onPrev={() => setIndex((value) => value - 1)}
-        onNext={() => setIndex((value) => value + 1)}
+        onPrev={() => { if (safeIndex > 0) setSelectedItemId(filtered[safeIndex - 1].id); }}
+        onNext={() => { if (safeIndex < filtered.length - 1) setSelectedItemId(filtered[safeIndex + 1].id); }}
         onOpen={() => { setMaterialFilter(''); setNavTab('items'); }}
       />
       <SnackBarFormat message={categoryError ?? error ?? ''} type="error" onClose={() => { setCategoryError(null); clearError(); }} />

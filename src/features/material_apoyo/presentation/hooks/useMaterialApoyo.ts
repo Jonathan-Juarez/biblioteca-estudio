@@ -1,11 +1,12 @@
 import { useCallback, useEffect, useState } from 'react';
-import { materialLocalSource, type MaterialCategory, type MaterialItem } from '../../data/sources/material_local_source';
+import { materialLocalSource, type MaterialCategory, type MaterialItem, type MaterialPosition } from '../../data/sources/material_local_source';
 
 // Hook canónico para Material de Apoyo (catálogo base, materiales y categorías propias)
 export function useMaterialApoyo() {
   const [data, setData] = useState<MaterialItem[]>([]);
   const [customs, setCustoms] = useState<MaterialItem[]>(() => materialLocalSource.getCustomMaterials());
   const [customCategories, setCustomCategories] = useState<MaterialCategory[]>(() => materialLocalSource.getCustomCategories());
+  const [position] = useState(() => materialLocalSource.getPosition());
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
@@ -34,7 +35,8 @@ export function useMaterialApoyo() {
     materialLocalSource.saveCustomCategories(next);
   }, []);
 
+  const savePosition = useCallback((next: MaterialPosition) => materialLocalSource.savePosition(next), []);
   const clearError = useCallback(() => setError(null), []);
 
-  return { data, customs, customCategories, isLoading, error, saveCustoms, saveCategories, clearError };
+  return { data, customs, customCategories, position, isLoading, error, saveCustoms, saveCategories, savePosition, clearError };
 }

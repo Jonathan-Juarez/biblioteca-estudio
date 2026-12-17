@@ -45,8 +45,9 @@ const useCases = BibleUseCases(new BibleRepositoryImpl());
 // Hook canónico para lectura bíblica, comparación dual, búsqueda, subrayados, audio y proyección
 export function useBible(initialBook?: string, initialChapter?: number, initialVerse: number | null = null) {
   const firstRecent = bibleLocalSource.getRecents()[0];
-  const resolvedBook = initialBook ?? firstRecent?.bookFileName ?? 'Genesis';
-  const resolvedChapter = initialChapter ?? firstRecent?.chapter ?? 1;
+  const savedPosition = bibleLocalSource.getPosition();
+  const resolvedBook = initialBook ?? savedPosition?.bookFileName ?? firstRecent?.bookFileName ?? 'Genesis';
+  const resolvedChapter = initialChapter ?? savedPosition?.chapter ?? firstRecent?.chapter ?? 1;
   const [data, setData] = useState<BibleDataState>(INITIAL_DATA);
   const [studied, setStudied] = useState<string[]>(() => bibleLocalSource.getStudiedChapters());
   const [verseHintSeen, setVerseHintSeen] = useState<boolean>(() => bibleLocalSource.isVerseHintSeen());
@@ -73,6 +74,7 @@ export function useBible(initialBook?: string, initialChapter?: number, initialV
         activeCompare ? useCases.getChapter(bookFileName, chapter, activeCompare) : Promise.resolve(null),
       ]);
       const recents = bibleLocalSource.addRecent({ bookFileName, bookName: chapterData.bookName, chapter });
+      bibleLocalSource.savePosition({ bookFileName, chapter });
       setData((prev) => ({ ...prev, chapterData, compareChapterData, recents, selectedBook: bookFileName, selectedChapter: chapter, selectedVerse: targetVerse, selectedVersion: version, searchHits: [] }));
       if (syncProjector && targetVerse !== null) sendVerseToProjector(chapterData, targetVerse, version, themeMeta);
     } catch (err) {
@@ -94,6 +96,7 @@ export function useBible(initialBook?: string, initialChapter?: number, initialV
           bibleOfflineSource.listDownloaded(),
         ]);
         const recents = bibleLocalSource.addRecent({ bookFileName: resolvedBook, bookName: chapterData.bookName, chapter: resolvedChapter });
+        bibleLocalSource.savePosition({ bookFileName: resolvedBook, chapter: resolvedChapter });
         if (isMounted) {
           setDownloadedVersions(offline);
           setData({ books, highlights, recents, searchHits: [], chapterData, compareVersion: null, compareChapterData: null, selectedBook: resolvedBook, selectedChapter: resolvedChapter, selectedVerse: initialVerse, selectedVersion: defaultVersion, isSpeaking: false });

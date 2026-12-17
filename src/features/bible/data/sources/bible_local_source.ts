@@ -1,5 +1,5 @@
 import { httpGetJson } from '../../../../core/network/http_client';
-import { appStorage } from '../../../../core/storage/app_storage';
+import { appStorage, isJsonObject, STUDY_POSITIONS_KEY } from '../../../../core/storage/app_storage';
 import { BIBLE_BOOKS_CATALOG, BIBLE_VERSIONS, getBookId, getUsfmBook } from '../../../../core/utils/bible_constants';
 import type { BibleBook, BibleChapter, BibleVerse, VerseHighlight } from '../../domain/entities/Bible';
 import { bibleOfflineSource } from './bible_offline_source';
@@ -15,6 +15,7 @@ const VERSE_HINT_KEY = 'be_verse_hint_seen';
 const remoteChapterCache = new Map<string, BibleChapter>();
 
 export interface RecentChapterEntry { bookFileName: string; bookName: string; chapter: number; }
+export interface BiblePosition { bookFileName: string; chapter: number; }
 export interface BibleSearchHit { bookFileName: string; bookName: string; chapter: number; verse: number; text: string; }
 
 const stripHtml = (s: string) => s.replace(/<[^>]+>/g, '').replace(/\s+/g, ' ').trim();
@@ -116,6 +117,18 @@ export const bibleLocalSource = {
     return next;
   },
   getRecents(): RecentChapterEntry[] { return appStorage.getJson<RecentChapterEntry[]>(RECENT_KEY, []); },
+  getPosition(): BiblePosition | null {
+    const position = appStorage.getJson<Record<string, unknown>>(STUDY_POSITIONS_KEY, {}).bible;
+    if (!isJsonObject(position) || typeof position.bookFileName !== 'string' || typeof position.chapter !== 'number' || !Number.isInteger(position.chapter)) return null;
+    const book = BIBLE_BOOKS_CATALOG.find((item) => item.fileName === position.bookFileName);
+    return book && position.chapter > 0 && position.chapter <= book.chapters
+      ? { bookFileName: position.bookFileName, chapter: position.chapter }
+      : null;
+  },
+  savePosition(position: BiblePosition): void {
+    const positions = appStorage.getJson<Record<string, unknown>>(STUDY_POSITIONS_KEY, {});
+    appStorage.setJson(STUDY_POSITIONS_KEY, { ...positions, bible: position });
+  },
   isVerseHintSeen(): boolean { return appStorage.getJson<boolean>(VERSE_HINT_KEY, false); },
   dismissVerseHint(): void { appStorage.setJson(VERSE_HINT_KEY, true); },
   addRecent(entry: RecentChapterEntry): RecentChapterEntry[] {
