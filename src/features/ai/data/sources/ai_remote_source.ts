@@ -1,10 +1,6 @@
 import { httpPostJson } from '../../../../core/network/http_client';
+import { AI_API_KEY_REQUIRED, type ChatMessage } from '../../domain/entities/ChatMessage';
 import { settingsLocalSource } from '../../../settings/data/sources/settings_local_source';
-
-export interface ChatMessage {
-  readonly role: 'user' | 'assistant';
-  readonly text: string;
-}
 
 interface GeminiResponse {
   candidates?: Array<{ content?: { parts?: Array<{ text?: string }> } }>;
@@ -51,7 +47,7 @@ NUNCA:
 export const aiRemoteSource = {
   async askUriel(question: string, history: ChatMessage[]): Promise<string> {
     const { geminiApiKey } = settingsLocalSource.read();
-    if (!geminiApiKey.trim()) throw new Error('Configura tu clave API de Gemini en Configuración.');
+    if (!geminiApiKey.trim()) throw new Error(AI_API_KEY_REQUIRED);
 
     let compilation = `${SYSTEM_PROMPT}\n\n`;
     if (history.length > 0) {

@@ -1,9 +1,11 @@
-import { useEffect, useRef, useState, type FormEvent } from 'react';
-import { Send, Sparkles, Trash2, X } from 'lucide-react';
+import { useState, type FormEvent } from 'react';
+import { useNavigate } from 'react-router-dom';
+import { Send, Sparkles, Trash2, X } from '../../../../core/theme/app_icon';
 import { DonationAction } from '../../../../core/components/DonationAction';
 import { SnackBarFormat } from '../../../../core/components/SnackBarFormat';
+import { sanitizeHtml } from '../../../../core/security/html_sanitizer';
+import { AI_API_KEY_REQUIRED, type ChatMessage } from '../../domain/entities/ChatMessage';
 import { useAi } from '../hooks/useAi';
-import type { ChatMessage } from '../../data/sources/ai_remote_source';
 
 interface AiChatBodyProps {
   data: ChatMessage[];
@@ -12,11 +14,13 @@ interface AiChatBodyProps {
   onSend: (text: string) => void;
   onClearError?: () => void;
   onDonateClick?: () => void;
+  onNavigateToSettings?: () => void;
 }
 
 // Cuerpo compartido de conversación para el drawer de escritorio y la pantalla móvil
-export function AiChatBody({ data, isLoading, error, onSend, onClearError, onDonateClick }: AiChatBodyProps) {
+export function AiChatBody({ data, isLoading, error, onSend, onClearError, onDonateClick, onNavigateToSettings }: AiChatBodyProps) {
   const [prompt, setPrompt] = useState('');
+  const navigate = useNavigate();
 
   const handleSubmit = (e: FormEvent) => {
     e.preventDefault();
@@ -33,10 +37,19 @@ export function AiChatBody({ data, isLoading, error, onSend, onClearError, onDon
         {data.map((m, idx) => (
           <div key={idx} className={`ai-msg ${m.role}`}>
             <h4>{m.role === 'user' ? 'Tú' : 'Uriel'}</h4>
-            <div dangerouslySetInnerHTML={{ __html: m.text.replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>').replace(/^\*\s+/gm, '• ').replace(/\n/g, '<br />') }} />
+            <div dangerouslySetInnerHTML={{ __html: sanitizeHtml(m.text.replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>').replace(/^\*\s+/gm, '• ').replace(/\n/g, '<br />')) }} />
           </div>
         ))}
       </div>
+      {error === AI_API_KEY_REQUIRED ? (
+        <div className="ai-key-notice" role="status">
+          <h4>Activa Uriel IA</h4>
+          <p>Agrega tu clave de Gemini en Configuración para comenzar a conversar.</p>
+          <button type="button" className="btn-secondary" onClick={() => { onClearError?.(); onNavigateToSettings?.(); navigate('/app/settings', { state: { highlightGeminiApiKey: true } }); }}>Ir a Configuración</button>
+        </div>
+      ) : (
+        <SnackBarFormat message={error ?? ''} type="error" onClose={onClearError} />
+      )}
       <div className="ai-drawer-support">
         <span>¿Te sirve la aplicación?</span>
         <DonationAction className="btn-secondary ai-drawer-donate" onClick={onDonateClick} />
@@ -45,7 +58,6 @@ export function AiChatBody({ data, isLoading, error, onSend, onClearError, onDon
         <input type="text" className="form-input ai-input" placeholder="Pregunta a Uriel..." value={prompt} disabled={isLoading} onChange={(e) => setPrompt(e.target.value)} />
         <button type="submit" className="btn-primary" disabled={isLoading}><Send size={15} /></button>
       </form>
-      <SnackBarFormat message={error ?? ''} type="error" onClose={onClearError} />
     </>
   );
 }
@@ -56,37 +68,13 @@ interface AiDrawerProps {
   onClose: () => void;
 }
 
-// Panel lateral en escritorio/tablet y FAB inteligente que se oculta al bajar scroll
+// Panel lateral en escritorio/tablet y acceso permanente en la barra superior
 export function AiDrawer({ open, onOpen, onClose }: AiDrawerProps) {
   const { data, isLoading, error, sendMessage, clearHistory, clearError } = useAi();
-  const [fabVisible, setFabVisible] = useState(true);
-  const lastScrollRef = useRef(0);
-
-  useEffect(() => {
-    if (open) return;
-    const mainEl = document.querySelector<HTMLElement>('.main-content');
-    const getTop = () => (mainEl && mainEl.scrollTop > 0 ? mainEl.scrollTop : window.scrollY);
-    lastScrollRef.current = getTop();
-
-    const onScroll = () => {
-      const top = getTop();
-      const delta = top - lastScrollRef.current;
-      if (top <= 24 || delta < -6) setFabVisible(true);
-      else if (delta > 8) setFabVisible(false);
-      lastScrollRef.current = top;
-    };
-
-    mainEl?.addEventListener('scroll', onScroll, { passive: true });
-    window.addEventListener('scroll', onScroll, { passive: true });
-    return () => {
-      mainEl?.removeEventListener('scroll', onScroll);
-      window.removeEventListener('scroll', onScroll);
-    };
-  }, [open]);
 
   if (!open) {
     return (
-      <button type="button" aria-label="Abrir Uriel IA" className={`ai-fab ${fabVisible ? '' : 'hidden'}`} onClick={onOpen}>
+      <button type="button" aria-label="Abrir Uriel IA" className="btn-secondary ai-fab" onClick={onOpen}>
         <Sparkles size={18} />
       </button>
     );
@@ -103,7 +91,7 @@ export function AiDrawer({ open, onOpen, onClose }: AiDrawerProps) {
             <button type="button" aria-label="Cerrar Uriel IA" className="sidebar-toggle" onClick={onClose}><X size={16} /></button>
           </div>
         </div>
-        <AiChatBody data={data} isLoading={isLoading} error={error} onSend={sendMessage} onClearError={clearError} onDonateClick={onClose} />
+        <AiChatBody data={data} isLoading={isLoading} error={error} onSend={sendMessage} onClearError={clearError} onDonateClick={onClose} onNavigateToSettings={onClose} />
       </aside>
     </>
   );

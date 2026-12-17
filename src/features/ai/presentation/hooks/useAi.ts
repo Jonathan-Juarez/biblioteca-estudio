@@ -1,6 +1,7 @@
 import { useCallback, useState } from 'react';
 import { aiLocalSource } from '../../data/sources/ai_local_source';
-import { aiRemoteSource, type ChatMessage } from '../../data/sources/ai_remote_source';
+import { aiRemoteSource } from '../../data/sources/ai_remote_source';
+import { AI_API_KEY_REQUIRED, type ChatMessage } from '../../domain/entities/ChatMessage';
 
 // Hook canónico para Uriel IA con historial persistente en localStorage
 export function useAi() {
@@ -21,7 +22,12 @@ export function useAi() {
       setData(next);
       aiLocalSource.saveHistory(next);
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Error al consultar Uriel IA');
+      const message = err instanceof Error ? err.message : '';
+      setError(message === AI_API_KEY_REQUIRED
+        ? AI_API_KEY_REQUIRED
+        : message.includes('429')
+          ? 'Uriel está recibiendo muchas consultas. Intenta de nuevo pronto.'
+          : 'No se pudo conectar con Uriel. Revisa tu conexión e inténtalo de nuevo.');
     } finally { setIsLoading(false); }
   }, [data]);
 

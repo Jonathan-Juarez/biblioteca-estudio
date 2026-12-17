@@ -1,5 +1,5 @@
 import { appStorage } from '../../../../core/storage/app_storage';
-import type { ChatMessage } from './ai_remote_source';
+import type { ChatMessage } from '../../domain/entities/ChatMessage';
 
 const HISTORY_KEY = 'be_ai_history';
 

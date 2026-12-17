@@ -1,4 +1,4 @@
-import { Trash2 } from 'lucide-react';
+import { Trash2 } from '../../../../core/theme/app_icon';
 import { useAi } from '../hooks/useAi';
 import { AiChatBody } from '../components/AiDrawer';
 
