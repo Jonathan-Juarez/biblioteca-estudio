@@ -23,7 +23,7 @@ const SITE_CONTENT: SiteContent = {
     {
       title: 'Servicios externos utilizados',
       paragraphs: [
-        'Algunas versiones y búsquedas bíblicas consultan Bolls.life; el contenido de Escuela Sabática se obtiene de Adventech. Al abrir un video, el navegador se conecta a YouTube.',
+        'Las versiones bíblicas disponibles, incluidas las que contienen texto en hebreo o griego, se consultan mediante servicios externos como Bolls.life y HelloAO; el contenido de Escuela Sabática se obtiene de Adventech. Estos textos y lecciones no se alojan en servidores propios de Biblioteca de Estudio. Al abrir un video, el navegador se conecta a YouTube.',
         'Si utilizas Uriel, la pregunta y el historial reciente de esa conversación se envían directamente desde el navegador a la API de Gemini de Google. Tu clave API se guarda localmente y se usa para autenticar esa solicitud; el desarrollador de Biblioteca de Estudio no la recibe mediante un servidor propio.',
         'Estos proveedores reciben las solicitudes necesarias para prestar sus servicios y se rigen por sus propias políticas de privacidad.',
       ],
@@ -55,13 +55,14 @@ const SITE_CONTENT: SiteContent = {
       title: 'Uso permitido y contenidos',
       paragraphs: [
         'Puedes usar las herramientas para estudio personal y congregacional. Los textos, lecciones, videos, marcas y demás contenidos de terceros pertenecen a sus respectivos titulares y se rigen por sus términos y licencias.',
+        'Las versiones bíblicas disponibles, incluidas las que contienen texto en hebreo o griego, y las lecciones se consultan desde servicios externos públicos; no se alojan en servidores propios de Biblioteca de Estudio.',
         'No debes utilizar la aplicación para infringir derechos de terceros, redistribuir contenido sin autorización ni interferir con los servicios externos.',
       ],
     },
     {
       title: 'Aportaciones voluntarias',
       paragraphs: [
-        'Todas las funciones disponibles son gratuitas. Una aportación voluntaria no condiciona el acceso a la aplicación y se realiza por transferencia desde la institución financiera elegida por quien aporta.',
+        'Todas las funciones disponibles son gratuitas. Las aportaciones son donaciones voluntarias y no condicionan el acceso a la aplicación; se realizan por transferencia desde la institución financiera elegida por quien aporta.',
         'La aplicación no procesa ni almacena los datos bancarios del donante; la operación está sujeta a las condiciones de la institución financiera utilizada.',
       ],
     },
