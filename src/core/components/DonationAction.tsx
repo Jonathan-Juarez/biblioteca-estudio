@@ -1,4 +1,4 @@
-import { Heart } from 'lucide-react';
+import { Heart } from '../theme/app_icon';
 import { NavLink } from 'react-router-dom';
 
 interface DonationActionProps {

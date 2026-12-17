@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState, type FormEvent } from 'react';
-import { ChevronDown, FileText, Link2, MonitorPlay, Pause, Play, RotateCcw, Volume2 } from 'lucide-react';
+import { ChevronDown, FileText, Link2, MonitorPlay, Pause, Play, RotateCcw, Volume2 } from '../../../../core/theme/app_icon';
 import { ContainerFormat } from '../../../../core/components/ContainerFormat';
 import { NavigationPillFormat } from '../../../../core/components/NavigationPillFormat';
 import { SnackBarFormat } from '../../../../core/components/SnackBarFormat';
@@ -232,7 +232,7 @@ export function HimnarioPage() {
               </div>
               {videoMenuOpen && (
                 <div className="tools-menu" onClick={() => setVideoMenuOpen(false)}>
-                  <a href={youtubeUrl} target="_blank" rel="noreferrer" className="tools-item">
+                  <a href={youtubeUrl} target="_blank" rel="noopener noreferrer" className="tools-item">
                     <Play size={15} /><span>Ver en YouTube</span>
                   </a>
                   <button type="button" className="tools-item" onClick={openVideoDialog}>
@@ -289,7 +289,7 @@ export function HimnarioPage() {
             <input autoFocus type="url" className="form-input" placeholder="https://www.youtube.com/watch?v=..." value={videoUrlDraft} onChange={(event) => setVideoUrlDraft(event.target.value)} />
             <div className="row-end">
               <button type="button" className="btn-secondary" onClick={() => setVideoDialogOpen(false)}>Cancelar</button>
-              <button type="submit" className="btn-primary">Guardar enlace</button>
+              <button type="submit" className="btn-primary">Guardar</button>
             </div>
           </form>
         </div>

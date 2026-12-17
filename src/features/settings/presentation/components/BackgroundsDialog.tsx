@@ -1,5 +1,5 @@
 import { useState, type ChangeEvent } from 'react';
-import { Check, Image, Trash2, Upload } from 'lucide-react';
+import { Check, Image, Trash2, Upload } from '../../../../core/theme/app_icon';
 import { backgroundLocalSource, type CustomBackground } from '../../data/sources/background_local_source';
 
 interface BackgroundsDialogProps {
@@ -70,7 +70,7 @@ export function BackgroundsDialog({ open, selectedBg, onSelect, onClose }: Backg
         </div>
         <div className="row-between">
           <label className="btn-primary">
-            <Upload size={15} /><span>Agregar imagen desde PC</span>
+            <Upload size={15} /><span>Agregar imagen</span>
             <input type="file" accept="image/*" hidden onChange={handleUpload} />
           </label>
           <button type="button" className="btn-secondary" onClick={onClose}>Cerrar</button>

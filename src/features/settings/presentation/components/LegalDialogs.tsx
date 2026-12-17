@@ -1,4 +1,4 @@
-import { Info } from 'lucide-react';
+import { Info } from '../../../../core/theme/app_icon';
 
 export type LegalModalType = 'support' | null;
 

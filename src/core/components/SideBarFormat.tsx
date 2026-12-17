@@ -1,21 +1,20 @@
 import { useLayoutEffect, useRef, useState } from 'react';
 import { NavLink, useLocation } from 'react-router-dom';
-import { ChevronLeft, Menu, X } from 'lucide-react';
+import { BookMarked, BookOpen, ChevronLeft, Cross, FolderOpen, Library, Menu, Music, Settings, ShieldCheck, Sparkles, X } from '../theme/app_icon';
 import { DonationAction } from './DonationAction';
-import { AppIcons } from '../theme/app_icon';
 
 const PRIMARY_ITEMS = [
-  { to: '/app', label: 'Santa Biblia', Icon: AppIcons.Bible },
-  { to: '/app/lesson', label: 'Escuela Sabática', Icon: AppIcons.Lesson },
-  { to: '/app/himnario', label: 'Himnario', Icon: AppIcons.Himnario },
-  { to: '/app/material', label: 'Material de Apoyo', Icon: AppIcons.Material },
-  { to: '/app/fe-jesus', label: 'La Fe de Jesús', Icon: AppIcons.FeJesus },
+  { to: '/app', label: 'Santa Biblia', Icon: BookOpen },
+  { to: '/app/lesson', label: 'Escuela Sabática', Icon: BookMarked },
+  { to: '/app/himnario', label: 'Himnario', Icon: Music },
+  { to: '/app/material', label: 'Material de Apoyo', Icon: FolderOpen },
+  { to: '/app/fe-jesus', label: 'La Fe de Jesús', Icon: Cross },
 ];
 
 const SECONDARY_ITEMS = [
-  { to: '/app/dictionary', label: 'Diccionario', Icon: AppIcons.Dictionary },
-  { to: '/app/settings', label: 'Configuración', Icon: AppIcons.Settings },
-  { to: '/app/legal', label: 'Privacidad y Términos', Icon: AppIcons.Privacy },
+  { to: '/app/dictionary', label: 'Diccionario', Icon: Library },
+  { to: '/app/settings', label: 'Configuración', Icon: Settings },
+  { to: '/app/legal', label: 'Privacidad y Términos', Icon: ShieldCheck },
 ];
 
 // Sidebar responsivo con indicador activo deslizante y colapsable en escritorio
@@ -68,7 +67,7 @@ export function SideBarFormat() {
             </NavLink>
           ))}
           <NavLink to="/app/ai" title="Uriel IA" onClick={() => setMobileOpen(false)} className={({ isActive }) => `nav-link mobile-only-nav ${isActive ? 'active' : ''}`}>
-            <AppIcons.Ai size={18} />
+            <Sparkles size={18} />
             {(!collapsed || mobileOpen) && <span>Uriel IA</span>}
           </NavLink>
           <hr className="divider" />

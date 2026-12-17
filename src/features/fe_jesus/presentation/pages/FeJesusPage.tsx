@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { BookOpen } from 'lucide-react';
+import { BookOpen } from '../../../../core/theme/app_icon';
 import { ContainerFormat } from '../../../../core/components/ContainerFormat';
 import { NavigationPillFormat } from '../../../../core/components/NavigationPillFormat';
 import { SnackBarFormat } from '../../../../core/components/SnackBarFormat';

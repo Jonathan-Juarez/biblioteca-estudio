@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { BookMarked, MonitorPlay, Pencil, Plus, Trash2 } from 'lucide-react';
+import { BookMarked, MonitorPlay, Pencil, Plus, Trash2 } from '../../../../core/theme/app_icon';
 import { validateAndResolveBibleReference } from '../../../../core/utils/bible_reference';
 import { themeLocalSource } from '../../data/sources/theme_local_source';
 import type { BibleTheme } from '../../domain/entities/BibleTheme';

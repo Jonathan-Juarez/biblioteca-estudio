@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { BookmarkCheck, BookOpen, CircleDot, FileText, Trash2 } from 'lucide-react';
+import { BookmarkCheck, BookOpen, CircleDot, FileText, Trash2 } from '../../../../core/theme/app_icon';
 import { resolveHighlightHex } from '../../../../core/utils/highlight_colors';
 import type { BibleBook, VerseHighlight } from '../../domain/entities/Bible';
 

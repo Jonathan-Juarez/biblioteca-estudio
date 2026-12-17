@@ -1,8 +1,9 @@
 import { useState, type FormEvent } from 'react';
-import { FolderPlus, Pencil, Plus, Tags, Trash2, X } from 'lucide-react';
+import { FolderPlus, Pencil, Plus, Tags, Trash2, X } from '../../../../core/theme/app_icon';
 import { ContainerFormat } from '../../../../core/components/ContainerFormat';
 import { NavigationPillFormat } from '../../../../core/components/NavigationPillFormat';
 import { SnackBarFormat } from '../../../../core/components/SnackBarFormat';
+import { sanitizeHtml } from '../../../../core/security/html_sanitizer';
 import { useSwipeNavigation } from '../../../../core/utils/use_swipe_navigation';
 import type { MaterialCategory, MaterialItem } from '../../data/sources/material_local_source';
 import { useMaterialApoyo } from '../hooks/useMaterialApoyo';
@@ -330,7 +331,7 @@ export function MaterialApoyoPage() {
                 <button type="button" aria-label="Eliminar material" className="btn-secondary" onClick={() => saveCustoms(customs.filter((item) => item.id !== current.id))}><Trash2 size={15} /></button>
               </div>
             )}
-            <div className="lesson-content" dangerouslySetInnerHTML={{ __html: `<p>${formatMarkdown(current.content, current.title)}</p>` }} />
+            <div className="lesson-content" dangerouslySetInnerHTML={{ __html: sanitizeHtml(`<p>${formatMarkdown(current.content, current.title)}</p>`) }} />
             <hr className="divider" />
             <div className="row-end">
               <span className="status-badge">{safeIndex + 1} de {filtered.length}</span>

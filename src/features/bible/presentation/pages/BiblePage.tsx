@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState, type FormEvent } from 'react';
 import { useLocation } from 'react-router-dom';
-import { Volume2, Square, MonitorPlay, ChevronLeft, ChevronRight, MoreHorizontal, BookMarked, CheckCircle2, Calendar, FolderKanban, Copy, Pencil, Eraser, X, Search, Globe, Columns2 } from 'lucide-react';
+import { Volume2, Square, MonitorPlay, ChevronLeft, ChevronRight, MoreHorizontal, BookMarked, CheckCircle2, Calendar, FolderOpen as FolderKanban, Copy, Pencil, Eraser, X, Search, Globe, Columns2 } from '../../../../core/theme/app_icon';
 import { ContainerFormat } from '../../../../core/components/ContainerFormat';
 import { NavigationPillFormat } from '../../../../core/components/NavigationPillFormat';
 import { SnackBarFormat } from '../../../../core/components/SnackBarFormat';
@@ -201,16 +201,16 @@ export function BiblePage() {
     <>
       <div className="page-header">
         <h2>Santa Biblia</h2>
-        <div className="row-gap">
-          <button type="button" aria-label="Buscar en Biblia" className="btn-secondary" onClick={openSearch}><Search size={16} /></button>
-          <button type="button" className="version-pill" onClick={() => setVersionModal('primary')}>
+        <div className="row-gap bible-toolbar-actions">
+          <button type="button" aria-label="Buscar en Biblia" className="btn-secondary bible-search-action" onClick={openSearch}><Search size={16} /></button>
+          <button type="button" className="btn-secondary version-pill" onClick={() => setVersionModal('primary')}>
             <Globe size={14} /><span>{currentVersionBadge}</span>
           </button>
           <button
             type="button"
             aria-label="Comparar versiones"
             title={data.compareVersion ? `Comparando con ${compareVersionBadge} (clic para cambiar)` : 'Comparar dos versiones'}
-            className={`version-pill ${data.compareVersion ? 'active' : ''}`}
+            className={`btn-secondary version-pill ${data.compareVersion ? 'active' : ''}`}
             onClick={() => setVersionModal('compare')}
           >
             <Columns2 size={14} />

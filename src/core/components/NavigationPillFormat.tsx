@@ -1,4 +1,4 @@
-import { ChevronLeft, ChevronRight } from 'lucide-react';
+import { ChevronLeft, ChevronRight } from '../theme/app_icon';
 
 interface NavigationPillFormatProps {
   title: string;

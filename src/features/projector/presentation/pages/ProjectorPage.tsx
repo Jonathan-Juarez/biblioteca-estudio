@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState, type TouchEvent } from 'react';
-import { ChevronLeft, ChevronRight, Maximize2 } from 'lucide-react';
+import { ChevronLeft, ChevronRight, Maximize2 } from '../../../../core/theme/app_icon';
 import { projectorChannel } from '../../../../core/realtime/projector_channel';
 import { settingsLocalSource } from '../../../settings/data/sources/settings_local_source';
 import { getProjectorFontSize } from '../../domain/projector_scale';
@@ -134,10 +134,12 @@ export function ProjectorPage() {
           {data.type === 'hymn' && (
             <>
               {data.content && <p ref={contentRef} className="projector-verse-text projector-hymn-text">{data.content}</p>}
-              {data.cornerBadge && <span className="projector-corner-badge">{data.cornerBadge}</span>}
             </>
           )}
         </div>
+      )}
+      {!isBlackout && !data.isBlackout && data.type === 'hymn' && data.cornerBadge && (
+        <span className="projector-corner-badge">{data.cornerBadge}</span>
       )}
       {!isBlackout && !data.isBlackout && data.type === 'youtube-video' && (
         <div className="projector-youtube-wrap">

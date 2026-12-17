@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Copy, Heart } from 'lucide-react';
+import { Copy, Heart } from '../../../../core/theme/app_icon';
 import { ContainerFormat } from '../../../../core/components/ContainerFormat';
 import { SnackBarFormat } from '../../../../core/components/SnackBarFormat';
 import { getDonationDetails } from '../../../../core/utils/donation_details';

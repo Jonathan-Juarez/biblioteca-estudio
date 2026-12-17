@@ -1,4 +1,4 @@
-import { BookOpen, MonitorPlay } from 'lucide-react';
+import { BookOpen, MonitorPlay } from '../theme/app_icon';
 import { useNavigate } from 'react-router-dom';
 import { projectorChannel } from '../realtime/projector_channel';
 import { getVersionBadge } from '../utils/bible_constants';

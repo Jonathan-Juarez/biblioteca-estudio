@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { Check, Download, Trash2 } from 'lucide-react';
+import { Check, Download, Trash2 } from '../../../../core/theme/app_icon';
 
 interface DownloadVersionButtonProps {
   label: string;
