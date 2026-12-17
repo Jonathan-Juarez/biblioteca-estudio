@@ -9,6 +9,8 @@ export interface ProjectorPayload {
   videoId?: string;
   versionLabel?: string;
   cornerBadge?: string;
+  coverSrc?: string;
+  bgColor?: string;
   bgSrc?: string;
   isBlackout?: boolean;
   slideCurrent?: number;

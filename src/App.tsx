@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { BrowserRouter, Routes, Route, Outlet, Navigate, useLocation, useNavigate } from 'react-router-dom';
 import { SideBarFormat } from './core/components/SideBarFormat';
 import { BottomBarFormat } from './core/components/BottomBarFormat';
+import { TourGuideFormat } from './core/components/TourGuideFormat';
 import { settingsLocalSource } from './features/settings/data/sources/settings_local_source';
 import { AiDrawer } from './features/ai/presentation/components/AiDrawer';
 import { AiPage } from './features/ai/presentation/pages/AiPage';
@@ -9,12 +10,13 @@ import { BiblePage } from './features/bible/presentation/pages/BiblePage';
 import { DictionaryPage } from './features/dictionary/presentation/pages/DictionaryPage';
 import { FeJesusPage } from './features/fe_jesus/presentation/pages/FeJesusPage';
 import { HimnarioPage } from './features/himnario/presentation/pages/HimnarioPage';
+import { JaIdealsPage } from './features/ja_ideals/presentation/pages/JaIdealsPage';
 import { LessonPage } from './features/lesson/presentation/pages/LessonPage';
 import { MaterialApoyoPage } from './features/material_apoyo/presentation/pages/MaterialApoyoPage';
 import { ProjectorPage } from './features/projector/presentation/pages/ProjectorPage';
 import { SettingsPage } from './features/settings/presentation/pages/SettingsPage';
 import { DonationPage } from './features/landing/presentation/pages/DonationPage';
-import { LegalConsentDialog, LegalPage } from './features/landing/presentation/pages/LegalPage';
+import { LegalConsentDialog } from './features/settings/presentation/components/LegalDialogs';
 import './App.css';
 
 // Shell principal con barra lateral, bottombar, atajo global de fuente y panel Uriel IA
@@ -50,6 +52,7 @@ function AppLayout() {
       </main>
       {!isAiPage && <AiDrawer open={aiOpen} onOpen={handleOpenAi} onClose={() => setAiOpen(false)} />}
       <BottomBarFormat />
+      <TourGuideFormat />
       <LegalConsentDialog />
     </div>
   );
@@ -61,18 +64,19 @@ export default function App() {
       <Routes>
         <Route path="/" element={<Navigate to="/app" replace />} />
         <Route path="/donar" element={<Navigate to="/app/donar" replace />} />
-        <Route path="/privacidad" element={<Navigate to="/app/legal" replace />} />
-        <Route path="/terminos" element={<Navigate to="/app/legal" replace />} />
+        <Route path="/privacidad" element={<Navigate to="/app/settings" replace />} />
+        <Route path="/terminos" element={<Navigate to="/app/settings" replace />} />
         <Route path="/projector" element={<ProjectorPage />} />
         <Route path="/app" element={<AppLayout />}>
           <Route index element={<BiblePage />} />
           <Route path="donar" element={<DonationPage />} />
-          <Route path="legal" element={<LegalPage />} />
-          <Route path="privacidad" element={<Navigate to="/app/legal" replace />} />
-          <Route path="terminos" element={<Navigate to="/app/legal" replace />} />
+          <Route path="legal" element={<Navigate to="/app/settings" replace />} />
+          <Route path="privacidad" element={<Navigate to="/app/settings" replace />} />
+          <Route path="terminos" element={<Navigate to="/app/settings" replace />} />
           <Route path="lesson" element={<LessonPage />} />
           <Route path="dictionary" element={<DictionaryPage />} />
           <Route path="himnario" element={<HimnarioPage />} />
+          <Route path="ideales-ja" element={<JaIdealsPage />} />
           <Route path="fe-jesus" element={<FeJesusPage />} />
           <Route path="material" element={<MaterialApoyoPage />} />
           <Route path="ai" element={<AiPage />} />

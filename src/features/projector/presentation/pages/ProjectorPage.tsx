@@ -9,7 +9,7 @@ import { useProjector } from '../hooks/useProjector';
 // Vista independiente de proyección con Web Lock, overlay de 1 gesto y animación
 export function ProjectorPage() {
   const { data, stepSlide } = useProjector();
-  const contentRef = useRef<HTMLParagraphElement>(null);
+  const contentRef = useRef<HTMLDivElement>(null);
   const touchStart = useRef<{ x: number; y: number } | null>(null);
   const [videoElement, setVideoElement] = useState<HTMLElement | null>(null);
   const [baseSize, setBaseSize] = useState(() => data.type === 'hymn' ? 92 : 72);
@@ -23,6 +23,11 @@ export function ProjectorPage() {
     if (document.fullscreenElement) void document.exitFullscreen?.();
     else void document.documentElement.requestFullscreen?.().catch(() => {});
   }, []);
+
+  useEffect(() => {
+    if (data.bgColor) document.documentElement.style.setProperty('--projector-solid-bg', data.bgColor);
+    else document.documentElement.style.removeProperty('--projector-solid-bg');
+  }, [data.bgColor]);
 
   useEffect(() => {
     const { projectorBg } = settingsLocalSource.read();
@@ -41,10 +46,11 @@ export function ProjectorPage() {
       if (cmd === 'close') window.close();
     });
 
+    const canStepHere = () => isTouchDevice || Boolean(document.fullscreenElement) || data.type === 'youtube-video';
     const onKeyDown = (e: KeyboardEvent) => {
       if (e.ctrlKey || e.metaKey || e.altKey || e.key === 'F11') return;
-      if (e.key === 'ArrowRight' || e.key === 'ArrowDown') { e.preventDefault(); stepSlide(1); }
-      else if (e.key === 'ArrowLeft' || e.key === 'ArrowUp') { e.preventDefault(); stepSlide(-1); }
+      if (e.key === 'ArrowRight' || e.key === 'ArrowDown') { e.preventDefault(); if (canStepHere()) stepSlide(1); }
+      else if (e.key === 'ArrowLeft' || e.key === 'ArrowUp') { e.preventDefault(); if (canStepHere()) stepSlide(-1); }
       else if (e.key.toLowerCase() === 'b') setIsBlackout((value) => !value);
       else if (e.key === '+') setBaseSize((value) => value + 4);
       else if (e.key === '-') setBaseSize((value) => Math.max(24, value - 4));
@@ -66,7 +72,7 @@ export function ProjectorPage() {
       window.removeEventListener('beforeunload', onBeforeUnload);
       document.removeEventListener('fullscreenchange', onFullscreen);
     };
-  }, [toggleFullscreen, stepSlide]);
+  }, [toggleFullscreen, stepSlide, isTouchDevice, data.type]);
 
   // En escritorio, el primer clic o tecla dentro de /projector activa pantalla completa
   useEffect(() => {
@@ -86,8 +92,17 @@ export function ProjectorPage() {
 
   useEffect(() => {
     const resize = () => {
-      if (!contentRef.current || !data.content) return;
-      contentRef.current.style.fontSize = `${getProjectorFontSize(data.content, baseSize)}px`;
+      const el = contentRef.current;
+      if (!el || !data.content) return;
+      let size = getProjectorFontSize(data.content, baseSize);
+      el.style.fontSize = `${size}px`;
+      if (window.innerWidth > 600) {
+        const maxH = window.innerHeight * 0.72;
+        while (el.scrollHeight > maxH && size > 16) {
+          size -= 2;
+          el.style.fontSize = `${size}px`;
+        }
+      }
     };
     resize();
     window.addEventListener('resize', resize);
@@ -114,10 +129,15 @@ export function ProjectorPage() {
   const slideKey = `${data.type}_${data.slideCurrent ?? 0}_${data.reference ?? data.title ?? ''}`;
 
   return (
-    <div className={`projector-shell ${isBlackout || data.isBlackout ? 'projector-blackout' : ''}`} onDoubleClick={toggleFullscreen} onTouchStart={onTouchStart} onTouchEnd={onTouchEnd}>
+    <div className={`projector-shell ${data.bgColor ? 'has-solid-bg' : ''} ${isBlackout || data.isBlackout ? 'projector-blackout' : ''}`} onDoubleClick={toggleFullscreen} onTouchStart={onTouchStart} onTouchEnd={onTouchEnd}>
       {!isBlackout && !data.isBlackout && data.type !== 'youtube-video' && (
         <div key={slideKey} className="projector-slide-anim">
-          {data.type === 'theme-cover' && <h2 className="projector-theme-cover">{data.title}</h2>}
+          {data.type === 'theme-cover' && (
+            <div className="projector-cover-wrap">
+              {data.coverSrc && <img src={data.coverSrc} alt={data.title ?? ''} className="projector-cover-img" />}
+              <h2 className="projector-theme-cover">{data.title}</h2>
+            </div>
+          )}
           {data.type === 'hymn-cover' && (
             <div className="projector-hymn-cover">
               <span className="projector-hymn-num">{data.title?.match(/\d+/)?.[0]}</span>
@@ -125,12 +145,29 @@ export function ProjectorPage() {
               <h2>{data.content}</h2>
             </div>
           )}
-          {data.type === 'verse' && (
-            <>
-              {data.content && <p ref={contentRef} className="projector-verse-text">{data.content}</p>}
-              {reference && <span className="projector-ref">{reference}</span>}
-            </>
-          )}
+          {data.type === 'verse' && (() => {
+            const lines = data.content ? data.content.split('\n').map((s) => s.trim()).filter(Boolean) : [];
+            const isBulletedList = lines.length >= 4 && lines[0].endsWith(':');
+            return (
+              <>
+                {data.content && (
+                  <div ref={contentRef} className={`projector-verse-text ${lines.length > 1 ? 'is-multiline' : ''}`}>
+                    {isBulletedList ? (
+                      <>
+                        <p className="projector-list-intro">{lines[0]}</p>
+                        <ul className={`projector-list ${lines.length - 1 >= 5 ? 'two-cols' : ''}`}>
+                          {lines.slice(1).map((line, idx) => <li key={idx}>{line}</li>)}
+                        </ul>
+                      </>
+                    ) : lines.length > 1 ? (
+                      lines.map((line, idx) => <p key={idx} className="projector-para">{line}</p>)
+                    ) : data.content}
+                  </div>
+                )}
+                {reference && <span className="projector-ref">{reference}</span>}
+              </>
+            );
+          })()}
           {data.type === 'hymn' && (
             <>
               {data.content && <p ref={contentRef} className="projector-verse-text projector-hymn-text">{data.content}</p>}
@@ -164,9 +201,9 @@ export function ProjectorPage() {
       {hasSlides && (
         <div className="projector-progress-wrap">
           <div className="row-gap">
-            <button type="button" aria-label="Diapositiva anterior" className="projector-nav-btn" onClick={() => stepSlide(-1)}><ChevronLeft size={16} /></button>
+            <button type="button" aria-label="Diapositiva anterior" className="projector-nav-btn" onClick={() => { if (isTouchDevice || document.fullscreenElement || data.type === 'youtube-video') stepSlide(-1); }}><ChevronLeft size={16} /></button>
             <span className="projector-slide-num">{data.slideCurrent} / {data.slideTotal}</span>
-            <button type="button" aria-label="Diapositiva siguiente" className="projector-nav-btn" onClick={() => stepSlide(1)}><ChevronRight size={16} /></button>
+            <button type="button" aria-label="Diapositiva siguiente" className="projector-nav-btn" onClick={() => { if (isTouchDevice || document.fullscreenElement || data.type === 'youtube-video') stepSlide(1); }}><ChevronRight size={16} /></button>
           </div>
         </div>
       )}

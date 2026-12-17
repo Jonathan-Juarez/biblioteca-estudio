@@ -18,6 +18,9 @@ if (legacyHashPath) {
 
 // Inicializar tema y tamaño de fuente antes de montar React
 appStorage.setTheme(appStorage.getTheme());
+window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => {
+  if (appStorage.getTheme() === 'system') appStorage.setTheme('system');
+});
 const initialSettings = settingsLocalSource.read();
 applyAccentPreset(initialSettings.accentPreset);
 document.documentElement.style.setProperty('--reader-font-size', `${initialSettings.fontSize}px`);

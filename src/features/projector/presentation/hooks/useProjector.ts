@@ -21,7 +21,7 @@ export function useProjector() {
     if (data.slides && data.slides.length > 0) {
       const currentIdx = (data.slideCurrent ?? 1) - 1;
       const nextIdx = Math.max(0, Math.min(currentIdx + delta, data.slides.length - 1));
-      const nextPayload: ProjectorPayload = { ...data.slides[nextIdx], slides: data.slides };
+      const nextPayload: ProjectorPayload = { ...data.slides[nextIdx], slideCurrent: nextIdx + 1, slideTotal: data.slides.length, slides: data.slides };
       setData(nextPayload);
       projectorChannel.send(nextPayload);
       return;

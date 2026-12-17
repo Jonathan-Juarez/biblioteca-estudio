@@ -3,7 +3,7 @@ import { HugeiconsIcon, type HugeiconsIconProps, type IconSvgElement } from '@hu
 import {
   Add01Icon, BookMarkedIcon, BookOpen01Icon, BookmarkCheck01Icon, Calendar01Icon, Cancel01Icon, CheckmarkCircle01Icon,
   ChevronDownIcon, ChevronLeftIcon, ChevronRightIcon, CircleDotIcon, Copy01Icon, CrossIcon, Delete01Icon, Download01Icon,
-  Eraser01Icon, EyeIcon, FileTextIcon, FolderAddIcon, FolderOpenIcon, Globe02Icon, Image01Icon, InformationCircleIcon,
+  Eraser01Icon, EyeIcon, FileTextIcon, Flag01Icon, FolderAddIcon, FolderOpenIcon, Globe02Icon, Image01Icon, InformationCircleIcon,
   JusticeScaleIcon, LibraryIcon, Link01Icon, MailSend01Icon, Maximize01Icon, Menu01Icon, MonitorIcon, MonitorPlayIcon,
   MoreHorizontalIcon, MusicNote01Icon, PauseIcon, PencilEdit01Icon, PlayIcon, RotateLeft01Icon, Search01Icon, Settings01Icon,
   ShieldCheckIcon, SparklesIcon, SquareIcon, TableColumnsSplitIcon, Tag01Icon, Tick01Icon, Upload01Icon, ViewOffIcon, VolumeHighIcon,
@@ -32,6 +32,7 @@ export const Eraser = createIcon(Eraser01Icon);
 export const Eye = createIcon(EyeIcon);
 export const EyeOff = createIcon(ViewOffIcon);
 export const FileText = createIcon(FileTextIcon);
+export const Flag = createIcon(Flag01Icon);
 export const FolderOpen = createIcon(FolderOpenIcon);
 export const FolderPlus = createIcon(FolderAddIcon);
 export const Globe = createIcon(Globe02Icon);

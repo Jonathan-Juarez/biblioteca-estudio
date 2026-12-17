@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState, type ChangeEvent, type MouseEvent } from 'react';
 import { useLocation } from 'react-router-dom';
-import { Check, Download, Eye, EyeOff, Image, Info, Monitor, Upload } from '../../../../core/theme/app_icon';
+import { Check, Download, Eye, EyeOff, Image, Info, Monitor, Send, ShieldCheck, Upload } from '../../../../core/theme/app_icon';
+import { LegalConsentDialog, LegalDialogs, WHATSAPP_SUPPORT_URL, type LegalModalType } from '../components/LegalDialogs';
 import { ContainerFormat } from '../../../../core/components/ContainerFormat';
 import { SnackBarFormat } from '../../../../core/components/SnackBarFormat';
 import { speechService } from '../../../../core/audio/speech_service';
@@ -8,8 +9,8 @@ import { projectorChannel, type ProjectorScreen } from '../../../../core/realtim
 import { BIBLE_VERSIONS } from '../../../../core/utils/bible_constants';
 import { localBackupSource, MAX_BACKUP_SIZE_BYTES, type LocalBackup } from '../../../backup/data/sources/local_backup_source';
 import { ACCENT_PRESETS } from '../../domain/entities/AppSettings';
+import type { ThemeMode } from '../../../../core/storage/app_storage';
 import { BackgroundsDialog } from '../components/BackgroundsDialog';
-import { LegalDialogs, type LegalModalType } from '../components/LegalDialogs';
 import { useSettings } from '../hooks/useSettings';
 
 // Página de configuración minimalista y limpia para móvil y escritorio
@@ -18,6 +19,7 @@ export function SettingsPage() {
   const location = useLocation();
   const [bgModal, setBgModal] = useState(false);
   const [legalModal, setLegalModal] = useState<LegalModalType>(null);
+  const [privacyOpen, setPrivacyOpen] = useState(false);
   const [toast, setToast] = useState('');
   const [toastType, setToastType] = useState<'success' | 'error'>('success');
   const [showGeminiKey, setShowGeminiKey] = useState(false);
@@ -30,7 +32,11 @@ export function SettingsPage() {
   const backupInput = useRef<HTMLInputElement>(null);
   const geminiSettingsRef = useRef<HTMLDivElement>(null);
   const highlightGeminiApiKey = (location.state as { highlightGeminiApiKey?: boolean } | null)?.highlightGeminiApiKey ?? false;
-  const nextTheme = data.theme === 'dark' ? 'light' : 'dark';
+  const themeOptions: ReadonlyArray<{ id: ThemeMode; label: string }> = [
+    { id: 'system', label: 'Sistema' },
+    { id: 'light', label: 'Claro' },
+    { id: 'dark', label: 'Oscuro' },
+  ];
   const voices = speechService.getVoices();
   useEffect(() => {
     if (!highlightGeminiApiKey || !geminiSettingsRef.current) return;
@@ -40,8 +46,9 @@ export function SettingsPage() {
     const timeoutId = window.setTimeout(() => section.classList.remove('settings-gemini-highlight'), 3200);
     return () => { window.clearTimeout(timeoutId); section.classList.remove('settings-gemini-highlight'); };
   }, [location.key, highlightGeminiApiKey]);
-  const changeTheme = (event: MouseEvent<HTMLButtonElement>) => {
-    const update = () => updateSettings({ theme: nextTheme });
+  const changeTheme = (mode: ThemeMode, event: MouseEvent<HTMLButtonElement>) => {
+    if (data.theme === mode) return;
+    const update = () => updateSettings({ theme: mode });
     if (!document.startViewTransition) { void update(); return; }
     const bounds = event.currentTarget.getBoundingClientRect();
     document.documentElement.style.setProperty('--theme-origin-x', `${bounds.left + bounds.width / 2}px`);
@@ -128,6 +135,7 @@ export function SettingsPage() {
         onClose={() => setBgModal(false)}
       />
       <LegalDialogs type={legalModal} onClose={() => setLegalModal(null)} />
+      <LegalConsentDialog open={privacyOpen} onClose={() => setPrivacyOpen(false)} />
       <SnackBarFormat message={error || toast} type={error ? 'error' : toastType} onClose={() => setToast('')} />
       <input ref={backupInput} type="file" accept="application/json,.json" hidden onChange={previewBackup} />
       {backupPreview && (
@@ -146,11 +154,22 @@ export function SettingsPage() {
 
       <ContainerFormat>
         <div className="col-gap">
-          <div className="row-between">
+          <div className="row-between row-wrap">
             <h4>Tema</h4>
-            <button type="button" className="btn-secondary" disabled={isLoading} onClick={changeTheme}>
-              {data.theme === 'dark' ? 'Modo claro' : 'Modo oscuro'}
-            </button>
+            <div className="day-tabs" role="group" aria-label="Tema">
+              {themeOptions.map((option) => (
+                <button
+                  key={option.id}
+                  type="button"
+                  className={`day-tab ${data.theme === option.id ? 'active' : ''}`}
+                  aria-pressed={data.theme === option.id}
+                  disabled={isLoading}
+                  onClick={(event) => changeTheme(option.id, event)}
+                >
+                  {option.label}
+                </button>
+              ))}
+            </div>
           </div>
           <div className="row-between settings-color-row">
             <h4>Color</h4>
@@ -177,7 +196,7 @@ export function SettingsPage() {
             <h4>Fuente ({data.fontSize}px)</h4>
             <div className="row-gap">
               <span>a</span>
-              <input type="range" min={16} max={60} step={1} value={data.fontSize} disabled={isLoading} className="form-range" onChange={(e) => updateSettings({ fontSize: Number(e.target.value) })} />
+              <input type="range" min={16} max={60} step={1} value={data.fontSize} className="form-range" onChange={(e) => updateSettings({ fontSize: Number(e.target.value) })} />
               <span>A</span>
             </div>
           </div>
@@ -190,7 +209,7 @@ export function SettingsPage() {
           <hr className="divider" />
           <div className="row-between">
             <h4>Velocidad de voz ({data.ttsRate.toFixed(1)}x)</h4>
-            <input type="range" min={0.5} max={2} step={0.1} value={data.ttsRate} disabled={isLoading} className="form-range" onChange={(e) => updateSettings({ ttsRate: Number(e.target.value) })} />
+            <input type="range" min={0.5} max={2} step={0.1} value={data.ttsRate} className="form-range" onChange={(e) => updateSettings({ ttsRate: Number(e.target.value) })} />
           </div>
           <div className="row-between">
             <h4>Voz</h4>
@@ -203,7 +222,7 @@ export function SettingsPage() {
           <div ref={geminiSettingsRef} className="col-gap settings-gemini-setting">
             <div className="row-between">
               <h4>API Gemini (Uriel)</h4>
-              <a href="https://aistudio.google.com/app/apikey" target="_blank" rel="noopener noreferrer">Obtener clave</a>
+              <a className="btn-tertiary" href="https://aistudio.google.com/app/apikey" target="_blank" rel="noopener noreferrer">Obtener clave</a>
             </div>
             <div className="masked-key-field">
               <input
@@ -261,7 +280,9 @@ export function SettingsPage() {
           <h4>Sistema</h4>
           <div className="system-grid">
             <button type="button" className="btn-secondary system-action" onClick={() => setBgModal(true)}><Image size={24} /><span>Fondo Presentación</span></button>
-            <button type="button" className="btn-secondary system-action" onClick={() => setLegalModal('support')}><Info size={24} /><span>Soporte / Ayuda</span></button>
+            <button type="button" className="btn-secondary system-action" onClick={() => setLegalModal('support')}><Info size={24} /><span>Funciones y atajos</span></button>
+            <button type="button" className="btn-secondary system-action" onClick={() => setPrivacyOpen(true)}><ShieldCheck size={24} /><span>Privacidad y Términos</span></button>
+            <a className="btn-secondary system-action" href={WHATSAPP_SUPPORT_URL} target="_blank" rel="noopener noreferrer"><Send size={24} /><span>Soporte (WhatsApp)</span></a>
             <button type="button" className="btn-secondary system-action" onClick={exportBackup}><Download size={24} /><span>Exportar respaldo</span></button>
             <button type="button" className="btn-secondary system-action" onClick={() => backupInput.current?.click()}><Upload size={24} /><span>Importar respaldo</span></button>
           </div>

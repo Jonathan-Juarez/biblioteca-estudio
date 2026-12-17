@@ -1,6 +1,6 @@
 import { useLayoutEffect, useRef, useState } from 'react';
 import { NavLink, useLocation } from 'react-router-dom';
-import { BookMarked, BookOpen, ChevronLeft, Cross, FolderOpen, Library, Menu, Music, Settings, ShieldCheck, Sparkles, X } from '../theme/app_icon';
+import { BookMarked, BookOpen, ChevronLeft, Cross, Flag, FolderOpen, Library, Menu, Music, Settings, X } from '../theme/app_icon';
 import { DonationAction } from './DonationAction';
 
 const PRIMARY_ITEMS = [
@@ -12,9 +12,8 @@ const PRIMARY_ITEMS = [
 ];
 
 const SECONDARY_ITEMS = [
+  { to: '/app/ideales-ja', label: 'Lemas JA', Icon: Flag },
   { to: '/app/dictionary', label: 'Diccionario', Icon: Library },
-  { to: '/app/settings', label: 'Configuración', Icon: Settings },
-  { to: '/app/legal', label: 'Privacidad y Términos', Icon: ShieldCheck },
 ];
 
 // Sidebar responsivo con indicador activo deslizante y colapsable en escritorio
@@ -30,9 +29,12 @@ export function SideBarFormat() {
     const indicator = indicatorRef.current;
     const active = nav?.querySelector<HTMLElement>('.nav-link.active');
     if (!nav || !indicator || !active) { if (indicator) indicator.style.opacity = '0'; return; }
+    const navRect = nav.getBoundingClientRect();
+    const activeRect = active.getBoundingClientRect();
     indicator.style.opacity = '1';
-    indicator.style.height = `${active.offsetHeight}px`;
-    indicator.style.transform = `translateY(${active.offsetTop}px)`;
+    indicator.style.width = `${activeRect.width}px`;
+    indicator.style.height = `${activeRect.height}px`;
+    indicator.style.transform = `translate(${activeRect.left - navRect.left}px, ${activeRect.top - navRect.top + nav.scrollTop}px)`;
   }, [pathname, collapsed, mobileOpen]);
 
   return (
@@ -66,18 +68,19 @@ export function SideBarFormat() {
               {(!collapsed || mobileOpen) && <span>{label}</span>}
             </NavLink>
           ))}
-          <NavLink to="/app/ai" title="Uriel IA" onClick={() => setMobileOpen(false)} className={({ isActive }) => `nav-link mobile-only-nav ${isActive ? 'active' : ''}`}>
-            <Sparkles size={18} />
-            {(!collapsed || mobileOpen) && <span>Uriel IA</span>}
-          </NavLink>
-          <hr className="divider" />
           {SECONDARY_ITEMS.map(({ to, label, Icon }) => (
             <NavLink key={to} to={to} title={label} onClick={() => setMobileOpen(false)} className={({ isActive }) => `nav-link ${isActive ? 'active' : ''}`}>
               <Icon size={18} />
               {(!collapsed || mobileOpen) && <span>{label}</span>}
             </NavLink>
           ))}
-          <DonationAction className="nav-link donation-sidebar-action" onClick={() => setMobileOpen(false)} />
+          <hr className="divider donation-sidebar-divider" />
+          <div className="sidebar-footer-row">
+            <DonationAction className="nav-link donation-sidebar-action" onClick={() => setMobileOpen(false)} />
+            <NavLink to="/app/settings" title="Configuración" aria-label="Configuración" onClick={() => setMobileOpen(false)} className={({ isActive }) => `nav-link sidebar-settings-btn ${isActive ? 'active' : ''}`}>
+              <Settings size={18} />
+            </NavLink>
+          </div>
         </nav>
       </aside>
     </>
