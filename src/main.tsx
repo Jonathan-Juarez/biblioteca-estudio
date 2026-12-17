@@ -1,7 +1,7 @@
 import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
 import { appStorage } from './core/storage/app_storage';
-import { settingsLocalSource } from './features/settings/data/sources/settings_local_source';
+import { applyAccentPreset, settingsLocalSource } from './features/settings/data/sources/settings_local_source';
 import './index.css';
 import App from './App.tsx';
 
@@ -19,6 +19,7 @@ if (legacyHashPath) {
 // Inicializar tema y tamaño de fuente antes de montar React
 appStorage.setTheme(appStorage.getTheme());
 const initialSettings = settingsLocalSource.read();
+applyAccentPreset(initialSettings.accentPreset);
 document.documentElement.style.setProperty('--reader-font-size', `${initialSettings.fontSize}px`);
 
 createRoot(document.getElementById('root')!).render(

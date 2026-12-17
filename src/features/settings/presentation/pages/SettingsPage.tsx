@@ -1,11 +1,13 @@
-import { useRef, useState, type ChangeEvent } from 'react';
-import { Download, Eye, EyeOff, Image, Info, Monitor, Upload } from 'lucide-react';
+import { useEffect, useRef, useState, type ChangeEvent, type MouseEvent } from 'react';
+import { useLocation } from 'react-router-dom';
+import { Check, Download, Eye, EyeOff, Image, Info, Monitor, Upload } from '../../../../core/theme/app_icon';
 import { ContainerFormat } from '../../../../core/components/ContainerFormat';
 import { SnackBarFormat } from '../../../../core/components/SnackBarFormat';
 import { speechService } from '../../../../core/audio/speech_service';
 import { projectorChannel, type ProjectorScreen } from '../../../../core/realtime/projector_channel';
 import { BIBLE_VERSIONS } from '../../../../core/utils/bible_constants';
-import { localBackupSource, type LocalBackup } from '../../../backup/data/sources/local_backup_source';
+import { localBackupSource, MAX_BACKUP_SIZE_BYTES, type LocalBackup } from '../../../backup/data/sources/local_backup_source';
+import { ACCENT_PRESETS } from '../../domain/entities/AppSettings';
 import { BackgroundsDialog } from '../components/BackgroundsDialog';
 import { LegalDialogs, type LegalModalType } from '../components/LegalDialogs';
 import { useSettings } from '../hooks/useSettings';
@@ -13,6 +15,7 @@ import { useSettings } from '../hooks/useSettings';
 // Página de configuración minimalista y limpia para móvil y escritorio
 export function SettingsPage() {
   const { data, isLoading, error, updateSettings } = useSettings();
+  const location = useLocation();
   const [bgModal, setBgModal] = useState(false);
   const [legalModal, setLegalModal] = useState<LegalModalType>(null);
   const [toast, setToast] = useState('');
@@ -25,8 +28,26 @@ export function SettingsPage() {
   });
   const [selectedScreenId, setSelectedScreenId] = useState(() => projectorChannel.getSavedScreen()?.id ?? '');
   const backupInput = useRef<HTMLInputElement>(null);
+  const geminiSettingsRef = useRef<HTMLDivElement>(null);
+  const highlightGeminiApiKey = (location.state as { highlightGeminiApiKey?: boolean } | null)?.highlightGeminiApiKey ?? false;
   const nextTheme = data.theme === 'dark' ? 'light' : 'dark';
   const voices = speechService.getVoices();
+  useEffect(() => {
+    if (!highlightGeminiApiKey || !geminiSettingsRef.current) return;
+    const section = geminiSettingsRef.current;
+    section.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    section.classList.add('settings-gemini-highlight');
+    const timeoutId = window.setTimeout(() => section.classList.remove('settings-gemini-highlight'), 3200);
+    return () => { window.clearTimeout(timeoutId); section.classList.remove('settings-gemini-highlight'); };
+  }, [location.key, highlightGeminiApiKey]);
+  const changeTheme = (event: MouseEvent<HTMLButtonElement>) => {
+    const update = () => updateSettings({ theme: nextTheme });
+    if (!document.startViewTransition) { void update(); return; }
+    const bounds = event.currentTarget.getBoundingClientRect();
+    document.documentElement.style.setProperty('--theme-origin-x', `${bounds.left + bounds.width / 2}px`);
+    document.documentElement.style.setProperty('--theme-origin-y', `${bounds.top + bounds.height / 2}px`);
+    void document.startViewTransition(update);
+  };
   const notify = (message: string, type: 'success' | 'error' = 'success') => {
     setToast(message);
     setToastType(type);
@@ -55,8 +76,17 @@ export function SettingsPage() {
     const file = event.target.files?.[0];
     event.target.value = '';
     if (!file) return;
+    if (file.size > MAX_BACKUP_SIZE_BYTES) {
+      notify('El respaldo supera el tamaño máximo permitido de 10 MB.', 'error');
+      return;
+    }
     try {
-      const parsed = localBackupSource.previewBackup(JSON.parse(await file.text()) as unknown);
+      let input: unknown;
+      try { input = JSON.parse(await file.text()) as unknown; } catch {
+        notify('El archivo no contiene un JSON válido.', 'error');
+        return;
+      }
+      const parsed = localBackupSource.previewBackup(input);
       const count = Object.values(parsed.records).reduce((total, records) => total + records.length, 0);
       setBackupPreview({ backup: parsed, name: file.name, count });
       setToast('');
@@ -118,9 +148,29 @@ export function SettingsPage() {
         <div className="col-gap">
           <div className="row-between">
             <h4>Tema</h4>
-            <button type="button" className="btn-secondary" disabled={isLoading} onClick={() => updateSettings({ theme: nextTheme })}>
+            <button type="button" className="btn-secondary" disabled={isLoading} onClick={changeTheme}>
               {data.theme === 'dark' ? 'Modo claro' : 'Modo oscuro'}
             </button>
+          </div>
+          <div className="row-between settings-color-row">
+            <h4>Color</h4>
+            <div className="settings-accent-options" role="group" aria-label="Color">
+              {ACCENT_PRESETS.map((preset) => (
+                <button
+                  key={preset.id}
+                  type="button"
+                  className="btn-secondary settings-accent-option"
+                  aria-label={preset.label}
+                  aria-pressed={data.accentPreset === preset.id}
+                  disabled={isLoading}
+                  onClick={() => updateSettings({ accentPreset: preset.id })}
+                >
+                  <span className="settings-accent-swatch" data-preset={preset.id} aria-hidden="true">
+                    {data.accentPreset === preset.id && <Check size={13} />}
+                  </span>
+                </button>
+              ))}
+            </div>
           </div>
           <hr className="divider" />
           <div className="row-between">
@@ -150,10 +200,10 @@ export function SettingsPage() {
             </select>
           </div>
           <hr className="divider" />
-          <div className="col-gap">
+          <div ref={geminiSettingsRef} className="col-gap settings-gemini-setting">
             <div className="row-between">
               <h4>API Gemini (Uriel)</h4>
-              <a href="https://aistudio.google.com/app/apikey" target="_blank" rel="noreferrer">Obtener clave</a>
+              <a href="https://aistudio.google.com/app/apikey" target="_blank" rel="noopener noreferrer">Obtener clave</a>
             </div>
             <div className="masked-key-field">
               <input
@@ -194,7 +244,7 @@ export function SettingsPage() {
             {screens.length > 0 && (
               <select
                 aria-label="Pantalla de proyección"
-                className="form-select"
+                className="form-select projector-screen-select"
                 value={selectedScreenId}
                 onChange={(e) => {
                   const next = screens.find((s) => s.id === e.target.value) ?? null;
@@ -210,10 +260,10 @@ export function SettingsPage() {
           <hr className="divider" />
           <h4>Sistema</h4>
           <div className="system-grid">
-            <button type="button" className="btn-secondary" onClick={() => setBgModal(true)}><Image size={15} /><span>Fondo Presentación</span></button>
-            <button type="button" className="btn-secondary" onClick={() => setLegalModal('support')}><Info size={15} /><span>Soporte / Ayuda</span></button>
-            <button type="button" className="btn-secondary" onClick={exportBackup}><Download size={15} /><span>Exportar respaldo</span></button>
-            <button type="button" className="btn-secondary" onClick={() => backupInput.current?.click()}><Upload size={15} /><span>Importar respaldo</span></button>
+            <button type="button" className="btn-secondary system-action" onClick={() => setBgModal(true)}><Image size={24} /><span>Fondo Presentación</span></button>
+            <button type="button" className="btn-secondary system-action" onClick={() => setLegalModal('support')}><Info size={24} /><span>Soporte / Ayuda</span></button>
+            <button type="button" className="btn-secondary system-action" onClick={exportBackup}><Download size={24} /><span>Exportar respaldo</span></button>
+            <button type="button" className="btn-secondary system-action" onClick={() => backupInput.current?.click()}><Upload size={24} /><span>Importar respaldo</span></button>
           </div>
         </div>
       </ContainerFormat>
