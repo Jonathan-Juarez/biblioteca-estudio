@@ -859,11 +859,23 @@ body:has(.modal-backdrop, .drawer-backdrop) {
   align-items: center;
 }
 
-.verse-note-icon {
-  color: var(--accent);
+.btn-secondary.verse-note-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 22px;
+  height: 22px;
+  min-width: 22px;
+  padding: 0;
   margin-right: 6px;
   vertical-align: middle;
-  cursor: pointer;
+  line-height: 1;
+  border-radius: var(--radius-sm);
+  color: var(--accent);
+}
+
+.btn-secondary.verse-note-btn svg {
+  flex-shrink: 0;
 }
 
 .btn-danger-icon {

@@ -454,7 +454,7 @@ export function BiblePage() {
                     onDoubleClick={() => { setNoteDraft(hl?.note ?? ''); setVerseOptionsNum(v.number); }}
                   >
                     <span className="bible-verse-num">{v.number}</span>
-                    {hl?.note && <Pencil size={13} className="verse-note-icon" onClick={(e) => { e.stopPropagation(); setNoteDraft(hl.note ?? ''); setVerseOptionsNum(v.number); }} />}
+                    {hl?.note && <button type="button" className="btn-secondary verse-note-btn" title="Ver o editar nota" aria-label="Ver o editar nota" onClick={(e) => { e.stopPropagation(); setNoteDraft(hl.note ?? ''); setVerseOptionsNum(v.number); }}><Pencil size={11} /></button>}
                     <span>{v.text}</span>
                   </p>
                 </div>
@@ -480,7 +480,7 @@ export function BiblePage() {
                   onDoubleClick={() => { setNoteDraft(hl?.note ?? ''); setVerseOptionsNum(v.number); }}
                 >
                   <span className="bible-verse-num">{v.number}</span>
-                  {primary && hl?.note && <Pencil size={13} className="verse-note-icon" onClick={(e) => { e.stopPropagation(); setNoteDraft(hl.note ?? ''); setVerseOptionsNum(v.number); }} />}
+                  {primary && hl?.note && <button type="button" className="btn-secondary verse-note-btn" title="Ver o editar nota" aria-label="Ver o editar nota" onClick={(e) => { e.stopPropagation(); setNoteDraft(hl.note ?? ''); setVerseOptionsNum(v.number); }}><Pencil size={11} /></button>}
                   <span>{v.text}</span>
                 </p>
               </div>
