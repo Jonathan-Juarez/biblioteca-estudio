@@ -59,6 +59,16 @@ export const lessonRemoteSource = {
     const next = Array.from(new Set([...this.getDownloadedQuarterlies(), quarterlyId]));
     appStorage.setJson(OFFLINE_IDS_KEY, next);
   },
+  async removeQuarterly(quarterlyId: string): Promise<void> {
+    if (typeof caches !== 'undefined') {
+      const cache = await caches.open(LESSONS_CACHE);
+      const keys = await cache.keys();
+      const marker = `/quarterlies/${quarterlyId}/`;
+      await Promise.all(keys.filter((req) => req.url.includes(marker)).map((req) => cache.delete(req)));
+    }
+    const next = this.getDownloadedQuarterlies().filter((id) => id !== quarterlyId);
+    appStorage.setJson(OFFLINE_IDS_KEY, next);
+  },
   async fetchQuarterlies(): Promise<Quarterly[]> {
     const raw = await fetchJsonCached<RawQuarterly[]>(`${BASE_URL}/quarterlies/index.json`);
     return raw.map((q) => ({ id: q.id, title: q.title, description: q.description, humanDate: q.human_date, cover: q.cover, groupName: q.quarterly_group?.name, groupOrder: q.quarterly_group?.order }));

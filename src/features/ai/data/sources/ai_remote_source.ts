@@ -57,7 +57,7 @@ export const aiRemoteSource = {
     }
     compilation += `Usuario: ${question}\nUriel:`;
 
-    const url = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(geminiApiKey)}`;
+    const url = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent?key=${encodeURIComponent(geminiApiKey)}`;
     try {
       const res = await httpPostJson<GeminiResponse>(url, { contents: [{ parts: [{ text: compilation }] }] });
       return res.candidates?.[0]?.content?.parts?.[0]?.text?.trim() ?? 'No se obtuvo respuesta.';

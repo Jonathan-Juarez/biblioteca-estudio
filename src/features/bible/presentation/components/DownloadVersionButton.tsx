@@ -1,26 +1,37 @@
 import { useEffect, useRef, useState } from 'react';
-import { Check, Download, Trash2 } from '../../../../core/theme/app_icon';
+import { Download, Trash2 } from '../../../../core/theme/app_icon';
 
 interface DownloadVersionButtonProps {
   label: string;
   downloaded: boolean;
+  className?: string;
   onDownload: (onProgress: (pct: number) => void) => Promise<void>;
   onRemove: () => Promise<void>;
   onNotify: (message: string, type: 'success' | 'error') => void;
 }
 
-// Botón tipo píldora con animación de llenado líquido y progreso real (0% a 100%)
-export function DownloadVersionButton({ label, downloaded, onDownload, onRemove, onNotify }: DownloadVersionButtonProps) {
+// Botón único de ícono con llenado líquido progresivo y cambio a eliminar al guardar
+export function DownloadVersionButton({ label, downloaded, className = '', onDownload, onRemove, onNotify }: DownloadVersionButtonProps) {
   const [downloading, setDownloading] = useState(false);
   const [progress, setProgress] = useState(0);
   const pillRef = useRef<HTMLButtonElement>(null);
 
   useEffect(() => {
-    pillRef.current?.style.setProperty('--dl-pct', `${downloaded ? 100 : progress}%`);
-  }, [downloaded, progress]);
+    pillRef.current?.style.setProperty('--dl-pct', `${downloading ? progress : 0}%`);
+  }, [downloading, progress]);
 
-  const handleDownload = async () => {
-    if (downloading || downloaded) return;
+  const handleClick = async () => {
+    if (downloading) return;
+    if (downloaded) {
+      try {
+        await onRemove();
+        setProgress(0);
+        onNotify(`${label} eliminada del dispositivo.`, 'success');
+      } catch (err) {
+        onNotify(err instanceof Error ? err.message : `No se pudo eliminar ${label}.`, 'error');
+      }
+      return;
+    }
     setDownloading(true);
     setProgress(0);
     try {
@@ -28,33 +39,28 @@ export function DownloadVersionButton({ label, downloaded, onDownload, onRemove,
       onNotify(`${label} guardada para uso sin conexión.`, 'success');
     } catch (err) {
       onNotify(err instanceof Error ? err.message : `No se pudo descargar ${label}.`, 'error');
-    } finally { setDownloading(false); }
-  };
-
-  const handleRemove = async () => {
-    try {
-      await onRemove();
+    } finally {
+      setDownloading(false);
       setProgress(0);
-      onNotify(`${label} eliminada del dispositivo.`, 'success');
-    } catch (err) {
-      onNotify(err instanceof Error ? err.message : `No se pudo eliminar ${label}.`, 'error');
     }
   };
 
-  if (downloaded && !downloading) {
-    return (
-      <div className="row-gap">
-        <span className="dl-pill saved"><Check size={13} /><span>Guardada</span></span>
-        <button type="button" aria-label={`Eliminar ${label}`} className="btn-danger-icon" onClick={() => void handleRemove()}><Trash2 size={14} /></button>
-      </div>
-    );
-  }
+  const stateClass = downloading ? 'downloading' : downloaded ? 'saved' : '';
+  const actionLabel = downloading ? `Descargando ${label} (${progress}%)` : downloaded ? `Eliminar ${label}` : `Descargar ${label}`;
 
   return (
-    <button ref={pillRef} type="button" className={`dl-pill ${downloading ? 'downloading' : ''}`} disabled={downloading} onClick={() => void handleDownload()}>
-      <span className="dl-pill-fill" aria-hidden="true" />
+    <button
+      ref={pillRef}
+      type="button"
+      title={actionLabel}
+      aria-label={actionLabel}
+      className={`dl-pill ${stateClass} ${className}`.trim()}
+      disabled={downloading}
+      onClick={() => void handleClick()}
+    >
+      {downloading && <span className="dl-pill-fill" aria-hidden="true" />}
       <span className="dl-pill-content">
-        {downloading ? <><span>Descargando</span><span>{progress}%</span></> : <><Download size={13} /><span>Descargar</span></>}
+        {downloading ? <span>{progress}%</span> : downloaded ? <Trash2 size={15} /> : <Download size={15} />}
       </span>
     </button>
   );

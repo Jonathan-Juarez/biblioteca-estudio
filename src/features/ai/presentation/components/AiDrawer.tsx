@@ -1,4 +1,4 @@
-import { useState, type FormEvent } from 'react';
+import { useEffect, useRef, useState, type FormEvent } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Send, Sparkles, Trash2, X } from '../../../../core/theme/app_icon';
 import { DonationAction } from '../../../../core/components/DonationAction';
@@ -20,7 +20,14 @@ interface AiChatBodyProps {
 // Cuerpo compartido de conversación para el drawer de escritorio y la pantalla móvil
 export function AiChatBody({ data, isLoading, error, onSend, onClearError, onDonateClick, onNavigateToSettings }: AiChatBodyProps) {
   const [prompt, setPrompt] = useState('');
+  const messagesRef = useRef<HTMLDivElement>(null);
   const navigate = useNavigate();
+
+  // Mantiene visible el mensaje más reciente al abrir o recibir respuestas
+  useEffect(() => {
+    const el = messagesRef.current;
+    if (el) el.scrollTop = el.scrollHeight;
+  }, [data.length]);
 
   const handleSubmit = (e: FormEvent) => {
     e.preventDefault();
@@ -32,7 +39,7 @@ export function AiChatBody({ data, isLoading, error, onSend, onClearError, onDon
 
   return (
     <>
-      <div className="ai-messages">
+      <div ref={messagesRef} className="ai-messages">
         {data.length === 0 && <p>Pregúntame sobre el pasaje o la lección de esta semana.</p>}
         {data.map((m, idx) => (
           <div key={idx} className={`ai-msg ${m.role}`}>

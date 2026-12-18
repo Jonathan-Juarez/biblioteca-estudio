@@ -110,25 +110,33 @@ export function useLesson() {
     lessonLocalSource.saveNote(noteKey, text);
   }, []);
 
-  const downloadQuarterly = useCallback(async (qId: string): Promise<boolean> => {
-    if (downloadingId) return false;
+  const downloadQuarterly = useCallback(async (qId: string, onProgress?: (pct: number) => void): Promise<void> => {
+    if (downloadingId) return;
     setDownloadingId(qId);
     setDownloadProgress(0);
     setError(null);
     try {
-      await lessonRemoteSource.downloadQuarterly(qId, setDownloadProgress);
+      await lessonRemoteSource.downloadQuarterly(qId, (pct) => {
+        setDownloadProgress(pct);
+        onProgress?.(pct);
+      });
       setDownloadedQuarterlies(lessonRemoteSource.getDownloadedQuarterlies());
-      return true;
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'No se pudo descargar el trimestre.');
-      return false;
+      const msg = err instanceof Error ? err.message : 'No se pudo descargar el trimestre.';
+      setError(msg);
+      throw new Error(msg, { cause: err });
     } finally {
       setDownloadingId(null);
       setDownloadProgress(0);
     }
   }, [downloadingId]);
 
+  const removeQuarterly = useCallback(async (qId: string): Promise<void> => {
+    await lessonRemoteSource.removeQuarterly(qId);
+    setDownloadedQuarterlies(lessonRemoteSource.getDownloadedQuarterlies());
+  }, []);
+
   const clearError = useCallback(() => setError(null), []);
 
-  return { data, isLoading, error, clearError, notes, saveNote, downloadedQuarterlies, downloadingId, downloadProgress, downloadQuarterly, selectQuarterly, selectLesson, selectDay: (dId: string) => loadDay(data.selectedQuarterly, data.selectedLesson, dId) };
+  return { data, isLoading, error, clearError, notes, saveNote, downloadedQuarterlies, downloadingId, downloadProgress, downloadQuarterly, removeQuarterly, selectQuarterly, selectLesson, selectDay: (dId: string) => loadDay(data.selectedQuarterly, data.selectedLesson, dId) };
 }

@@ -1092,9 +1092,16 @@ input[type="range"]:active::-moz-range-thumb {
   overscroll-behavior: contain;
 }
 
-.app-shell:has(.modal-backdrop, .drawer-backdrop) .main-content {
+.app-shell:has(.modal-backdrop, .drawer-backdrop:not(.ai-drawer-backdrop)) .main-content {
   overflow: hidden;
   touch-action: none;
+}
+
+@media (min-width: 601px) and (max-width: 1024px) {
+  .app-shell:has(.ai-drawer-backdrop) .main-content {
+    overflow: hidden;
+    touch-action: none;
+  }
 }
 
 .swipe-anim-next {

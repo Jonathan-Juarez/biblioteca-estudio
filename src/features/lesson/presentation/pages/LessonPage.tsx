@@ -1,5 +1,4 @@
 import { useState, type MouseEvent } from 'react';
-import { CheckCircle2, Download } from '../../../../core/theme/app_icon';
 import { ContainerFormat } from '../../../../core/components/ContainerFormat';
 import { sanitizeHtml } from '../../../../core/security/html_sanitizer';
 import { NavigationPillFormat } from '../../../../core/components/NavigationPillFormat';
@@ -8,6 +7,7 @@ import { VersePreviewDialog } from '../../../../core/components/VersePreviewDial
 import { resolveBibleReference, type ResolvedReference } from '../../../../core/utils/bible_reference';
 import { useSwipeNavigation } from '../../../../core/utils/use_swipe_navigation';
 import { useLesson } from '../hooks/useLesson';
+import { DownloadVersionButton } from '../../../bible/presentation/components/DownloadVersionButton';
 
 const FULL_DAYS = ['Sábado', 'Domingo', 'Lunes', 'Martes', 'Miércoles', 'Jueves', 'Viernes'];
 
@@ -61,7 +61,7 @@ function formatLessonDate(value: string): string {
 
 // Página de lectura de Escuela Sabática con preguntas inline, EGW separado y diálogo de citas
 export function LessonPage() {
-  const { data, isLoading, error, clearError, notes, saveNote, downloadedQuarterlies, downloadingId, downloadProgress, downloadQuarterly, selectQuarterly, selectLesson, selectDay } = useLesson();
+  const { data, isLoading, error, clearError, notes, saveNote, downloadedQuarterlies, downloadQuarterly, removeQuarterly, selectQuarterly, selectLesson, selectDay } = useLesson();
   const [versePreview, setVersePreview] = useState<ResolvedReference | null>(null);
   const [navTab, setNavTab] = useState<'quarterlies' | 'lessons' | 'days' | null>(null);
   const [toast, setToast] = useState<{ message: string; type: 'success' | 'error' }>({ message: '', type: 'success' });
@@ -130,7 +130,6 @@ export function LessonPage() {
                   <div className="lesson-cover-grid">
                     {info.items.map((q) => {
                       const isDownloaded = downloadedQuarterlies.includes(q.id);
-                      const isDownloading = downloadingId === q.id;
                       return (
                         <div key={q.id} className="lesson-book-wrap">
                           <button type="button" className={`lesson-book-card ${data.selectedQuarterly === q.id ? 'active' : ''}`} onClick={() => { selectQuarterly(q.id); setNavTab('lessons'); }}>
@@ -138,19 +137,14 @@ export function LessonPage() {
                             <span>{q.title}</span>
                             <small>{q.humanDate}</small>
                           </button>
-                          <button
-                            type="button"
-                            className={`btn-secondary lesson-download-fab ${isDownloaded ? 'downloaded' : ''}`}
-                            title={isDownloaded ? 'Trimestre guardado para usar sin internet' : 'Descargar trimestre para usar sin internet'}
-                            aria-label={isDownloaded ? `${q.title} descargado` : `Descargar ${q.title}`}
-                            disabled={Boolean(downloadingId)}
-                            onClick={async () => {
-                              const ok = await downloadQuarterly(q.id);
-                              if (ok) setToast({ message: `${q.title} descargado para usar sin conexión.`, type: 'success' });
-                            }}
-                          >
-                            {isDownloading ? <span>{downloadProgress}%</span> : isDownloaded ? <CheckCircle2 size={15} /> : <Download size={15} />}
-                          </button>
+                          <DownloadVersionButton
+                            label={q.title}
+                            downloaded={isDownloaded}
+                            className="lesson-download-fab"
+                            onDownload={(onProgress) => downloadQuarterly(q.id, onProgress)}
+                            onRemove={() => removeQuarterly(q.id)}
+                            onNotify={(message, type) => setToast({ message, type })}
+                          />
                         </div>
                       );
                     })}

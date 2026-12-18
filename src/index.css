@@ -693,9 +693,16 @@ p {
 }
 
 /* Diálogo modal reutilizable con scroll */
-body:has(.modal-backdrop, .drawer-backdrop) {
+body:has(.modal-backdrop, .drawer-backdrop:not(.ai-drawer-backdrop)) {
   overflow: hidden;
   overscroll-behavior: none;
+}
+
+@media (min-width: 601px) and (max-width: 1024px) {
+  body:has(.ai-drawer-backdrop) {
+    overflow: hidden;
+    overscroll-behavior: none;
+  }
 }
 
 .modal-backdrop {
@@ -1510,17 +1517,19 @@ body:has(.modal-backdrop, .drawer-backdrop) {
   overflow: hidden;
   display: inline-flex;
   align-items: center;
-  gap: 6px;
-  padding: 5px 12px;
+  justify-content: center;
+  min-width: 34px;
+  height: 34px;
+  padding: 0 8px;
   border-radius: 999px;
   border: 1px solid var(--glass-border);
   background-color: var(--glass-bg);
   color: var(--text-primary);
-  font-size: 0.78rem;
-  font-weight: 600;
+  font-size: 0.7rem;
+  font-weight: 700;
   cursor: pointer;
   flex-shrink: 0;
-  transition: border-color 0.2s, color 0.2s;
+  transition: border-color 0.2s, color 0.2s, background-color 0.2s;
 }
 
 .dl-pill-fill {
@@ -1572,10 +1581,10 @@ body:has(.modal-backdrop, .drawer-backdrop) {
 }
 
 .dl-pill.saved {
-  background-color: var(--verse-highlight-bg);
-  border-color: var(--accent);
-  color: var(--accent);
-  cursor: default;
+  background-color: rgba(239, 68, 68, 0.14);
+  border-color: rgba(239, 68, 68, 0.45);
+  color: #ef4444;
+  cursor: pointer;
 }
 
 .lesson-cover-thumb {
@@ -1929,16 +1938,6 @@ body:has(.modal-backdrop, .drawer-backdrop) {
   top: 8px;
   right: 8px;
   z-index: 2;
-  padding: 6px;
-  border-radius: 999px;
-  font-size: 0.72rem;
-  font-weight: 700;
-}
-
-.lesson-download-fab.downloaded {
-  border-color: var(--nav-active-border);
-  background-color: var(--nav-active-bg);
-  color: var(--nav-active-fg);
 }
 
 /* Oculta cualquier elemento HTML inyectado fuera del contenedor raíz */

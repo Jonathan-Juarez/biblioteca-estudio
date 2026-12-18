@@ -55,6 +55,8 @@ export const bibleOfflineSource = {
     }
 
     const total = Number(response.headers.get('Content-Length') ?? 0);
+    // Estimación cuando el servidor omite Content-Length por compresión
+    const fallbackTotal = 4_500_000;
     let bytes: Uint8Array<ArrayBuffer>;
     if (response.body) {
       const reader = response.body.getReader();
@@ -66,7 +68,10 @@ export const bibleOfflineSource = {
         if (value) {
           chunks.push(value);
           received += value.byteLength;
-          if (total > 0) onProgress?.(Math.min(99, Math.round((received / total) * 100)));
+          const pct = total > 0
+            ? Math.min(99, Math.round((received / total) * 100))
+            : Math.min(95, Math.round((received / fallbackTotal) * 100));
+          onProgress?.(pct);
         }
       }
       bytes = new Uint8Array(received);
