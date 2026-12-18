@@ -48,13 +48,13 @@ export function ProjectorPage() {
 
     const canStepHere = () => isTouchDevice || Boolean(document.fullscreenElement) || data.type === 'youtube-video';
     const onKeyDown = (e: KeyboardEvent) => {
-      if (e.ctrlKey || e.metaKey || e.altKey || e.key === 'F11') return;
+      if (e.isComposing || e.ctrlKey || e.metaKey || e.altKey || e.getModifierState('Control') || e.getModifierState('Meta') || e.getModifierState('Alt') || e.key === 'F11') return;
       if (e.key === 'ArrowRight' || e.key === 'ArrowDown') { e.preventDefault(); if (canStepHere()) stepSlide(1); }
       else if (e.key === 'ArrowLeft' || e.key === 'ArrowUp') { e.preventDefault(); if (canStepHere()) stepSlide(-1); }
-      else if (e.key.toLowerCase() === 'b') setIsBlackout((value) => !value);
+      else if (!e.shiftKey && e.key.toLowerCase() === 'b') setIsBlackout((value) => !value);
       else if (e.key === '+') setBaseSize((value) => value + 4);
       else if (e.key === '-') setBaseSize((value) => Math.max(24, value - 4));
-      else if (e.key.toLowerCase() === 'p') { projectorChannel.sendCommand('close'); window.close(); }
+      else if (!e.shiftKey && e.key.toLowerCase() === 'p') { projectorChannel.sendCommand('close'); window.close(); }
       else if (e.key === 'Escape' && document.fullscreenElement) void document.exitFullscreen();
     };
     const onBeforeUnload = () => {

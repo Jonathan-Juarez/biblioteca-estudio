@@ -146,8 +146,11 @@ export function BiblePage() {
 
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
-      const tag = (e.target as HTMLElement | null)?.tagName;
-      if (e.ctrlKey || e.metaKey || e.altKey || tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT' || !chapter) return;
+      const target = e.target as HTMLElement | null;
+      const tag = target?.tagName;
+      if (e.isComposing || e.ctrlKey || e.metaKey || e.altKey || e.shiftKey || e.getModifierState('Control') || e.getModifierState('Meta') || e.getModifierState('Alt') || tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT' || target?.isContentEditable || !chapter) return;
+      if (e.key === 'Escape') { selectVerse(null, false); setToolsOpen(false); setSearchModal(false); setVersionModal(null); setNavModal(null); return; }
+      if (document.querySelector('.modal-backdrop')) return;
       const k = e.key.toLowerCase();
       if (e.key === 'ArrowDown') { e.preventDefault(); selectVerse(Math.min((data.selectedVerse ?? 0) + 1, chapter.verses.length), true); }
       else if (e.key === 'ArrowUp') { e.preventDefault(); selectVerse(Math.max((data.selectedVerse ?? 2) - 1, 1), true); }
@@ -170,7 +173,7 @@ export function BiblePage() {
         const key = `${data.selectedBook}_${data.selectedChapter}_${data.selectedVerse}`;
         setNoteDraft(data.highlights[key]?.note ?? '');
         setVerseOptionsNum(data.selectedVerse);
-      } else if (e.key === 'Escape') { selectVerse(null, false); setToolsOpen(false); setSearchModal(false); setVersionModal(null); setNavModal(null); }
+      }
     };
     window.addEventListener('keydown', onKeyDown);
     const unsub = projectorChannel.subscribeCommands((cmd) => {

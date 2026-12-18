@@ -170,8 +170,8 @@ p {
 .bottom-bar,
 .settings-accent-options {
   background: var(--glass-gradient);
-  backdrop-filter: var(--glass-blur);
   -webkit-backdrop-filter: var(--glass-blur);
+  backdrop-filter: var(--glass-blur);
   border: 1px solid var(--glass-border);
   box-shadow: var(--glass-shadow);
 }
@@ -311,8 +311,8 @@ p {
     border-radius: var(--radius-md);
     border: 1px solid var(--glass-border);
     background: var(--glass-gradient);
-    backdrop-filter: var(--glass-blur);
     -webkit-backdrop-filter: var(--glass-blur);
+    backdrop-filter: var(--glass-blur);
     box-shadow: var(--glass-shadow);
   }
 

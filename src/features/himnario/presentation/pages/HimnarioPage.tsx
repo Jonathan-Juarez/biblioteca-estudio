@@ -180,12 +180,14 @@ export function HimnarioPage() {
       sendSlide(selected, next);
     };
     const onKeyDown = (e: KeyboardEvent) => {
-      const tag = (e.target as HTMLElement | null)?.tagName;
-      if (e.ctrlKey || e.metaKey || e.altKey || tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return;
+      const target = e.target as HTMLElement | null;
+      const tag = target?.tagName;
+      if (e.isComposing || e.ctrlKey || e.metaKey || e.altKey || e.shiftKey || e.getModifierState('Control') || e.getModifierState('Meta') || e.getModifierState('Alt') || tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT' || target?.isContentEditable) return;
+      if (e.key === 'Escape') { setHymnModalOpen(false); return; }
+      if (document.querySelector('.modal-backdrop')) return;
       if (e.key === 'ArrowDown' || e.key === 'ArrowRight') { e.preventDefault(); move(1); }
       else if (e.key === 'ArrowUp' || e.key === 'ArrowLeft') { e.preventDefault(); move(-1); }
       else if (e.key.toLowerCase() === 'b') { e.preventDefault(); setHymnFilter(''); setHymnModalOpen(true); }
-      else if (e.key === 'Escape') setHymnModalOpen(false);
     };
     window.addEventListener('keydown', onKeyDown);
     const unsub = projectorChannel.subscribeCommands((cmd) => {
