@@ -3,11 +3,12 @@ import type { ReactNode } from 'react';
 interface ContainerFormatProps {
   variant?: 'primary' | 'flat';
   className?: string;
+  onClick?: () => void;
   children: ReactNode;
 }
 
-  // Contenedor principal estándar; por defecto plano para lectura limpia
-  export function ContainerFormat({ variant = 'flat', className = '', children }: ContainerFormatProps) {
-    const variantClass = variant === 'primary' ? 'container-primary' : '';
-    return <section className={`${variantClass} ${className}`.trim()}>{children}</section>;
-  }
+// Contenedor estándar: plano en lectura continua y glass en tarjetas principales
+export function ContainerFormat({ variant = 'flat', className = '', onClick, children }: ContainerFormatProps) {
+  const variantClass = variant === 'primary' ? 'container-primary' : '';
+  return <section className={`${variantClass} ${className}`.trim() || undefined} onClick={onClick}>{children}</section>;
+}

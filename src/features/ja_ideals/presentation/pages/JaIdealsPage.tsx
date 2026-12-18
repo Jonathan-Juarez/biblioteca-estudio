@@ -95,7 +95,7 @@ export function JaIdealsPage() {
       <div className="page-header">
         <h2>Lemas JA</h2>
         <div className="row-gap ja-header-actions">
-          <div className="day-tabs ja-division-tabs" role="group" aria-label="División">
+          <div className="day-tabs ja-division-tabs" data-tour="ja-division" role="group" aria-label="División">
             <button type="button" title="División Interamericana (México, Centroamérica y Caribe)" className={`ja-chip ja-div-btn ${prefs.division === 'dia' ? 'active' : ''}`} onClick={() => setDivision('dia')}>DIA</button>
             <button type="button" title="División Sudamericana" className={`ja-chip ja-div-btn ${prefs.division === 'dsa' ? 'active' : ''}`} onClick={() => setDivision('dsa')}>DSA</button>
           </div>
@@ -105,7 +105,7 @@ export function JaIdealsPage() {
         </div>
       </div>
 
-      <div className="ja-toolbar">
+      <ContainerFormat variant="primary" className="ja-toolbar">
         <span className="ja-order-hint">Arrastra para ordenar</span>
         <div className="ja-chips" data-tour="ja-chips" role="group" aria-label="Orden y selección de secciones">
           {data.map((group) => {
@@ -128,7 +128,7 @@ export function JaIdealsPage() {
             );
           })}
         </div>
-      </div>
+      </ContainerFormat>
 
       {editingGroup && (
         <div className="modal-backdrop" onClick={() => setEditingGroup(null)}>
@@ -148,8 +148,7 @@ export function JaIdealsPage() {
         </div>
       )}
 
-      <ContainerFormat>
-        {isLoading ? (
+      {isLoading ? (
           <div className="col-gap" aria-busy="true" aria-label="Cargando ideales JA">
             {[1, 2, 3].map((i) => <div key={i} className="skeleton-card"><div className="skeleton-line short" /><div className="skeleton-line" /></div>)}
           </div>
@@ -206,8 +205,8 @@ export function JaIdealsPage() {
                     const lines = text.split('\n').map((s) => s.trim()).filter(Boolean);
                     const isList = lines.length >= 4 && lines[0].endsWith(':');
                     return (
-                      <div key={`${group.id}_${item.label}`} className="question-card">
-                        <span className="status-badge">{item.label}</span>
+                      <ContainerFormat key={`${group.id}_${item.label}`} variant="primary" className="question-card">
+                        <span className="card-eyebrow">{item.label}</span>
                         {isList ? (
                           <div className="ja-ideal-list-wrap">
                             <p className="ja-ideal-intro">{lines[0]}</p>
@@ -218,7 +217,7 @@ export function JaIdealsPage() {
                         ) : (
                           <p className="hymn-stanza">{text}</p>
                         )}
-                      </div>
+                      </ContainerFormat>
                     );
                   })}
                 </section>
@@ -226,7 +225,6 @@ export function JaIdealsPage() {
             })}
           </div>
         )}
-      </ContainerFormat>
 
       <SnackBarFormat message={error || toast.message} type={error ? 'error' : toast.type} onClose={() => { clearError(); setToast({ message: '', type: 'error' }); }} />
     </>

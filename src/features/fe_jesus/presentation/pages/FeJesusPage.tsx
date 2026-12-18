@@ -84,8 +84,7 @@ export function FeJesusPage() {
 
       <VersePreviewDialog reference={versePreview} onClose={() => setVersePreview(null)} />
 
-      <ContainerFormat>
-        <div onTouchStart={swipe.onTouchStart} onTouchEnd={swipe.onTouchEnd}>
+      <div onTouchStart={swipe.onTouchStart} onTouchEnd={swipe.onTouchEnd}>
         {current ? (
           <div key={current.id} className={`col-gap lesson-content ${swipe.animClass}`}>
             {current.intro && <p>{current.intro}</p>}
@@ -93,7 +92,7 @@ export function FeJesusPage() {
             {current.questions.map((item, idx) => {
               const qKey = `fj_${current.id}_q${item.id ?? idx}`;
               return (
-                <div key={qKey} className="question-card">
+                <ContainerFormat key={qKey} variant="primary" className="question-card">
                   <div className="row-between">
                     <span><strong>{idx + 1}. {item.q}</strong></span>
                     {item.ref && (
@@ -103,14 +102,13 @@ export function FeJesusPage() {
                     )}
                   </div>
                   <textarea className="lesson-note-box" placeholder="Escribe tu respuesta o notas personales aquí..." value={notes[qKey] ?? ''} onChange={(e) => saveNote(qKey, e.target.value)} />
-                </div>
+                </ContainerFormat>
               );
             })}
             {supplement && (
               <>
-                <hr className="divider" />
                 {supplement.actions.length > 0 && (
-                  <section className="col-gap">
+                  <ContainerFormat variant="primary" className="question-card">
                     <h3>¿Qué debo hacer?</h3>
                     {supplement.actions.map((item, idx) => (
                       <div key={idx} className="row-between">
@@ -120,24 +118,22 @@ export function FeJesusPage() {
                         </button>
                       </div>
                     ))}
-                  </section>
+                  </ContainerFormat>
                 )}
-                {supplement.actions.length > 0 && supplement.resolution && <hr className="divider" />}
                 {supplement.resolution && (
-                  <section className="col-gap">
+                  <ContainerFormat variant="primary" className="question-card">
                     <h3>Mi resolución</h3>
                     <p>{supplement.resolution}</p>
-                  </section>
+                  </ContainerFormat>
                 )}
-                {(supplement.actions.length > 0 || supplement.resolution) && <hr className="divider" />}
-                <section className="col-gap">
+                <ContainerFormat variant="primary" className="question-card">
                   <h3>Estudio adicional</h3>
                   {studyParagraphs.map((paragraph, idx) => (
                     /^[A-ZÁÉÍÓÚÜ¿«]/u.test(paragraph) && !/[.!?]/u.test(paragraph) && paragraph.length < 90
                       ? <h4 key={idx}>{paragraph}</h4>
                       : <p key={idx}>{paragraph}</p>
                   ))}
-                </section>
+                </ContainerFormat>
               </>
             )}
           </div>
@@ -146,8 +142,7 @@ export function FeJesusPage() {
             {[1, 2, 3].map((i) => <div key={i} className="skeleton-card"><div className="skeleton-line short" /><div className="skeleton-line" /></div>)}
           </div>
         ) : <p>No hay lecciones disponibles.</p>}
-        </div>
-      </ContainerFormat>
+      </div>
       <NavigationPillFormat
         title={current ? `Lección ${current.id}: ${current.title}` : 'La Fe de Jesús'}
         prevLabel="Lección anterior"

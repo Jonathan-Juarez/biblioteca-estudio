@@ -40,7 +40,6 @@ export function DictionaryPage() {
 
       <VersePreviewDialog reference={versePreview} onClose={() => setVersePreview(null)} />
 
-      <ContainerFormat>
         {isLoading && (
           <div className="col-gap" aria-busy="true" aria-label="Cargando términos">
             {[1, 2, 3, 4].map((i) => <div key={i} className="skeleton-card"><div className="skeleton-line short" /><div className="skeleton-line" /><div className="skeleton-line medium" /></div>)}
@@ -49,7 +48,7 @@ export function DictionaryPage() {
         {!isLoading && (
           <div className="col-gap">
             {data.slice(0, 50).map((entry) => (
-              <div key={entry.topic} className="question-card">
+              <ContainerFormat key={entry.topic} variant="primary" className="question-card">
                 <h4>{entry.topic}</h4>
                 <p className="lesson-content">{entry.definition}</p>
                 {entry.refs.length > 0 && (
@@ -61,11 +60,10 @@ export function DictionaryPage() {
                     ))}
                   </div>
                 )}
-              </div>
+              </ContainerFormat>
             ))}
           </div>
         )}
-      </ContainerFormat>
       <SnackBarFormat message={error ?? ''} type="error" />
     </>
   );

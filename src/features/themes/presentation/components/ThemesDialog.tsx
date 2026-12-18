@@ -13,7 +13,7 @@ interface ThemesDialogProps {
   onNotify: (msg: string, type?: 'success' | 'error' | 'info') => void;
 }
 
-// Diálogo de concordancia bíblica "Mis Temas" con validación de citas y activación
+// Diálogo de concordancia bíblica "Temas" con validación de citas y activación
 export function ThemesDialog({ open, activeThemeId, onClose, onSelectThemeQuote, onToggleTheme, onNotify }: ThemesDialogProps) {
   const [themes, setThemes] = useState<BibleTheme[]>(() => themeLocalSource.getThemes());
   const [editing, setEditing] = useState<BibleTheme | null>(null);
@@ -51,7 +51,7 @@ export function ThemesDialog({ open, activeThemeId, onClose, onSelectThemeQuote,
     <div className="modal-backdrop" onClick={onClose}>
       <div className="modal-card modal-wide" onClick={(e) => e.stopPropagation()}>
         <div className="modal-header row-between">
-          <div className="row-gap"><BookMarked size={18} /><h3>Mis Temas</h3></div>
+          <div className="row-gap"><BookMarked size={18} /><h3>Temas</h3></div>
           {!editing && (
             <button type="button" className="btn-primary" onClick={() => setEditing({ id: String(Date.now()), name: '', refs: [], notes: '' })}>
               <Plus size={15} /><span>Nuevo Tema</span>

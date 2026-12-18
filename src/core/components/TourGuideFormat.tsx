@@ -13,7 +13,7 @@ const SECTION_TOURS: Record<string, SectionTour> = {
     id: 'bible',
     steps: [
       { target: '[data-tour="nav-pill"]', title: 'Cambia de libro y capítulo', body: 'Usa las flechas o toca el centro para elegir libro, capítulo y versículo.' },
-      { target: '[data-tour="bible-tools"]', title: 'Audio, temas y proyección', body: 'Escucha el capítulo, abre Temas Bíblicos, tu Centro de Estudio o proyecta en pantalla.' },
+      { target: '[data-tour="bible-tools"]', title: 'Audio, temas y proyección', body: 'Escucha el capítulo, arma Temas Bíblicos (concordancia de citas para proyectar en cadena) o abre tu Centro de Estudio.' },
     ],
   },
   '/app/lesson': {
@@ -45,7 +45,8 @@ const SECTION_TOURS: Record<string, SectionTour> = {
   '/app/ideales-ja': {
     id: 'ja_ideals',
     steps: [
-      { target: '[data-tour="ja-chips"]', title: 'Arma tu lista de proyección', body: 'Activa uno o varios chips (Aventureros, Conquistadores, Bandera MX, JA, Biblia) y presiona Proyectar.' },
+      { target: '[data-tour="ja-division"]', title: 'Elige tu división', body: 'Alterna entre DIA (Interamericana) y DSA (Sudamericana) para ajustar votos y leyes.' },
+      { target: '[data-tour="ja-chips"]', title: 'Arma tu lista de proyección', body: 'Activa uno o varios chips y arrástralos para cambiar el orden antes de presionar Proyectar.' },
     ],
   },
 };
@@ -124,9 +125,12 @@ export function TourGuideFormat() {
   useLayoutEffect(() => {
     syncPosition();
     if (!isActive) return;
+    const observer = typeof ResizeObserver !== 'undefined' ? new ResizeObserver(syncPosition) : null;
+    observer?.observe(document.body);
     window.addEventListener('resize', syncPosition);
     window.addEventListener('scroll', syncPosition, true);
     return () => {
+      observer?.disconnect();
       window.removeEventListener('resize', syncPosition);
       window.removeEventListener('scroll', syncPosition, true);
     };
@@ -139,7 +143,7 @@ export function TourGuideFormat() {
 
   return (
     <div ref={layerRef} className="tour-layer" role="dialog" aria-modal="true" aria-label={step.title}>
-      <div className="tour-backdrop" onClick={markSeen} />
+      <div className="tour-backdrop" />
       <div className="tour-spotlight" aria-hidden="true" />
       <div className="tour-card">
         <div className="row-between">

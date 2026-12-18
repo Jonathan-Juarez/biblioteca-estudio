@@ -10,7 +10,7 @@ const FEATURES = [
   'Uriel IA para estudio contextual',
   'Búsqueda rápida por cita, libro o frase',
   'Proyección en pantalla completa y fondos',
-  'Temas de estudio y Centro de Estudio',
+  'Temas Bíblicos (concordancia personal para proyectar en cadena)',
   'Escuela Sabática diaria y notas locales',
   'Himnario con letra y video sincronizado',
   'Lemas JA, Diccionario y Material de Apoyo',

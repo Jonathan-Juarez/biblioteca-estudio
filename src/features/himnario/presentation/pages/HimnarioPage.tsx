@@ -293,12 +293,11 @@ export function HimnarioPage() {
           </form>
         </div>
       )}
-      <ContainerFormat>
-        <div onTouchStart={swipe.onTouchStart} onTouchEnd={swipe.onTouchEnd}>
+      <div onTouchStart={swipe.onTouchStart} onTouchEnd={swipe.onTouchEnd}>
           {selected ? (
             <div key={selected.num} className={`col-gap ${swipe.animClass}`}>
               {selected.stanzas.map((stanza, idx) => (
-                <div key={idx} className={`question-card ${stanzaIdx === idx ? 'selected' : ''}`} onClick={() => {
+                <ContainerFormat key={idx} variant="primary" className={`question-card ${stanzaIdx === idx ? 'selected' : ''}`} onClick={() => {
                   setStanzaIdx(idx);
                   const targetIndex = slides.findIndex((slide) => slide.kind === 'stanza' && slide.stanzaIndex === idx);
                   const nextSlide = targetIndex >= 0 ? targetIndex : 0;
@@ -306,9 +305,9 @@ export function HimnarioPage() {
                   if (projectionMode === 'video') setProjectionMode('slides');
                   sendSlide(selected, nextSlide);
                 }}>
-                  <span className="status-badge">{getStanzaLabel(idx)}</span>
+                  <span className="card-eyebrow">{getStanzaLabel(idx)}</span>
                   <p className="hymn-stanza">{stanza}</p>
-                </div>
+                </ContainerFormat>
               ))}
             </div>
           ) : isLoading ? (
@@ -316,8 +315,7 @@ export function HimnarioPage() {
               {[1, 2, 3].map((i) => <div key={i} className="skeleton-card"><div className="skeleton-line short" /><div className="skeleton-line" /><div className="skeleton-line medium" /></div>)}
             </div>
           ) : <p>No hay himnos disponibles.</p>}
-        </div>
-      </ContainerFormat>
+      </div>
       <NavigationPillFormat
         title={selected ? `${selected.num}. ${selected.title}` : 'Himnario'}
         prevLabel="Himno anterior"

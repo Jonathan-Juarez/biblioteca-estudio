@@ -1,5 +1,5 @@
 import { useEffect, useState, type FormEvent } from 'react';
-import { FolderPlus, Pencil, Plus, Tags, Trash2, X } from '../../../../core/theme/app_icon';
+import { FolderPlus, Pencil, Plus, Trash2, X } from '../../../../core/theme/app_icon';
 import { ContainerFormat } from '../../../../core/components/ContainerFormat';
 import { NavigationPillFormat } from '../../../../core/components/NavigationPillFormat';
 import { SnackBarFormat } from '../../../../core/components/SnackBarFormat';
@@ -14,8 +14,6 @@ const CATEGORIES = [
   { id: 'bienvenidas', label: 'Bienvenidas' },
   { id: 'dramatizaciones', label: 'Dramatizaciones' },
   { id: 'bando_oracion', label: 'Bando de Oración' },
-  { id: 'reflexiones', label: 'Reflexiones' },
-  { id: 'comentarios_propios', label: 'Comentarios Bíblicos' },
 ];
 
 const CREATE_CATEGORY_OPTION = '__create_category__';
@@ -42,7 +40,6 @@ export function MaterialApoyoPage() {
   const [category, setCategory] = useState(() => position && categories.some((item) => item.id === position.category) ? position.category : CATEGORIES[0].id);
   const [selectedItemId, setSelectedItemId] = useState<string | null>(() => position?.itemId ?? null);
   const [modalOpen, setModalOpen] = useState(false);
-  const [manageCategoriesOpen, setManageCategoriesOpen] = useState(false);
   const [editingItemId, setEditingItemId] = useState<string | null>(null);
   const [form, setForm] = useState({ title: '', content: '' });
   const [formCategory, setFormCategory] = useState(CATEGORIES[0].id);
@@ -52,6 +49,7 @@ export function MaterialApoyoPage() {
   const [renamingCategoryId, setRenamingCategoryId] = useState<string | null>(null);
   const [categoryDraft, setCategoryDraft] = useState('');
   const [categoryToDelete, setCategoryToDelete] = useState<MaterialCategory | null>(null);
+  const [materialToDelete, setMaterialToDelete] = useState<MaterialItem | null>(null);
   const [deleteTarget, setDeleteTarget] = useState(CATEGORIES[0].id);
   const [navTab, setNavTab] = useState<'categories' | 'items' | null>(null);
   const [materialFilter, setMaterialFilter] = useState('');
@@ -176,6 +174,13 @@ export function MaterialApoyoPage() {
     setCategoryError(null);
   };
 
+  const confirmDeleteMaterial = () => {
+    if (!materialToDelete) return;
+    saveCustoms(customs.filter((item) => item.id !== materialToDelete.id));
+    if (selectedItemId === materialToDelete.id) setSelectedItemId(null);
+    setMaterialToDelete(null);
+  };
+
   const filtered = [...customs, ...defaults].filter((item) => item.category === category);
   const selectedIndex = filtered.findIndex((item) => item.id === selectedItemId);
   const safeIndex = selectedIndex >= 0 ? selectedIndex : 0;
@@ -201,14 +206,9 @@ export function MaterialApoyoPage() {
     <>
       <div className="page-header">
         <h2>Material de Apoyo</h2>
-        <div className="row-gap">
-          <button type="button" className="btn-secondary" onClick={() => { setCategoryError(null); setManageCategoriesOpen(true); }}>
-            <Tags size={16} /><span>Categorías</span>
-          </button>
-          <button type="button" data-tour="material-new" className="btn-primary" onClick={openNewMaterial}>
-            <Plus size={16} /><span>Nuevo material</span>
-          </button>
-        </div>
+        <button type="button" data-tour="material-new" className="btn-primary" onClick={openNewMaterial}>
+          <Plus size={16} /><span>Nuevo material</span>
+        </button>
       </div>
 
       {navTab && (
@@ -220,11 +220,32 @@ export function MaterialApoyoPage() {
             </div>
             {navTab === 'categories' ? (
               <div className="modal-body col-gap">
-                {categories.map((item) => (
-                  <button key={item.id} type="button" className={`study-row-card ${category === item.id ? 'active' : ''}`} onClick={() => { setCategory(item.id); setSelectedItemId(null); setNavTab('items'); }}>
-                    <span>{item.label}</span>
-                  </button>
-                ))}
+                {categories.map((item) => {
+                  const customCat = customCategories.find((c) => c.id === item.id && !c.deletedAt);
+                  return (
+                    <div key={item.id} className={`study-row-card ${category === item.id ? 'active' : ''}`}>
+                      {customCat && renamingCategoryId === item.id ? (
+                        <div className="row-gap">
+                          <input autoFocus type="text" className="form-input" value={categoryDraft} onChange={(event) => setCategoryDraft(event.target.value)} />
+                          <button type="button" className="btn-primary" onClick={() => saveCategoryName(customCat)}>Guardar</button>
+                          <button type="button" className="btn-secondary" aria-label="Cancelar cambio de nombre" onClick={() => setRenamingCategoryId(null)}><X size={15} /></button>
+                        </div>
+                      ) : (
+                        <>
+                          <button type="button" className="study-item-btn" onClick={() => { setCategory(item.id); setSelectedItemId(null); setNavTab('items'); }}>
+                            <span>{item.label}</span>
+                          </button>
+                          {customCat && (
+                            <div className="row-gap">
+                              <button type="button" className="btn-secondary" aria-label={`Renombrar ${item.label}`} onClick={() => { setRenamingCategoryId(item.id); setCategoryDraft(item.label); setCategoryError(null); }}><Pencil size={15} /></button>
+                              <button type="button" className="btn-danger-icon" aria-label={`Eliminar ${item.label}`} onClick={() => requestDeleteCategory(customCat)}><Trash2 size={15} /></button>
+                            </div>
+                          )}
+                        </>
+                      )}
+                    </div>
+                  );
+                })}
               </div>
             ) : (
               <>
@@ -233,9 +254,16 @@ export function MaterialApoyoPage() {
                   {visibleMaterials.map((item) => {
                     const idx = filtered.findIndex((f) => f.id === item.id);
                     return (
-                      <button key={item.id} type="button" className={`study-row-card ${idx === safeIndex ? 'active' : ''}`} onClick={() => { setSelectedItemId(item.id); setNavTab(null); }}>
-                        <span>{idx + 1}. {item.title}</span>
-                      </button>
+                      <div key={item.id} className={`study-row-card ${idx === safeIndex ? 'active' : ''}`}>
+                        <button type="button" className="study-item-btn" onClick={() => { setSelectedItemId(item.id); setNavTab(null); }}>
+                          <span>{idx + 1}. {item.title}</span>
+                        </button>
+                        {item.is_custom && (
+                          <button type="button" className="btn-danger-icon" title={`Eliminar ${item.title}`} aria-label={`Eliminar ${item.title}`} onClick={() => setMaterialToDelete(item)}>
+                            <Trash2 size={15} />
+                          </button>
+                        )}
+                      </div>
                     );
                   })}
                 </div>
@@ -271,7 +299,7 @@ export function MaterialApoyoPage() {
             {creatingCategory && (
               <div className="row-gap">
                 <input autoFocus type="text" className="form-input" placeholder="Nombre de la nueva categoría..." value={newCategoryName} onChange={(event) => setNewCategoryName(event.target.value)} />
-                <button type="button" className="btn-secondary" onClick={createCategory}><FolderPlus size={15} /><span>Crear y usar</span></button>
+                <button type="button" className="btn-secondary" onClick={createCategory}><FolderPlus size={15} /><span>Crear</span></button>
               </div>
             )}
             <textarea className="lesson-note-box" placeholder="Contenido..." value={form.content} onChange={(event) => setForm({ ...form, content: event.target.value })} required />
@@ -283,76 +311,58 @@ export function MaterialApoyoPage() {
         </div>
       )}
 
-      {manageCategoriesOpen && (
-        <div className="modal-backdrop" onClick={() => setManageCategoriesOpen(false)}>
-          <div className="modal-card modal-wide" onClick={(event) => event.stopPropagation()}>
-            <div className="modal-header row-between">
-              <h3>Administrar categorías</h3>
-              <button type="button" className="btn-secondary" aria-label="Cerrar categorías" onClick={() => setManageCategoriesOpen(false)}><X size={16} /></button>
+      {categoryToDelete && (
+        <div className="modal-backdrop" onClick={() => setCategoryToDelete(null)}>
+          <div className="modal-card" role="dialog" aria-modal="true" aria-labelledby="delete-cat-title" onClick={(event) => event.stopPropagation()}>
+            <h3 id="delete-cat-title">Eliminar categoría</h3>
+            <p>¿Eliminar “{categoryToDelete.label}”? {materialsToMove ? `${materialsToMove} material(es) se moverán a la categoría que elijas.` : 'No contiene materiales propios.'}</p>
+            {materialsToMove > 0 && (
+              <select aria-label="Mover materiales a" className="form-select" value={deleteTarget} onChange={(event) => setDeleteTarget(event.target.value)}>
+                {categories.filter((item) => item.id !== categoryToDelete.id).map((item) => <option key={item.id} value={item.id}>{item.label}</option>)}
+              </select>
+            )}
+            <div className="row-end">
+              <button type="button" className="btn-secondary" onClick={() => setCategoryToDelete(null)}>Cancelar</button>
+              <button type="button" className="btn-danger-icon" onClick={confirmDeleteCategory}>Eliminar categoría</button>
             </div>
-            <div className="modal-body col-gap">
-              <p>Las categorías originales no se pueden renombrar ni eliminar.</p>
-              {customCategories.filter((item) => !item.deletedAt).length === 0 && <p>Aún no has creado categorías propias.</p>}
-              {customCategories.filter((item) => !item.deletedAt).map((item) => (
-                <div key={item.id} className="question-card material-category-row">
-                  {renamingCategoryId === item.id ? (
-                    <div className="row-gap">
-                      <input autoFocus type="text" className="form-input" value={categoryDraft} onChange={(event) => setCategoryDraft(event.target.value)} />
-                      <button type="button" className="btn-primary" onClick={() => saveCategoryName(item)}>Guardar</button>
-                      <button type="button" className="btn-secondary" aria-label="Cancelar cambio de nombre" onClick={() => setRenamingCategoryId(null)}><X size={15} /></button>
-                    </div>
-                  ) : (
-                    <div className="row-between">
-                      <span>{item.label}</span>
-                      <div className="row-gap">
-                        <button type="button" className="btn-secondary" aria-label={`Renombrar ${item.label}`} onClick={() => { setRenamingCategoryId(item.id); setCategoryDraft(item.label); setCategoryError(null); }}><Pencil size={15} /></button>
-                        <button type="button" className="btn-danger-icon" aria-label={`Eliminar ${item.label}`} onClick={() => requestDeleteCategory(item)}><Trash2 size={15} /></button>
-                      </div>
-                    </div>
-                  )}
-                </div>
-              ))}
-              {categoryToDelete && (
-                <div className="question-card col-gap">
-                  <p>¿Eliminar “{categoryToDelete.label}”? {materialsToMove ? `${materialsToMove} material(es) se moverán a la categoría que elijas.` : 'No contiene materiales propios.'}</p>
-                  {materialsToMove > 0 && (
-                    <select aria-label="Mover materiales a" className="form-select" value={deleteTarget} onChange={(event) => setDeleteTarget(event.target.value)}>
-                      {categories.filter((item) => item.id !== categoryToDelete.id).map((item) => <option key={item.id} value={item.id}>{item.label}</option>)}
-                    </select>
-                  )}
-                  <div className="row-end">
-                    <button type="button" className="btn-secondary" onClick={() => setCategoryToDelete(null)}>Cancelar</button>
-                    <button type="button" className="btn-danger-icon" onClick={confirmDeleteCategory}>Eliminar categoría</button>
-                  </div>
-                </div>
-              )}
+          </div>
+        </div>
+      )}
+
+      {materialToDelete && (
+        <div className="modal-backdrop" onClick={() => setMaterialToDelete(null)}>
+          <div className="modal-card" role="dialog" aria-modal="true" aria-labelledby="delete-mat-title" onClick={(event) => event.stopPropagation()}>
+            <h3 id="delete-mat-title">Eliminar material</h3>
+            <p>¿Eliminar “{materialToDelete.title}”?</p>
+            <div className="row-end">
+              <button type="button" className="btn-secondary" onClick={() => setMaterialToDelete(null)}>Cancelar</button>
+              <button type="button" className="btn-danger-icon" onClick={confirmDeleteMaterial}>Eliminar material</button>
             </div>
-            <div className="row-end"><button type="button" className="btn-secondary" onClick={() => setManageCategoriesOpen(false)}>Cerrar</button></div>
           </div>
         </div>
       )}
 
       <ContainerFormat>
         <div onTouchStart={swipe.onTouchStart} onTouchEnd={swipe.onTouchEnd}>
-        {current ? (
-          <div key={current.id} className={`col-gap ${swipe.animClass}`}>
-            {current.is_custom && (
+          {current ? (
+            <div key={current.id} className={`col-gap ${swipe.animClass}`}>
+              {current.is_custom && (
+                <div className="row-end">
+                  <button type="button" aria-label="Editar material" className="btn-secondary" onClick={() => openEditMaterial(current)}><Pencil size={15} /></button>
+                  <button type="button" aria-label="Eliminar material" className="btn-secondary" onClick={() => setMaterialToDelete(current)}><Trash2 size={15} /></button>
+                </div>
+              )}
+              <div className="lesson-content" dangerouslySetInnerHTML={{ __html: sanitizeHtml(`<p>${formatMarkdown(current.content, current.title)}</p>`) }} />
+              <hr className="divider" />
               <div className="row-end">
-                <button type="button" aria-label="Editar material" className="btn-secondary" onClick={() => openEditMaterial(current)}><Pencil size={15} /></button>
-                <button type="button" aria-label="Eliminar material" className="btn-secondary" onClick={() => saveCustoms(customs.filter((item) => item.id !== current.id))}><Trash2 size={15} /></button>
+                <span className="status-badge">{safeIndex + 1} de {filtered.length}</span>
               </div>
-            )}
-            <div className="lesson-content" dangerouslySetInnerHTML={{ __html: sanitizeHtml(`<p>${formatMarkdown(current.content, current.title)}</p>`) }} />
-            <hr className="divider" />
-            <div className="row-end">
-              <span className="status-badge">{safeIndex + 1} de {filtered.length}</span>
             </div>
-          </div>
-        ) : isLoading ? (
-          <div className="col-gap" aria-busy="true" aria-label="Cargando materiales">
-            {[1, 2].map((i) => <div key={i} className="skeleton-card"><div className="skeleton-line short" /><div className="skeleton-line" /><div className="skeleton-line medium" /></div>)}
-          </div>
-        ) : <p>No hay materiales en esta categoría.</p>}
+          ) : isLoading ? (
+            <div className="col-gap" aria-busy="true" aria-label="Cargando materiales">
+              {[1, 2].map((i) => <div key={i} className="skeleton-card"><div className="skeleton-line short" /><div className="skeleton-line" /><div className="skeleton-line medium" /></div>)}
+            </div>
+          ) : <p>No hay materiales en esta categoría.</p>}
         </div>
       </ContainerFormat>
       <NavigationPillFormat

@@ -317,7 +317,6 @@ export function BiblePage() {
                 )) : <p className="bible-command-message">Tus capítulos recientes aparecerán aquí.</p>}
               </div>
             )}
-            <div className="bible-command-footer"><span>Enter buscar</span><span>Esc cerrar</span></div>
           </div>
         </div>
       )}
