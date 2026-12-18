@@ -979,7 +979,7 @@ input[type="range"]:active::-moz-range-thumb {
   flex-direction: column;
   gap: 10px;
 }
-.lesson-content > .question-card { margin: 12px 0; }
+.lesson-content:not(.col-gap) > .question-card { margin: 12px 0; }
 
 .verse-hint-banner {
   flex-direction: row;
@@ -1232,6 +1232,10 @@ input[type="range"]:active::-moz-range-thumb {
     padding-left: 50px;
     padding-right: 52px;
     min-height: 40px;
+  }
+
+  .main-content:has(.chapter-pill-bar) {
+    padding-bottom: 148px;
   }
 
   .page-header>button {
@@ -1520,6 +1524,10 @@ input[type="range"]:active::-moz-range-thumb {
 
   .page-header {
     gap: clamp(20px, 5vw, 24px);
+  }
+
+  .main-content:has(.chapter-pill-bar) {
+    padding-bottom: 148px;
   }
 
   .page-header>button {
