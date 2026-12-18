@@ -1781,6 +1781,10 @@ body:has(.modal-backdrop, .drawer-backdrop) {
   }
 }
 
+.row-between>.tools-menu-wrap {
+  margin-left: auto;
+}
+
 .ja-chip.dragging {
   position: relative;
   z-index: 2;
