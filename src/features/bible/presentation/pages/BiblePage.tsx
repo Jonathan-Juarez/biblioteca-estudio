@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState, type FormEvent } from 'react';
 import { useLocation } from 'react-router-dom';
-import { Volume2, Square, MonitorPlay, ChevronLeft, ChevronRight, MoreHorizontal, BookMarked, CheckCircle2, Calendar, FolderOpen as FolderKanban, Copy, Pencil, Eraser, X, Search, Globe, Columns2 } from '../../../../core/theme/app_icon';
+import { Volume2, Square, MonitorPlay, ChevronLeft, ChevronRight, MoreHorizontal, BookMarked, CheckCircle2, Calendar, FolderOpen as FolderKanban, Copy, Pencil, Eraser, X, Search, Globe, Columns2, Send } from '../../../../core/theme/app_icon';
 import { ContainerFormat } from '../../../../core/components/ContainerFormat';
 import { NavigationPillFormat } from '../../../../core/components/NavigationPillFormat';
 import { SnackBarFormat } from '../../../../core/components/SnackBarFormat';
@@ -381,9 +381,15 @@ export function BiblePage() {
               <div className="row-gap">
                 <button type="button" className="btn-secondary" onClick={() => {
                   const vText = chapter?.verses.find((v) => v.number === verseOptionsNum)?.text ?? '';
-                  navigator.clipboard?.writeText(`${chapter?.bookName} ${data.selectedChapter}:${verseOptionsNum} — ${vText}`);
+                  navigator.clipboard?.writeText(`«${vText}» — ${chapter?.bookName} ${data.selectedChapter}:${verseOptionsNum} (${data.selectedVersion.toUpperCase()})`);
                   notify('Versículo copiado.', 'success');
                 }}><Copy size={14} /><span>Copiar</span></button>
+                {window.matchMedia('(pointer: coarse)').matches && typeof navigator.share === 'function' && (
+                  <button type="button" className="btn-secondary" onClick={() => {
+                    const vText = chapter?.verses.find((v) => v.number === verseOptionsNum)?.text ?? '';
+                    void navigator.share({ text: `«${vText}» — ${chapter?.bookName} ${data.selectedChapter}:${verseOptionsNum} (${data.selectedVersion.toUpperCase()})` }).catch(() => undefined);
+                  }}><Send size={14} /><span>Compartir</span></button>
+                )}
                 <button type="button" className="btn-secondary" onClick={() => {
                   const verse = chapter?.verses.find((v) => v.number === verseOptionsNum);
                   if (verse) { projectActiveVerse(verse); projectorChannel.openWindow(); }

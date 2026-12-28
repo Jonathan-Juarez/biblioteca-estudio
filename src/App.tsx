@@ -1,23 +1,25 @@
-import { useEffect, useState } from 'react';
+import { lazy, Suspense, useEffect, useState } from 'react';
 import { BrowserRouter, Routes, Route, Outlet, Navigate, useLocation, useNavigate } from 'react-router-dom';
 import { SideBarFormat } from './core/components/SideBarFormat';
 import { BottomBarFormat } from './core/components/BottomBarFormat';
 import { TourGuideFormat } from './core/components/TourGuideFormat';
 import { settingsLocalSource } from './features/settings/data/sources/settings_local_source';
 import { AiDrawer } from './features/ai/presentation/components/AiDrawer';
-import { AiPage } from './features/ai/presentation/pages/AiPage';
 import { BiblePage } from './features/bible/presentation/pages/BiblePage';
-import { DictionaryPage } from './features/dictionary/presentation/pages/DictionaryPage';
-import { FeJesusPage } from './features/fe_jesus/presentation/pages/FeJesusPage';
-import { HimnarioPage } from './features/himnario/presentation/pages/HimnarioPage';
-import { JaIdealsPage } from './features/ja_ideals/presentation/pages/JaIdealsPage';
-import { LessonPage } from './features/lesson/presentation/pages/LessonPage';
-import { MaterialApoyoPage } from './features/material_apoyo/presentation/pages/MaterialApoyoPage';
-import { ProjectorPage } from './features/projector/presentation/pages/ProjectorPage';
-import { SettingsPage } from './features/settings/presentation/pages/SettingsPage';
-import { DonationPage } from './features/landing/presentation/pages/DonationPage';
 import { LegalConsentDialog } from './features/settings/presentation/components/LegalDialogs';
 import './App.css';
+
+// Carga diferida por ruta secundaria para acelerar el arranque inicial
+const AiPage = lazy(() => import('./features/ai/presentation/pages/AiPage').then((m) => ({ default: m.AiPage })));
+const DictionaryPage = lazy(() => import('./features/dictionary/presentation/pages/DictionaryPage').then((m) => ({ default: m.DictionaryPage })));
+const FeJesusPage = lazy(() => import('./features/fe_jesus/presentation/pages/FeJesusPage').then((m) => ({ default: m.FeJesusPage })));
+const HimnarioPage = lazy(() => import('./features/himnario/presentation/pages/HimnarioPage').then((m) => ({ default: m.HimnarioPage })));
+const JaIdealsPage = lazy(() => import('./features/ja_ideals/presentation/pages/JaIdealsPage').then((m) => ({ default: m.JaIdealsPage })));
+const LessonPage = lazy(() => import('./features/lesson/presentation/pages/LessonPage').then((m) => ({ default: m.LessonPage })));
+const MaterialApoyoPage = lazy(() => import('./features/material_apoyo/presentation/pages/MaterialApoyoPage').then((m) => ({ default: m.MaterialApoyoPage })));
+const ProjectorPage = lazy(() => import('./features/projector/presentation/pages/ProjectorPage').then((m) => ({ default: m.ProjectorPage })));
+const SettingsPage = lazy(() => import('./features/settings/presentation/pages/SettingsPage').then((m) => ({ default: m.SettingsPage })));
+const DonationPage = lazy(() => import('./features/landing/presentation/pages/DonationPage').then((m) => ({ default: m.DonationPage })));
 
 // Shell principal con barra lateral, bottombar, atajo global de fuente y panel Uriel IA
 function AppLayout() {
@@ -49,7 +51,11 @@ function AppLayout() {
     <div className="app-shell">
       <SideBarFormat />
       <main className="main-content">
-        <div className="page-content"><Outlet /></div>
+        <div className="page-content">
+          <Suspense fallback={<div className="skeleton-card" aria-busy="true" aria-label="Cargando sección"><div className="skeleton-line short" /><div className="skeleton-line" /></div>}>
+            <Outlet />
+          </Suspense>
+        </div>
       </main>
       {!isAiPage && <AiDrawer open={aiOpen} onOpen={handleOpenAi} onClose={() => setAiOpen(false)} />}
       <BottomBarFormat />
@@ -67,7 +73,7 @@ export default function App() {
         <Route path="/donar" element={<Navigate to="/app/donar" replace />} />
         <Route path="/privacidad" element={<Navigate to="/app/settings" replace />} />
         <Route path="/terminos" element={<Navigate to="/app/settings" replace />} />
-        <Route path="/projector" element={<ProjectorPage />} />
+        <Route path="/projector" element={<Suspense fallback={null}><ProjectorPage /></Suspense>} />
         <Route path="/app" element={<AppLayout />}>
           <Route index element={<BiblePage />} />
           <Route path="donar" element={<DonationPage />} />

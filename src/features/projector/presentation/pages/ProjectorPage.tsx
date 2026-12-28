@@ -151,11 +151,12 @@ export function ProjectorPage() {
           {data.type === 'verse' && (() => {
             const lines = data.content ? data.content.split('\n').map((s) => s.trim()).filter(Boolean) : [];
             const isBulletedList = lines.length >= 4 && lines[0].endsWith(':');
+            const isIdealSlide = Boolean(data.title && !reference);
             return (
               <>
-                {data.title && <h2 className="projector-ideal-title">{data.title}</h2>}
+                {isIdealSlide && <h2 className="projector-ideal-title">{data.title}</h2>}
                 {data.content && (
-                  <div ref={contentRef} className={`projector-verse-text ${data.title ? 'is-ideal' : ''} ${lines.length > 1 ? 'is-multiline' : ''}`}>
+                  <div ref={contentRef} className={`projector-verse-text ${isIdealSlide ? 'is-ideal' : ''} ${lines.length > 1 ? 'is-multiline' : ''}`}>
                     {isBulletedList ? (
                       <>
                         <p className="projector-list-intro">{lines[0]}</p>
