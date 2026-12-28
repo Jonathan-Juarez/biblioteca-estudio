@@ -12,7 +12,7 @@ const PRIMARY_ITEMS = [
 ];
 
 const SECONDARY_ITEMS = [
-  { to: '/app/ideales-ja', label: 'Lemas JA', Icon: Flag },
+  { to: '/app/ideales-ja', label: 'Lemas', Icon: Flag },
   { to: '/app/dictionary', label: 'Diccionario', Icon: Library },
 ];
 

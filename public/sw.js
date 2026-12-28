@@ -1,4 +1,4 @@
-const CACHE_NAME = 'be-web-v1';
+const CACHE_NAME = 'be-web-v2';
 const SHELL_URLS = ['/', '/logo.png', '/icons.svg', '/manifest.webmanifest'];
 const CACHEABLE_API_HOSTS = new Set(['bolls.life', 'bible.helloao.org', 'sabbath-school.adventech.io']);
 
@@ -44,6 +44,11 @@ self.addEventListener('fetch', (event) => {
 
   if (request.mode === 'navigate') {
     event.respondWith(networkFirst(request, '/'));
+    return;
+  }
+
+  if (url.origin === self.location.origin && url.pathname.startsWith('/data/') && url.pathname.endsWith('.json')) {
+    event.respondWith(networkFirst(request));
     return;
   }
 

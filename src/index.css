@@ -1286,6 +1286,17 @@ body:has(.modal-backdrop, .drawer-backdrop:not(.ai-drawer-backdrop)) {
   margin: 0;
 }
 
+.donation-paypal-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+  gap: clamp(8px, 1.2vw, 12px);
+}
+
+.donation-amount-btn {
+  justify-content: center;
+  text-decoration: none;
+}
+
 @media (max-width: 600px) {
   .donation-details {
     grid-template-columns: 1fr;

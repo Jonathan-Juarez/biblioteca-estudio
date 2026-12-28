@@ -1,13 +1,13 @@
 import { httpGetJson } from '../../../../core/network/http_client';
 import { appStorage, isJsonObject } from '../../../../core/storage/app_storage';
-import { DEFAULT_JA_ORDER, type JaCategoryId, type JaDivision, type JaIdealGroup, type JaIdealsPrefs, type JaVideoPref } from '../../domain/entities/JaIdeal';
+import { DEFAULT_JA_ORDER, DEFAULT_JA_SELECTED, type JaCategoryId, type JaDivision, type JaIdealGroup, type JaIdealsPrefs, type JaVideoPref } from '../../domain/entities/JaIdeal';
 
 const PREFS_KEY = 'be_ja_ideals_prefs';
 
 const DEFAULT_PREFS: JaIdealsPrefs = {
   division: 'dia',
   order: DEFAULT_JA_ORDER,
-  selectedIds: DEFAULT_JA_ORDER,
+  selectedIds: DEFAULT_JA_SELECTED,
   videos: {},
 };
 
@@ -36,7 +36,12 @@ export const jaIdealsSource = {
       for (const id of DEFAULT_JA_ORDER) {
         const entry = raw.videos[id];
         if (isJsonObject(entry) && typeof entry.enabled === 'boolean' && typeof entry.videoId === 'string') {
-          videos[id] = { enabled: entry.enabled, videoId: entry.videoId };
+          videos[id] = {
+            enabled: entry.enabled,
+            videoId: entry.videoId,
+            trackVideoId: typeof entry.trackVideoId === 'string' ? entry.trackVideoId : '',
+            mode: entry.mode === 'pista' ? 'pista' : 'cantado',
+          };
         }
       }
     }

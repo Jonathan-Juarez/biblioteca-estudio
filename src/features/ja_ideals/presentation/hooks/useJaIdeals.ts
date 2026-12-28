@@ -1,7 +1,14 @@
 import { useCallback, useEffect, useState } from 'react';
 import type { ProjectorPayload } from '../../../../core/realtime/projector_channel';
 import { jaIdealsSource } from '../../data/sources/ja_ideals_source';
-import { resolveIdealText, type JaCategoryId, type JaDivision, type JaIdealGroup, type JaIdealsPrefs } from '../../domain/entities/JaIdeal';
+import { resolveIdealText, type JaCategoryId, type JaDivision, type JaIdealGroup, type JaIdealsPrefs, type JaVideoMode, type JaVideoPref } from '../../domain/entities/JaIdeal';
+
+// Resuelve el ID de video según enlace personalizado o modo cantado/pista
+export const resolveGroupVideoId = (group: JaIdealGroup, pref?: JaVideoPref, overrideMode?: JaVideoMode): string => {
+  const activeMode = overrideMode ?? pref?.mode ?? 'cantado';
+  if (activeMode === 'pista') return pref?.trackVideoId || group.defaultTrackVideoId || '';
+  return pref?.videoId || group.defaultVideoId || '';
+};
 
 // Hook canónico para ideales JA, filtros multi-selección y lista de proyección
 export function useJaIdeals() {
@@ -52,10 +59,21 @@ export function useJaIdeals() {
     });
   }, [updatePrefs]);
 
-  const setVideoPref = useCallback((id: JaCategoryId, enabled: boolean, videoId?: string) => {
+  const setVideoPref = useCallback((id: JaCategoryId, enabled: boolean, videoId?: string, mode?: JaVideoMode, trackVideoId?: string) => {
     updatePrefs((prev) => {
-      const current = prev.videos[id] ?? { enabled: false, videoId: '' };
-      return { ...prev, videos: { ...prev.videos, [id]: { enabled, videoId: videoId ?? current.videoId } } };
+      const current = prev.videos[id] ?? { enabled: false, videoId: '', trackVideoId: '', mode: 'cantado' as JaVideoMode };
+      return {
+        ...prev,
+        videos: {
+          ...prev.videos,
+          [id]: {
+            enabled,
+            videoId: videoId ?? current.videoId,
+            trackVideoId: trackVideoId ?? current.trackVideoId ?? '',
+            mode: mode ?? current.mode ?? 'cantado',
+          },
+        },
+      };
     });
   }, [updatePrefs]);
 
@@ -65,13 +83,16 @@ export function useJaIdeals() {
     const activeGroups = orderedGroups.filter((group) => prefs.selectedIds.includes(group.id));
     const slides: Omit<ProjectorPayload, 'slides'>[] = [];
     for (const group of activeGroups) {
-      slides.push({ type: 'theme-cover', title: group.title, coverSrc: group.cover, bgColor: group.bgColor });
+      const bgSrc = group.bgImage || undefined;
+      slides.push({ type: 'theme-cover', title: group.title, coverSrc: group.cover, bgSrc, bgColor: group.bgColor });
       for (const item of group.items) {
         const text = resolveIdealText(item, prefs.division);
-        if (text) slides.push({ type: 'verse', content: text, reference: `${group.title} · ${item.label}`, bgColor: group.bgColor });
+        if (!text) continue;
+        if (group.id === 'biblia') slides.push({ type: 'verse', content: text, reference: group.title, bgSrc, bgColor: group.bgColor });
+        else slides.push({ type: 'verse', title: item.label, content: text, bgSrc, bgColor: group.bgColor });
       }
       const video = prefs.videos[group.id];
-      const videoId = video?.videoId || group.defaultVideoId;
+      const videoId = resolveGroupVideoId(group, video);
       if (video?.enabled && videoId) {
         slides.push({ type: 'youtube-video', title: group.title, videoId });
       }

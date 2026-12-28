@@ -13,21 +13,21 @@ const DEFAULT_META: RouteMeta = {
 };
 
 const ROUTE_META: Record<string, RouteMeta> = {
+  '/app': {
+    title: 'Santa Biblia | Biblioteca de Estudio',
+    description: 'Lee y compara versiones de la Biblia, resalta versículos, toma notas y proyecta citas en Biblioteca de Estudio.',
+  },
   '/app/lesson': {
     title: 'Escuela Sabática | Biblioteca de Estudio',
     description: 'Consulta la lección diaria de Escuela Sabática, comentarios de Elena G. de White y guarda tus notas de estudio en Biblioteca de Estudio.',
-  },
-  '/app/bible': {
-    title: 'Santa Biblia | Biblioteca de Estudio',
-    description: 'Lee y compara versiones de la Biblia, resalta versículos, toma notas y proyecta citas en Biblioteca de Estudio.',
   },
   '/app/himnario': {
     title: 'Himnario Adventista | Biblioteca de Estudio',
     description: 'Explora los 613 himnos del Himnario Adventista con letra, búsqueda y modo proyección en Biblioteca de Estudio.',
   },
   '/app/ideales-ja': {
-    title: 'Lemas JA | Biblioteca de Estudio',
-    description: 'Consulta y proyecta votos, leyes, blanco, lema y Legión de Honor de Aventureros, Conquistadores y JA en Biblioteca de Estudio.',
+    title: 'Lemas | Biblioteca de Estudio',
+    description: 'Consulta y proyecta votos, leyes, blanco, lema y Legión de Honor de Aventureros, Conquistadores, JA, Bandera de México y MAF en Biblioteca de Estudio.',
   },
   '/app/fe-jesus': {
     title: 'La Fe de Jesús | Biblioteca de Estudio',
@@ -41,13 +41,13 @@ const ROUTE_META: Record<string, RouteMeta> = {
     title: 'Diccionario Bíblico | Biblioteca de Estudio',
     description: 'Consulta definiciones y términos bíblicos en el diccionario de Biblioteca de Estudio.',
   },
-  '/app/donation': {
+  '/app/donar': {
     title: 'Aportaciones Voluntarias | Biblioteca de Estudio',
     description: 'Apoya de forma voluntaria el desarrollo gratuito de Biblioteca de Estudio.',
   },
-  '/app/legal': {
-    title: 'Privacidad y Términos | Biblioteca de Estudio',
-    description: 'Consulta la política de privacidad y los términos de uso de Biblioteca de Estudio.',
+  '/app/settings': {
+    title: 'Configuración | Biblioteca de Estudio',
+    description: 'Personaliza el tema, respaldo local, clave de Uriel IA, privacidad y términos de uso de Biblioteca de Estudio.',
   },
 };
 
@@ -57,11 +57,11 @@ const CONTENT_SECURITY_POLICY = [
   "object-src 'none'",
   "frame-ancestors 'none'",
   "form-action 'self'",
-  "script-src 'self' https://www.youtube.com https://www.gstatic.com",
+  "script-src 'self' https://www.youtube.com https://www.gstatic.com https://static.cloudflareinsights.com",
   "style-src 'self' 'unsafe-inline'",
   "img-src 'self' data: blob: https:",
   "font-src 'self' data:",
-  "connect-src 'self' https://generativelanguage.googleapis.com https://bolls.life https://bible.helloao.org https://sabbath-school.adventech.io",
+  "connect-src 'self' https://generativelanguage.googleapis.com https://bolls.life https://bible.helloao.org https://sabbath-school.adventech.io https://cloudflareinsights.com",
   "frame-src https://www.youtube.com https://www.youtube-nocookie.com",
   "media-src 'self' blob: https:",
 ].join('; ');
@@ -75,15 +75,15 @@ function applyRouteSeo(html: string, url: URL): string {
   const logo = `${url.origin}/logo.png`;
   return html
     .replace(/<title>[^<]*<\/title>/, `<title>${escapeAttr(meta.title)}</title>`)
-    .replace(/<meta name="description" content="[^"]*" \/>/, `<meta name="description" content="${escapeAttr(meta.description)}" />`)
-    .replace(/<link rel="canonical" href="[^"]*" \/>/, `<link rel="canonical" href="${escapeAttr(canonical)}" />`)
-    .replace(/<meta property="og:title" content="[^"]*" \/>/, `<meta property="og:title" content="${escapeAttr(meta.title)}" />`)
-    .replace(/<meta property="og:description" content="[^"]*" \/>/, `<meta property="og:description" content="${escapeAttr(meta.description)}" />`)
-    .replace(/<meta property="og:url" content="[^"]*" \/>/, `<meta property="og:url" content="${escapeAttr(canonical)}" />`)
-    .replace(/<meta property="og:image" content="[^"]*" \/>/, `<meta property="og:image" content="${escapeAttr(logo)}" />`)
-    .replace(/<meta name="twitter:title" content="[^"]*" \/>/, `<meta name="twitter:title" content="${escapeAttr(meta.title)}" />`)
-    .replace(/<meta name="twitter:description" content="[^"]*" \/>/, `<meta name="twitter:description" content="${escapeAttr(meta.description)}" />`)
-    .replace(/<meta name="twitter:image" content="[^"]*" \/>/, `<meta name="twitter:image" content="${escapeAttr(logo)}" />`);
+    .replace(/<meta\s+name="description"\s+content="[^"]*"\s*\/>/, `<meta name="description" content="${escapeAttr(meta.description)}" />`)
+    .replace(/<link\s+rel="canonical"\s+href="[^"]*"\s*\/>/, `<link rel="canonical" href="${escapeAttr(canonical)}" />`)
+    .replace(/<meta\s+property="og:title"\s+content="[^"]*"\s*\/>/, `<meta property="og:title" content="${escapeAttr(meta.title)}" />`)
+    .replace(/<meta\s+property="og:description"\s+content="[^"]*"\s*\/>/, `<meta property="og:description" content="${escapeAttr(meta.description)}" />`)
+    .replace(/<meta\s+property="og:url"\s+content="[^"]*"\s*\/>/, `<meta property="og:url" content="${escapeAttr(canonical)}" />`)
+    .replace(/<meta\s+property="og:image"\s+content="[^"]*"\s*\/>/, `<meta property="og:image" content="${escapeAttr(logo)}" />`)
+    .replace(/<meta\s+name="twitter:title"\s+content="[^"]*"\s*\/>/, `<meta name="twitter:title" content="${escapeAttr(meta.title)}" />`)
+    .replace(/<meta\s+name="twitter:description"\s+content="[^"]*"\s*\/>/, `<meta name="twitter:description" content="${escapeAttr(meta.description)}" />`)
+    .replace(/<meta\s+name="twitter:image"\s+content="[^"]*"\s*\/>/, `<meta name="twitter:image" content="${escapeAttr(logo)}" />`);
 }
 
 export default {

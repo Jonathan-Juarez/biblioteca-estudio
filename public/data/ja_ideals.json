@@ -3,10 +3,12 @@
     "id": "aventureros",
     "chipLabel": "Aventureros",
     "title": "Club de Aventureros",
-    "cover": "/data/ja_covers/aventureros.png",
+    "cover": "/data/ja_backgrounds/av.avif",
+    "bgImage": "/data/ja_backgrounds/av.avif",
     "bgColor": "#173b6c",
-    "defaultVideoId": "ZzNUxtLPJqc",
-    "defaultYoutubeQuery": "Voto y Ley de los Aventureros Adventista",
+    "defaultVideoId": "zRERTdvGAh8",
+    "defaultTrackVideoId": "BSOUAbbARoI",
+    "defaultYoutubeQuery": "Himno de los Aventureros Adventista",
     "items": [
       {
         "label": "Voto",
@@ -15,7 +17,7 @@
       },
       {
         "label": "Ley",
-        "dia": "La Ley del Aventurero me manda:\nSer obediente.\nSer puro.\nSer leal.\nSer bondadoso.\nSer respetuoso.\nSer atento.\nSer útil.\nSer alegre.\nSer considerado.\nSer reverente.",
+        "dia": "Jesús puede ayudarme a:\nSer obediente.\nSer puro.\nSer leal.\nSer bondadoso.\nSer respetuoso.\nSer atento.\nSer útil.\nSer alegre.\nSer considerado.\nSer reverente.",
         "dsa": "Jesús me ayuda a ser:\nObediente.\nPuro.\nReverente.\nBondadoso.\nColaborador."
       }
     ]
@@ -24,10 +26,12 @@
     "id": "conquistadores",
     "chipLabel": "Conquistadores",
     "title": "Club de Conquistadores",
-    "cover": "/data/ja_covers/conquistadores.png",
+    "cover": "/data/ja_backgrounds/cq.avif",
+    "bgImage": "/data/ja_backgrounds/cq.avif",
     "bgColor": "#1f4d2e",
-    "defaultVideoId": "CVNBNfCVd4A",
-    "defaultYoutubeQuery": "Voto y Ley de los Conquistadores Adventista",
+    "defaultVideoId": "VM1qBGShpiU",
+    "defaultTrackVideoId": "4zBBNR7zLAs",
+    "defaultYoutubeQuery": "Himno de los Conquistadores Adventista",
     "items": [
       {
         "label": "Voto",
@@ -53,25 +57,27 @@
     "id": "mexico",
     "chipLabel": "Bandera MX",
     "title": "Bandera de México",
-    "cover": "/data/ja_covers/mexico.png",
+    "cover": "/data/ja_backgrounds/mx.avif",
+    "bgImage": "/data/ja_backgrounds/mx.avif",
     "bgColor": "#6b1d24",
-    "defaultVideoId": "DY1NcYO_Pe4",
-    "defaultYoutubeQuery": "Juramento a la Bandera de México Toque de Bandera",
+    "defaultVideoId": "jGxQ0DLMIbI",
+    "defaultYoutubeQuery": "Himno Nacional Mexicano",
     "items": [
       {
         "label": "Juramento a la Bandera",
-        "common": "¡Bandera de México!\nLegado de nuestros héroes, símbolo de la unidad de nuestros padres y nuestros hermanos.\nTe prometemos ser siempre fieles a los principios de libertad y de justicia que hacen de nuestra patria la nación independiente, humana y generosa a la que entregamos nuestra existencia."
+        "common": "¡Bandera de México! Legado de nuestros héroes, símbolo de la unidad de nuestros padres y de nuestros hermanos.\nTe prometemos ser siempre fieles a los principios de libertad y justicia que hacen de nuestra Patria la nación independiente, humana y generosa a la que entregamos nuestra existencia."
       }
     ]
   },
   {
     "id": "ja",
     "chipLabel": "JA",
-    "title": "Guías Mayores y Jóvenes Adventistas (JA)",
-    "cover": "/data/ja_covers/ja.png",
+    "title": "Jóvenes Adventistas (JA)",
+    "cover": "/data/ja_backgrounds/ja.avif",
+    "bgImage": "/data/ja_backgrounds/ja.avif",
     "bgColor": "#374151",
     "defaultVideoId": "u5RZvIkFWDI",
-    "defaultYoutubeQuery": "Voto JA Jovenes Adventistas",
+    "defaultYoutubeQuery": "Himno de los Jóvenes Adventistas JA",
     "items": [
       {
         "label": "Voto JA",
@@ -106,18 +112,74 @@
     ]
   },
   {
+    "id": "guias_mayores",
+    "chipLabel": "Guías Mayores",
+    "title": "Club de Guías Mayores",
+    "cover": "/data/ja_backgrounds/gm.avif",
+    "bgImage": "/data/ja_backgrounds/gm.avif",
+    "bgColor": "#1b365d",
+    "defaultVideoId": "QDMrJBOjNRc",
+    "defaultTrackVideoId": "1X7GM_fRTKw",
+    "defaultYoutubeQuery": "Himno de los Guías Mayores Adventista",
+    "items": [
+      {
+        "label": "Voto",
+        "dia": "Por amor al Señor Jesús, prometo tomar parte activa en la obra de la Sociedad de Jóvenes Adventistas, haciendo cuanto pueda para ayudar a otros y para terminar la obra del evangelio en todo el mundo.",
+        "dsa": "Por amor al Señor Jesús, prometo tomar parte activa en el Ministerio Joven de la Iglesia, haciendo todo lo que pueda para ayudar a otros y para terminar la obra del Evangelio en todo el mundo."
+      },
+      {
+        "label": "Ley",
+        "dia": "La Ley del Guía Mayor me manda:\nObservar la devoción matutina.\nCumplir con la parte que me toca.\nCuidar mi cuerpo.\nTener una mirada franca.\nSer cortés y obediente.\nAndar con reverencia en la casa de Dios.\nConservar una canción en el corazón.\nTrabajar para Dios.",
+        "dsa": "La Ley del Guía Mayor me ordena:\nObservar la devoción matutina.\nCumplir fielmente con la parte que me corresponde.\nCuidar mi cuerpo.\nTener una conciencia limpia.\nSer cortés y obediente.\nAndar con reverencia en la casa de Dios.\nTener una canción en el corazón.\nIr donde Dios me mande."
+      },
+      {
+        "label": "Blanco",
+        "common": "El mensaje del advenimiento a todo el mundo en mi generación."
+      },
+      {
+        "label": "Lema",
+        "common": "El amor de Cristo me motiva."
+      }
+    ]
+  },
+  {
     "id": "biblia",
     "chipLabel": "Biblia",
     "title": "Voto a la Biblia",
-    "cover": "/data/ja_covers/biblia.png",
+    "cover": "/data/backgrounds/fondo12.avif",
+    "bgImage": "/data/backgrounds/fondo12.avif",
     "bgColor": "#2a213d",
     "defaultVideoId": "",
-    "defaultYoutubeQuery": "Voto a la Biblia Conquistadores Adventista",
+    "defaultYoutubeQuery": "Voto a la Biblia Adventista",
     "items": [
       {
         "label": "Voto",
         "dia": "Prometo lealtad a la Biblia, la Santa Palabra de Dios. Haré de ella una lámpara a mis pies y una luz a mi camino, y guardaré sus palabras en mi corazón para no pecar contra Dios.",
         "dsa": "Prometo fidelidad a la Biblia, a su mensaje de un Salvador crucificado, resucitado y pronto a venir, dador de vida y libertad a todos los que creen en Él."
+      }
+    ]
+  },
+  {
+    "id": "maf",
+    "chipLabel": "MAF",
+    "title": "Ministerio Adventista de la Familia",
+    "cover": "/data/ja_backgrounds/maf.avif",
+    "bgImage": "/data/ja_backgrounds/maf.avif",
+    "bgColor": "#1f4e5f",
+    "defaultVideoId": "",
+    "defaultYoutubeQuery": "Himno Ministerio Adventista de la Familia",
+    "items": [
+      {
+        "label": "Voto",
+        "common": "Amaré a mi cónyuge.\nSeré fiel en todo momento.\nHaré de mi matrimonio un círculo sagrado.\nGuardaré la ley del cónyuge.\nDefenderé el hogar y promoveré su permanencia."
+      },
+      {
+        "label": "Ley",
+        "common": "Dar a Dios el primer lugar.\nPracticar el culto familiar.\nAceptar a mi cónyuge.\nApreciar las buenas cualidades.\nTener pequeñas atenciones.\nDialogar con mi cónyuge.\nSer comprensivo.\nPracticar la cortesía cristiana.\nSer tenaz y perseverante.\nMantener una actitud mental positiva."
+      },
+      {
+        "label": "Nuestro Pacto Familiar",
+        "common": "Hoy, ante Dios y nuestra iglesia, decidimos unirnos activamente al Club de Matrimonios y nos comprometemos a:\nAmarnos y cuidarnos cada día bajo la gracia de Cristo.\nRealizar el culto familiar como el centro espiritual de nuestro hogar.\nPracticar la hospitalidad cumpliendo la misión.\nUnirnos a ser una sola voz para compartir el evangelio.\nGanar un alma como familia para el reino de los cielos.\n«Pero yo y mi casa serviremos a Jehová.» — Josué 24:15"
       }
     ]
   }

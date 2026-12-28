@@ -130,11 +130,14 @@ export function ProjectorPage() {
 
   return (
     <div className={`projector-shell ${data.bgColor ? 'has-solid-bg' : ''} ${isBlackout || data.isBlackout ? 'projector-blackout' : ''}`} onDoubleClick={toggleFullscreen} onTouchStart={onTouchStart} onTouchEnd={onTouchEnd}>
+      {!isBlackout && !data.isBlackout && data.type !== 'youtube-video' && data.bgSrc && (
+        <img src={data.bgSrc} alt="" aria-hidden="true" className="projector-bg-cover" />
+      )}
       {!isBlackout && !data.isBlackout && data.type !== 'youtube-video' && (
         <div key={slideKey} className="projector-slide-anim">
           {data.type === 'theme-cover' && (
             <div className="projector-cover-wrap">
-              {data.coverSrc && <img src={data.coverSrc} alt={data.title ?? ''} className="projector-cover-img" />}
+              {!data.bgSrc && data.coverSrc && <img src={data.coverSrc} alt={data.title ?? ''} className="projector-cover-img" />}
               <h2 className="projector-theme-cover">{data.title}</h2>
             </div>
           )}
@@ -150,8 +153,9 @@ export function ProjectorPage() {
             const isBulletedList = lines.length >= 4 && lines[0].endsWith(':');
             return (
               <>
+                {data.title && <h2 className="projector-ideal-title">{data.title}</h2>}
                 {data.content && (
-                  <div ref={contentRef} className={`projector-verse-text ${lines.length > 1 ? 'is-multiline' : ''}`}>
+                  <div ref={contentRef} className={`projector-verse-text ${data.title ? 'is-ideal' : ''} ${lines.length > 1 ? 'is-multiline' : ''}`}>
                     {isBulletedList ? (
                       <>
                         <p className="projector-list-intro">{lines[0]}</p>

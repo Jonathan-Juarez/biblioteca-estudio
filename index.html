@@ -7,15 +7,13 @@
   <link rel="apple-touch-icon" href="/logo.png" />
   <link rel="manifest" href="/manifest.webmanifest" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <meta name="description"
-    content="Estudia la Biblia, consulta la Escuela Sabática, explora el Himnario Adventista, La Fe de Jesús y material de apoyo en Biblioteca de Estudio." />
+  <meta name="description" content="Estudia la Biblia, consulta la Escuela Sabática, explora el Himnario Adventista, La Fe de Jesús y material de apoyo en Biblioteca de Estudio." />
   <meta name="theme-color" content="#0d1117" />
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-title" content="Biblioteca de Estudio" />
   <link rel="canonical" href="https://biblioteca-estudio.jonhyvillatoro4.workers.dev/app" />
   <meta property="og:title" content="Biblioteca de Estudio" />
-  <meta property="og:description"
-    content="Estudia la Biblia y la Escuela Sabática con un himnario y recursos de apoyo en un solo lugar." />
+  <meta property="og:description" content="Estudia la Biblia y la Escuela Sabática con un himnario y recursos de apoyo en un solo lugar." />
   <meta property="og:image" content="https://biblioteca-estudio.jonhyvillatoro4.workers.dev/logo.png" />
   <meta property="og:url" content="https://biblioteca-estudio.jonhyvillatoro4.workers.dev/app" />
   <meta property="og:type" content="website" />
@@ -24,23 +22,82 @@
   <meta name="twitter:description" content="Estudia la Biblia, la Escuela Sabática y recursos adventistas." />
   <meta name="twitter:image" content="https://biblioteca-estudio.jonhyvillatoro4.workers.dev/logo.png" />
   <script type="application/ld+json">
-      {
-        "@context": "https://schema.org",
-        "@type": "WebApplication",
-        "name": "Biblioteca de Estudio",
-        "url": "https://biblioteca-estudio.jonhyvillatoro4.workers.dev/app",
-        "description": "Aplicación web para estudiar la Biblia, la Escuela Sabática y recursos adventistas.",
-        "applicationCategory": "EducationalApplication",
-        "operatingSystem": "Any",
-        "image": "https://biblioteca-estudio.jonhyvillatoro4.workers.dev/logo.png",
-        "offers": { "@type": "Offer", "price": "0", "priceCurrency": "MXN" }
-      }
-    </script>
+    {
+      "@context": "https://schema.org",
+      "@graph": [
+        {
+          "@type": "WebApplication",
+          "name": "Biblioteca de Estudio",
+          "url": "https://biblioteca-estudio.jonhyvillatoro4.workers.dev/app",
+          "description": "Aplicación web gratuita y local para estudiar la Biblia, la Escuela Sabática, el Himnario Adventista, La Fe de Jesús, Lemas JA y material de apoyo.",
+          "inLanguage": "es",
+          "applicationCategory": "EducationalApplication",
+          "operatingSystem": "Any",
+          "isAccessibleForFree": true,
+          "image": "https://biblioteca-estudio.jonhyvillatoro4.workers.dev/logo.png",
+          "keywords": "Biblia, Escuela Sabática, Himnario Adventista, La Fe de Jesús, Lemas JA, Diccionario Bíblico, proyección bíblica",
+          "featureList": [
+            "Lectura y comparación paralela de versiones bíblicas con descarga sin conexión",
+            "Lección diaria de Escuela Sabática con comentarios de Elena G. de White",
+            "Himnario Adventista con letra, búsqueda y video",
+            "Proyección en pantalla completa para segundo monitor",
+            "Temas bíblicos, notas personales, resaltados y respaldo local exportable",
+            "Curso La Fe de Jesús, Diccionario Bíblico, Lemas JA y Material de Apoyo",
+            "Asistente de estudio Uriel IA con clave propia de Gemini"
+          ],
+          "offers": { "@type": "Offer", "price": "0", "priceCurrency": "MXN" }
+        },
+        {
+          "@type": "FAQPage",
+          "mainEntity": [
+            {
+              "@type": "Question",
+              "name": "¿Qué es Biblioteca de Estudio?",
+              "acceptedAnswer": { "@type": "Answer", "text": "Es una aplicación web gratuita y local que reúne la Santa Biblia, la Escuela Sabática, el Himnario Adventista, La Fe de Jesús, Lemas JA, Diccionario Bíblico y material de apoyo en un solo lugar." }
+            },
+            {
+              "@type": "Question",
+              "name": "¿Funciona sin conexión a internet?",
+              "acceptedAnswer": { "@type": "Answer", "text": "Sí. Puedes descargar versiones completas de la Biblia y trimestres de Escuela Sabática para consultarlos sin conexión; las notas, resaltados y materiales se guardan localmente en el dispositivo." }
+            },
+            {
+              "@type": "Question",
+              "name": "¿Permite proyectar en una segunda pantalla o proyector?",
+              "acceptedAnswer": { "@type": "Answer", "text": "Sí. Incluye un modo de proyección en pantalla completa para versículos, himnos, temas bíblicos y Lemas JA." }
+            },
+            {
+              "@type": "Question",
+              "name": "¿Tiene costo usar la aplicación o Uriel IA?",
+              "acceptedAnswer": { "@type": "Answer", "text": "La aplicación es gratuita y sin registro obligatorio. Para usar Uriel IA cada usuario configura su propia clave de API de Google Gemini en Configuración." }
+            }
+          ]
+        }
+      ]
+    }
+  </script>
   <title>Biblioteca de Estudio</title>
 </head>
 
 <body>
   <div id="root"></div>
+  <noscript>
+    <main>
+      <h1>Biblioteca de Estudio</h1>
+      <p>Aplicación web gratuita para leer y estudiar la Biblia, consultar la Escuela Sabática, explorar el Himnario Adventista, La Fe de Jesús, Lemas JA, Diccionario Bíblico y proyectar contenido.</p>
+      <nav aria-label="Secciones principales">
+        <ul>
+          <li><a href="/app">Santa Biblia</a></li>
+          <li><a href="/app/lesson">Escuela Sabática</a></li>
+          <li><a href="/app/himnario">Himnario Adventista</a></li>
+          <li><a href="/app/fe-jesus">La Fe de Jesús</a></li>
+          <li><a href="/app/ideales-ja">Lemas JA</a></li>
+          <li><a href="/app/material">Material de Apoyo</a></li>
+          <li><a href="/app/dictionary">Diccionario Bíblico</a></li>
+          <li><a href="/app/donar">Aportaciones Voluntarias</a></li>
+        </ul>
+      </nav>
+    </main>
+  </noscript>
   <script type="module" src="/src/main.tsx"></script>
   <!-- Cloudflare Web Analytics -->
   <script type='module' src='https://static.cloudflareinsights.com/beacon.min.js'

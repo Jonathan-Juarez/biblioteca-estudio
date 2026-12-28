@@ -1,0 +1,28 @@
+# Biblioteca de Estudio
+
+> Aplicación web gratuita y local en español para leer la Biblia, estudiar la Escuela Sabática, explorar el Himnario Adventista y proyectar recursos de estudio bíblico.
+
+## Características principales
+
+- Lectura y comparación paralela de múltiples versiones bíblicas con búsqueda rápida por cita o frase.
+- Descarga sin conexión de versiones completas de la Biblia y trimestres de Escuela Sabática.
+- Notas personales, resaltados por color y temas bíblicos (concordancia personal) almacenados localmente con exportación e importación de respaldo.
+- Proyección en pantalla completa para segundo monitor (versículos, himnos, temas y Lemas).
+- Asistente de estudio bíblico Uriel IA usando la clave propia de Google Gemini del usuario.
+
+## Secciones
+
+- [Santa Biblia](https://biblioteca-estudio.jonhyvillatoro4.workers.dev/app): lectura, comparación paralela, resaltados, notas, lectura en voz alta y proyección.
+- [Escuela Sabática](https://biblioteca-estudio.jonhyvillatoro4.workers.dev/app/lesson): lección diaria, trimestres descargables, comentarios de Elena G. de White y notas.
+- [Himnario Adventista](https://biblioteca-estudio.jonhyvillatoro4.workers.dev/app/himnario): 613 himnos con letra, buscador y proyección de letra o video.
+- [La Fe de Jesús](https://biblioteca-estudio.jonhyvillatoro4.workers.dev/app/fe-jesus): curso bíblico con preguntas, referencias y notas personales.
+- [Lemas](https://biblioteca-estudio.jonhyvillatoro4.workers.dev/app/ideales-ja): votos, leyes, blanco, lema y Legión de Honor (DIA y DSA) para Aventureros, Conquistadores, JA, Bandera de México y MAF.
+- [Material de Apoyo](https://biblioteca-estudio.jonhyvillatoro4.workers.dev/app/material): sermones, estudios y categorías personalizadas locales.
+- [Diccionario Bíblico](https://biblioteca-estudio.jonhyvillatoro4.workers.dev/app/dictionary): consulta alfabética de términos bíblicos.
+- [Aportaciones Voluntarias](https://biblioteca-estudio.jonhyvillatoro4.workers.dev/app/donar): apoyo voluntario al proyecto gratuito.
+- [Configuración](https://biblioteca-estudio.jonhyvillatoro4.workers.dev/app/settings): tema, respaldo local, clave de Uriel IA, privacidad y términos.
+
+## Privacidad y uso
+
+- No requiere registro ni almacena datos personales en un servidor propio.
+- Los datos del usuario permanecen en el almacenamiento local del navegador y pueden respaldarse manualmente.

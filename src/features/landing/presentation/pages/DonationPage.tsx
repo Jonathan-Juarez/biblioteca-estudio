@@ -1,8 +1,11 @@
 import { useState } from 'react';
-import { Copy, Heart } from '../../../../core/theme/app_icon';
+import { Copy, Link2, Heart } from '../../../../core/theme/app_icon';
 import { ContainerFormat } from '../../../../core/components/ContainerFormat';
 import { SnackBarFormat } from '../../../../core/components/SnackBarFormat';
 import { getDonationDetails } from '../../../../core/utils/donation_details';
+
+const PAYPAL_BASE = 'https://www.paypal.me/JonathanJuarezV';
+const PAYPAL_AMOUNTS = [20, 50, 100] as const;
 
 export function DonationPage() {
   const donation = getDonationDetails();
@@ -26,14 +29,33 @@ export function DonationPage() {
     <>
       <div className="page-header"><h2>Aportación voluntaria</h2></div>
       <div className="donation-page">
-        <p className="donation-intro">Si Biblioteca de Estudio acompaña tu estudio, puedes contribuir a que siga creciendo y llegue a más personas. Cada aportación ayuda a sostener su mantenimiento y el desarrollo de nuevas herramientas.</p>
+        <p className="donation-intro">Tu aportación voluntaria ayuda a mantener Biblioteca de Estudio gratuita, rápida y sin anuncios.</p>
         <ContainerFormat variant="primary" className="donation-card">
           <div className="donation-title">
             <Heart size={20} aria-hidden="true" />
-            <h3>Tu apoyo hace la diferencia</h3>
+            <h3>Apoyar con PayPal</h3>
           </div>
           <div className="donation-copy">
-            <p>La transferencia es voluntaria. Gracias por ayudar a mantener este espacio y hacerlo cada vez más útil para quienes estudian la Biblia.</p>
+            <p>Elige un monto sugerido o ingresa el que desees directamente en PayPal. No se guardan datos de pago en la aplicación.</p>
+            <div className="donation-paypal-grid">
+              {PAYPAL_AMOUNTS.map((amount) => (
+                <a key={amount} className="btn-secondary donation-amount-btn" href={`${PAYPAL_BASE}/${amount}mxn`} target="_blank" rel="noopener noreferrer">
+                  <span>${amount} MXN</span>
+                  <Link2 size={14} aria-hidden="true" />
+                </a>
+              ))}
+              <a className="btn-primary donation-amount-btn" href={PAYPAL_BASE} target="_blank" rel="noopener noreferrer">
+                <span>Otro monto</span>
+                <Link2 size={14} aria-hidden="true" />
+              </a>
+            </div>
+          </div>
+          <hr className="divider" />
+          <div className="donation-title">
+            <Copy size={18} aria-hidden="true" />
+            <h3>Transferencia bancaria (SPEI)</h3>
+          </div>
+          <div className="donation-copy">
             {donationDetails ? (
               <dl className="donation-details">
                 <div><dt>Beneficiario</dt><dd>{donationDetails.beneficiary}</dd></div>

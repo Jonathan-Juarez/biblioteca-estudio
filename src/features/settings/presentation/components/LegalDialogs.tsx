@@ -13,7 +13,7 @@ const FEATURES = [
   'Temas Bíblicos (concordancia personal para proyectar en cadena)',
   'Escuela Sabática diaria y notas locales',
   'Himnario con letra y video sincronizado',
-  'Lemas JA, Diccionario y Material de Apoyo',
+  'Lemas, Diccionario y Material de Apoyo',
 ];
 
 const SHORTCUTS: ReadonlyArray<{ keys: string; label: string }> = [

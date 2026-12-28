@@ -598,6 +598,43 @@ input[type="range"]:active::-moz-range-thumb {
   margin-top: clamp(10px, 1.5vw, 18px);
 }
 
+.projector-bg-cover {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  opacity: 0.78;
+  filter: brightness(0.62);
+  pointer-events: none;
+  z-index: 0;
+}
+
+.projector-slide-anim {
+  position: relative;
+  z-index: 1;
+}
+
+.projector-ideal-title {
+  margin: 0 0 clamp(14px, 2.2vw, 28px);
+  text-align: center;
+  color: #ffffff;
+  font-family: var(--font-display);
+  font-size: clamp(1.8rem, 4.4vw, 3.6rem);
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  text-shadow: 0 3px 18px rgba(0, 0, 0, 0.65);
+}
+
+.projector-verse-text.is-ideal {
+  text-align: center;
+}
+
+.projector-verse-text.is-ideal .projector-list {
+  display: inline-block;
+  text-align: left;
+}
+
 .projector-list-intro {
   font-weight: 700;
   margin: 0 0 clamp(14px, 2vw, 24px);
