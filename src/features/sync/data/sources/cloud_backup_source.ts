@@ -7,12 +7,14 @@ const MAX_BACKUP_BYTES = 5 * 1024 * 1024;
 const COOLDOWN_MS = 15 * 60 * 1000;
 const DEBOUNCE_MS = 60 * 1000;
 const SYNC_META_KEY = 'be_cloud_sync_meta';
+export const CLOUD_SYNC_UPDATED_EVENT = 'be-cloud-sync-updated';
 const backupPath = (uid: string) => `${uid}/backup.json`;
 
 interface SyncMeta {
   uid: string;
   fingerprint: string;
   uploadedAt: number;
+  remoteUpdatedAt: string | null;
 }
 
 function readSyncMeta(uid: string): SyncMeta | null {
@@ -23,6 +25,11 @@ function readSyncMeta(uid: string): SyncMeta | null {
 function writeSyncMeta(meta: SyncMeta): void {
   const all = appStorage.getJson<Record<string, SyncMeta>>(SYNC_META_KEY, {});
   appStorage.setJson(SYNC_META_KEY, { ...all, [meta.uid]: meta });
+}
+
+function emitCloudSyncUpdated(remoteUpdatedAt: string | null): void {
+  if (typeof window === 'undefined') return;
+  window.dispatchEvent(new CustomEvent(CLOUD_SYNC_UPDATED_EVENT, { detail: { remoteUpdatedAt } }));
 }
 
 function toFriendlyCloudError(err: unknown, fallback: string): Error {
@@ -42,10 +49,10 @@ function toFriendlyCloudError(err: unknown, fallback: string): Error {
   return new Error(fallback);
 }
 
-// Cuenta si el dispositivo tiene datos de estudio propios para no sobrescribir la nube con vacío
+// Cuenta si el dispositivo tiene datos de estudio propios (incluyendo posiciones y Lemas)
 function hasLocalStudyData(): boolean {
   const backup = localBackupSource.exportBackup();
-  const dataKeys = ['lesson_notes', 'fe_jesus_notes', 'highlights', 'themes', 'studied_chapters', 'material_custom', 'material_categories', 'hymn_video_overrides'] as const;
+  const dataKeys = ['lesson_notes', 'fe_jesus_notes', 'highlights', 'themes', 'studied_chapters', 'material_custom', 'material_categories', 'reading_positions', 'ja_ideals_prefs', 'hymn_video_overrides'] as const;
   return dataKeys.some((ns) => (backup.records[ns]?.length ?? 0) > 0);
 }
 
@@ -55,7 +62,7 @@ function getBackupPayloadAndFingerprint(): { payload: string; fingerprint: strin
   return { payload: JSON.stringify(backup), fingerprint };
 }
 
-// Fuente de respaldo JSON privado en Supabase Storage con auto-respaldo ligero cada 15 min
+// Fuente de respaldo JSON privado en Supabase Storage sin re-descargar subidas propias
 export const cloudBackupSource = {
   isConfigured(): boolean {
     return supabaseClient !== null;
@@ -95,30 +102,35 @@ export const cloudBackupSource = {
       upsert: true,
     });
     if (error) throw toFriendlyCloudError(error, 'No se pudo subir el respaldo a la nube.');
-    writeSyncMeta({ uid, fingerprint, uploadedAt: Date.now() });
+
+    const remoteUpdatedAt = await this.getLastBackupDate(uid);
+    writeSyncMeta({ uid, fingerprint, uploadedAt: Date.now(), remoteUpdatedAt });
+    emitCloudSyncUpdated(remoteUpdatedAt);
     return 'uploaded';
   },
 
-  async restoreBackup(uid: string): Promise<number> {
+  async restoreBackup(uid: string, knownRemoteUpdatedAt?: string | null): Promise<number> {
     if (!supabaseClient) throw new Error('El respaldo en la nube no está configurado.');
     const { data, error } = await supabaseClient.storage.from(BUCKET).download(backupPath(uid));
     if (error || !data) throw toFriendlyCloudError(error, 'No se encontró un respaldo en la nube.');
     const raw = JSON.parse(await data.text()) as unknown;
     const applied = localBackupSource.mergeBackup(raw);
+    const remoteUpdatedAt = knownRemoteUpdatedAt ?? await this.getLastBackupDate(uid);
     const { fingerprint } = getBackupPayloadAndFingerprint();
     // uploadedAt en 0 para no bloquear con cooldown local la primera subida real tras restaurar
-    writeSyncMeta({ uid, fingerprint, uploadedAt: 0 });
+    writeSyncMeta({ uid, fingerprint, uploadedAt: 0, remoteUpdatedAt });
+    emitCloudSyncUpdated(remoteUpdatedAt);
     return applied;
   },
 
-  async restoreIfDeviceEmpty(uid: string): Promise<boolean> {
-    if (hasLocalStudyData()) return false;
-    try {
-      const applied = await this.restoreBackup(uid);
-      return applied > 0;
-    } catch {
-      return false;
-    }
+  // Descarga y fusiona solo si el archivo del servidor fue actualizado por OTRO dispositivo
+  async syncFromCloudIfNewer(uid: string): Promise<{ updated: boolean; applied: number; remoteUpdatedAt: string | null }> {
+    const remoteUpdatedAt = await this.getLastBackupDate(uid);
+    if (!remoteUpdatedAt) return { updated: false, applied: 0, remoteUpdatedAt: null };
+    const prev = readSyncMeta(uid);
+    if (prev?.remoteUpdatedAt === remoteUpdatedAt) return { updated: false, applied: 0, remoteUpdatedAt };
+    const applied = await this.restoreBackup(uid, remoteUpdatedAt);
+    return { updated: true, applied, remoteUpdatedAt };
   },
 
   async deleteAccount(): Promise<void> {
@@ -129,13 +141,25 @@ export const cloudBackupSource = {
     await supabaseClient.auth.signOut().catch(() => undefined);
   },
 
-  // Respaldo automático silencioso: solo sube si hay sesión, hubo cambios y pasaron 15 minutos
+  // Sincronización automática: baja cambios de otro dispositivo y sube cambios propios (1 min debounce / 15 min cooldown)
   startAutoSync(): () => void {
     if (!supabaseClient) return () => {};
     let timerId: number | null = null;
     let inFlight = false;
 
-    const trySync = async () => {
+    const tryPull = async () => {
+      if (inFlight || !navigator.onLine || !supabaseClient) return;
+      const { data } = await supabaseClient.auth.getSession();
+      const uid = data.session?.user?.id;
+      if (!uid) return;
+      appStorage.setAccountScope(uid);
+      inFlight = true;
+      try { await this.syncFromCloudIfNewer(uid); }
+      catch { /* Silencioso en segundo plano */ }
+      finally { inFlight = false; }
+    };
+
+    const tryPush = async () => {
       if (inFlight || !navigator.onLine || !supabaseClient) return;
       const { data } = await supabaseClient.auth.getSession();
       const uid = data.session?.user?.id;
@@ -147,10 +171,10 @@ export const cloudBackupSource = {
       const { fingerprint } = getBackupPayloadAndFingerprint();
       if (prev?.fingerprint === fingerprint) return;
 
-      const elapsed = prev ? Date.now() - prev.uploadedAt : COOLDOWN_MS;
+      const elapsed = prev?.uploadedAt ? Date.now() - prev.uploadedAt : COOLDOWN_MS;
       if (elapsed < COOLDOWN_MS) {
         if (timerId !== null) window.clearTimeout(timerId);
-        timerId = window.setTimeout(() => { void trySync(); }, COOLDOWN_MS - elapsed + 1000);
+        timerId = window.setTimeout(() => { void tryPush(); }, COOLDOWN_MS - elapsed + 1000);
         return;
       }
 
@@ -160,18 +184,20 @@ export const cloudBackupSource = {
       finally { inFlight = false; }
     };
 
-    const schedule = () => {
+    const schedulePush = () => {
       if (timerId !== null) window.clearTimeout(timerId);
-      timerId = window.setTimeout(() => { void trySync(); }, DEBOUNCE_MS);
+      timerId = window.setTimeout(() => { void tryPush(); }, DEBOUNCE_MS);
     };
 
-    window.addEventListener(STUDY_DATA_CHANGED_EVENT, schedule);
-    window.addEventListener('online', schedule);
-    schedule();
+    const onOnline = () => { void tryPull().then(() => schedulePush()); };
+
+    window.addEventListener(STUDY_DATA_CHANGED_EVENT, schedulePush);
+    window.addEventListener('online', onOnline);
+    void tryPull().then(() => schedulePush());
     return () => {
       if (timerId !== null) window.clearTimeout(timerId);
-      window.removeEventListener(STUDY_DATA_CHANGED_EVENT, schedule);
-      window.removeEventListener('online', schedule);
+      window.removeEventListener(STUDY_DATA_CHANGED_EVENT, schedulePush);
+      window.removeEventListener('online', onOnline);
     };
   },
 };

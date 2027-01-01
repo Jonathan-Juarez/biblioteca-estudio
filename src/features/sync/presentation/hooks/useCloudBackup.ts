@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import type { User } from '@supabase/supabase-js';
 import { appStorage } from '../../../../core/storage/app_storage';
-import { cloudBackupSource } from '../../data/sources/cloud_backup_source';
+import { CLOUD_SYNC_UPDATED_EVENT, cloudBackupSource } from '../../data/sources/cloud_backup_source';
 import { supabaseClient } from '../../data/sources/supabase_client';
 
 // Hook de sesión Google y respaldo JSON privado en Supabase Storage
@@ -9,7 +9,7 @@ export function useCloudBackup(onNotify: (message: string, type?: 'success' | 'e
   const [user, setUser] = useState<User | null>(null);
   const [lastBackupAt, setLastBackupAt] = useState<string | null>(null);
   const [busyAction, setBusyAction] = useState<'auth' | 'upload' | 'restore' | 'delete' | null>(null);
-  const checkedRestoreRef = useRef<string | null>(null);
+  const checkedSyncRef = useRef<string | null>(null);
 
   const refreshLastBackup = useCallback(async (uid: string) => {
     setLastBackupAt(await cloudBackupSource.getLastBackupDate(uid));
@@ -18,6 +18,12 @@ export function useCloudBackup(onNotify: (message: string, type?: 'success' | 'e
   useEffect(() => {
     if (!supabaseClient) return;
     let mounted = true;
+
+    const onSyncUpdated = (event: Event) => {
+      const remoteUpdatedAt = (event as CustomEvent<{ remoteUpdatedAt: string | null }>).detail?.remoteUpdatedAt;
+      if (mounted && remoteUpdatedAt) setLastBackupAt(remoteUpdatedAt);
+    };
+    window.addEventListener(CLOUD_SYNC_UPDATED_EVENT, onSyncUpdated);
 
     const handleSessionUser = async (nextUser: User | null, allowReload = true) => {
       if (!mounted) return;
@@ -28,13 +34,19 @@ export function useCloudBackup(onNotify: (message: string, type?: 'success' | 'e
         if (allowReload && scopeChanged) window.location.reload();
         return;
       }
-      void refreshLastBackup(nextUser.id);
-      if (checkedRestoreRef.current !== nextUser.id) {
-        checkedRestoreRef.current = nextUser.id;
-        const restored = await cloudBackupSource.restoreIfDeviceEmpty(nextUser.id);
-        if (restored && mounted) {
-          onNotify('Respaldo restaurado automáticamente desde la nube.', 'success');
+      if (checkedSyncRef.current !== nextUser.id) {
+        checkedSyncRef.current = nextUser.id;
+        try {
+          const result = await cloudBackupSource.syncFromCloudIfNewer(nextUser.id);
+          if (mounted) setLastBackupAt(result.remoteUpdatedAt);
+          if (result.updated && result.applied > 0 && mounted) {
+            onNotify('Cambios sincronizados desde la nube.', 'success');
+          }
+        } catch {
+          void refreshLastBackup(nextUser.id);
         }
+      } else {
+        void refreshLastBackup(nextUser.id);
       }
       if (allowReload && scopeChanged && mounted) window.location.reload();
     };
@@ -44,7 +56,11 @@ export function useCloudBackup(onNotify: (message: string, type?: 'success' | 'e
       const shouldReload = event === 'SIGNED_IN' || event === 'SIGNED_OUT';
       void handleSessionUser(session?.user ?? null, shouldReload);
     });
-    return () => { mounted = false; subscription.unsubscribe(); };
+    return () => {
+      mounted = false;
+      window.removeEventListener(CLOUD_SYNC_UPDATED_EVENT, onSyncUpdated);
+      subscription.unsubscribe();
+    };
   }, [onNotify, refreshLastBackup]);
 
   const signInWithGoogle = useCallback(async () => {
