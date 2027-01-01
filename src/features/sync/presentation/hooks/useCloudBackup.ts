@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import type { User } from '@supabase/supabase-js';
+import { appStorage } from '../../../../core/storage/app_storage';
 import { cloudBackupSource } from '../../data/sources/cloud_backup_source';
 import { supabaseClient } from '../../data/sources/supabase_client';
 
@@ -20,8 +21,13 @@ export function useCloudBackup(onNotify: (message: string, type?: 'success' | 'e
 
     const handleSessionUser = async (nextUser: User | null) => {
       if (!mounted) return;
+      const scopeChanged = appStorage.setAccountScope(nextUser?.id ?? null);
       setUser(nextUser);
-      if (!nextUser) { setLastBackupAt(null); return; }
+      if (!nextUser) {
+        setLastBackupAt(null);
+        if (scopeChanged) window.location.reload();
+        return;
+      }
       void refreshLastBackup(nextUser.id);
       if (checkedRestoreRef.current !== nextUser.id) {
         checkedRestoreRef.current = nextUser.id;
@@ -30,6 +36,7 @@ export function useCloudBackup(onNotify: (message: string, type?: 'success' | 'e
           onNotify('Respaldo restaurado automáticamente desde la nube.', 'success');
         }
       }
+      if (scopeChanged && mounted) window.location.reload();
     };
 
     void supabaseClient.auth.getUser().then(({ data }) => handleSessionUser(data.user ?? null));
@@ -63,9 +70,9 @@ export function useCloudBackup(onNotify: (message: string, type?: 'success' | 'e
     if (!user) return;
     setBusyAction('upload');
     try {
-      await cloudBackupSource.uploadBackup(user.id);
+      const result = await cloudBackupSource.uploadBackup(user.id);
       await refreshLastBackup(user.id);
-      onNotify('Respaldo guardado en la nube.', 'success');
+      onNotify(result === 'unchanged' ? 'Tu respaldo en la nube ya está al día.' : 'Respaldo guardado en la nube.', 'success');
     } catch (err) {
       onNotify(err instanceof Error ? err.message : 'No se pudo subir el respaldo.', 'error');
     } finally { setBusyAction(null); }

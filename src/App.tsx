@@ -47,6 +47,17 @@ function AppLayout() {
     return () => window.removeEventListener('keydown', onKeyDown);
   }, []);
 
+  // Activa respaldo automático en segundo plano (15 min) solo si existe sesión de Supabase
+  useEffect(() => {
+    const hasSession = Object.keys(localStorage).some((k) => k.startsWith('sb-') && k.endsWith('-auth-token'));
+    if (!hasSession) return;
+    let stop = () => {};
+    void import('./features/sync/data/sources/cloud_backup_source').then(({ cloudBackupSource }) => {
+      stop = cloudBackupSource.startAutoSync();
+    });
+    return () => stop();
+  }, []);
+
   return (
     <div className="app-shell">
       <SideBarFormat />

@@ -296,17 +296,9 @@ export function SettingsPage() {
                 </div>
                 {cloud.user && (
                   <div className="row-between row-wrap">
-                    <div className="row-wrap">
-                      <button type="button" className="btn-primary" disabled={cloud.busyAction !== null} onClick={() => void cloud.uploadBackup()}>
-                        <Upload size={15} /><span>{cloud.busyAction === 'upload' ? 'Subiendo...' : 'Subir respaldo'}</span>
-                      </button>
-                      <button type="button" className="btn-secondary" disabled={cloud.busyAction !== null} onClick={() => void cloud.restoreBackup()}>
-                        <Download size={15} /><span>{cloud.busyAction === 'restore' ? 'Restaurando...' : 'Restaurar respaldo'}</span>
-                      </button>
-                      <button type="button" className="btn-secondary" disabled={cloud.busyAction !== null} onClick={() => void cloud.signOut()}>
-                        <span>Cerrar sesión</span>
-                      </button>
-                    </div>
+                    <button type="button" className="btn-secondary" disabled={cloud.busyAction !== null} onClick={() => void cloud.signOut()}>
+                      <span>Cerrar sesión</span>
+                    </button>
                     <button type="button" className="btn-danger-icon row-gap" disabled={cloud.busyAction !== null} onClick={() => setDeleteAccountOpen(true)}>
                       <Trash2 size={15} /><span>Eliminar cuenta</span>
                     </button>

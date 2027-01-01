@@ -27,14 +27,22 @@ export function SideBarFormat() {
   useLayoutEffect(() => {
     const nav = navRef.current;
     const indicator = indicatorRef.current;
-    const active = nav?.querySelector<HTMLElement>('.nav-link.active');
-    if (!nav || !indicator || !active) { if (indicator) indicator.style.opacity = '0'; return; }
-    const navRect = nav.getBoundingClientRect();
-    const activeRect = active.getBoundingClientRect();
-    indicator.style.opacity = '1';
-    indicator.style.width = `${activeRect.width}px`;
-    indicator.style.height = `${activeRect.height}px`;
-    indicator.style.transform = `translate(${activeRect.left - navRect.left}px, ${activeRect.top - navRect.top + nav.scrollTop}px)`;
+    if (!nav || !indicator) return;
+    const update = () => {
+      const active = nav.querySelector<HTMLElement>('.nav-link.active');
+      if (!active) { indicator.style.opacity = '0'; return; }
+      const navRect = nav.getBoundingClientRect();
+      const activeRect = active.getBoundingClientRect();
+      indicator.style.opacity = '1';
+      indicator.style.width = `${activeRect.width}px`;
+      indicator.style.height = `${activeRect.height}px`;
+      indicator.style.transform = `translate(${activeRect.left - navRect.left}px, ${activeRect.top - navRect.top + nav.scrollTop}px)`;
+    };
+    update();
+    const ro = new ResizeObserver(update);
+    ro.observe(nav);
+    window.addEventListener('resize', update);
+    return () => { ro.disconnect(); window.removeEventListener('resize', update); };
   }, [pathname, collapsed, mobileOpen]);
 
   return (
