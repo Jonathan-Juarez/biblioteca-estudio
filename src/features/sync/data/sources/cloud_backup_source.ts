@@ -5,7 +5,7 @@ import { supabaseClient } from './supabase_client';
 const BUCKET = 'backups';
 const MAX_BACKUP_BYTES = 5 * 1024 * 1024;
 const COOLDOWN_MS = 15 * 60 * 1000;
-const DEBOUNCE_MS = 10 * 1000;
+const DEBOUNCE_MS = 60 * 1000;
 const SYNC_META_KEY = 'be_cloud_sync_meta';
 const backupPath = (uid: string) => `${uid}/backup.json`;
 
@@ -106,7 +106,8 @@ export const cloudBackupSource = {
     const raw = JSON.parse(await data.text()) as unknown;
     const applied = localBackupSource.mergeBackup(raw);
     const { fingerprint } = getBackupPayloadAndFingerprint();
-    writeSyncMeta({ uid, fingerprint, uploadedAt: Date.now() });
+    // uploadedAt en 0 para no bloquear con cooldown local la primera subida real tras restaurar
+    writeSyncMeta({ uid, fingerprint, uploadedAt: 0 });
     return applied;
   },
 

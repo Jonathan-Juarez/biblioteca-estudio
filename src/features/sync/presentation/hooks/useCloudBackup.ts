@@ -19,13 +19,13 @@ export function useCloudBackup(onNotify: (message: string, type?: 'success' | 'e
     if (!supabaseClient) return;
     let mounted = true;
 
-    const handleSessionUser = async (nextUser: User | null) => {
+    const handleSessionUser = async (nextUser: User | null, allowReload = true) => {
       if (!mounted) return;
       const scopeChanged = appStorage.setAccountScope(nextUser?.id ?? null);
       setUser(nextUser);
       if (!nextUser) {
         setLastBackupAt(null);
-        if (scopeChanged) window.location.reload();
+        if (allowReload && scopeChanged) window.location.reload();
         return;
       }
       void refreshLastBackup(nextUser.id);
@@ -36,12 +36,13 @@ export function useCloudBackup(onNotify: (message: string, type?: 'success' | 'e
           onNotify('Respaldo restaurado automáticamente desde la nube.', 'success');
         }
       }
-      if (scopeChanged && mounted) window.location.reload();
+      if (allowReload && scopeChanged && mounted) window.location.reload();
     };
 
-    void supabaseClient.auth.getUser().then(({ data }) => handleSessionUser(data.user ?? null));
-    const { data: { subscription } } = supabaseClient.auth.onAuthStateChange((_event, session) => {
-      void handleSessionUser(session?.user ?? null);
+    void supabaseClient.auth.getUser().then(({ data }) => handleSessionUser(data.user ?? null, false));
+    const { data: { subscription } } = supabaseClient.auth.onAuthStateChange((event, session) => {
+      const shouldReload = event === 'SIGNED_IN' || event === 'SIGNED_OUT';
+      void handleSessionUser(session?.user ?? null, shouldReload);
     });
     return () => { mounted = false; subscription.unsubscribe(); };
   }, [onNotify, refreshLastBackup]);
