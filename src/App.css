@@ -610,6 +610,16 @@ input[type="range"]:active::-moz-range-thumb {
   z-index: 0;
 }
 
+.projector-slide-img {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: fill;
+  background: #000;
+  z-index: 1;
+}
+
 .projector-slide-anim {
   position: relative;
   z-index: 1;
@@ -894,11 +904,92 @@ input[type="range"]:active::-moz-range-thumb {
 
 .hymn-video-controls {
   margin: 0 0 16px;
+  flex-wrap: wrap;
 }
 
 .hymn-video-controls input[type="range"] {
   flex: 1 1 100px;
   min-width: 70px;
+}
+
+.hymn-local-bar {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin: 0 0 16px;
+  padding: 12px;
+  border-radius: 14px;
+  background: var(--surface-card, rgba(255, 255, 255, 0.04));
+  border: 1px solid var(--border-subtle, rgba(255, 255, 255, 0.08));
+}
+
+.hymn-local-modes {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.hymn-local-audio-group,
+.hymn-local-options {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.hymn-local-options {
+  padding-left: 12px;
+  border-left: 1px solid var(--border-subtle, rgba(255, 255, 255, 0.14));
+}
+
+@media (max-width: 640px) {
+  .hymn-local-options {
+    padding-left: 0;
+    border-left: none;
+    width: 100%;
+  }
+}
+
+.hymn-local-hint {
+  margin-left: auto;
+  font-size: 0.82rem;
+  color: var(--text-muted);
+}
+
+.hymn-local-transport {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+}
+
+.hymn-local-transport > input[type="range"] {
+  flex: 1 1 140px;
+  min-width: 90px;
+}
+
+.hymn-volume-group {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex: 0 1 120px;
+  min-width: 90px;
+}
+
+.hymn-volume-group input[type="range"] {
+  width: 100%;
+}
+
+@media (max-width: 640px) {
+  .hymn-local-hint {
+    margin-left: 0;
+    width: 100%;
+  }
+  .hymn-volume-group {
+    flex: 1 1 100%;
+  }
 }
 
 /* Panel derecho persistente de Uriel IA y tarjetas de pregunta */
@@ -1593,6 +1684,14 @@ input[type="range"]:active::-moz-range-thumb {
   .page-header>.bible-toolbar-actions {
     flex-wrap: nowrap;
     gap: clamp(2px, 0.8vw, 8px);
+  }
+
+  .page-header>.hymn-action-row {
+    flex-wrap: nowrap;
+    width: calc(100% + 102px);
+    max-width: calc(100% + 102px);
+    margin: 0 -52px 0 -50px;
+    gap: 8px;
   }
 
   .lesson-cover-hero {

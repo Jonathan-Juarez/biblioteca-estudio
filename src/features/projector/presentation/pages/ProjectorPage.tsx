@@ -130,7 +130,10 @@ export function ProjectorPage() {
 
   return (
     <div className={`projector-shell ${data.bgColor ? 'has-solid-bg' : ''} ${isBlackout || data.isBlackout ? 'projector-blackout' : ''}`} onDoubleClick={toggleFullscreen} onTouchStart={onTouchStart} onTouchEnd={onTouchEnd}>
-      {!isBlackout && !data.isBlackout && data.type !== 'youtube-video' && data.bgSrc && (
+      {!isBlackout && !data.isBlackout && data.type === 'hymn' && data.coverSrc && !data.content && (
+        <img src={data.coverSrc} alt={data.title ?? ''} className="projector-slide-img" />
+      )}
+      {!isBlackout && !data.isBlackout && data.type !== 'youtube-video' && !(data.type === 'hymn' && data.coverSrc && !data.content) && data.bgSrc && (
         <img src={data.bgSrc} alt="" aria-hidden="true" className="projector-bg-cover" />
       )}
       {!isBlackout && !data.isBlackout && data.type !== 'youtube-video' && (

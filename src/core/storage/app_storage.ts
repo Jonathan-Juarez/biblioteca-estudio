@@ -19,6 +19,7 @@ const DEVICE_KEYS = new Set([
   'be_ai_history',
   'be_verse_hint_seen',
   'be_cloud_sync_meta',
+  'be_hymn_local_prefs',
 ]);
 
 let activeUid: string | null = (() => {

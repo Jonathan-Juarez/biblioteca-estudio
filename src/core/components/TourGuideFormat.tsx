@@ -25,8 +25,9 @@ const SECTION_TOURS: Record<string, SectionTour> = {
   '/app/himnario': {
     id: 'himnario',
     steps: [
-      { target: '[data-tour="nav-pill"]', title: 'Busca entre los 613 himnos', body: 'Toca aquí para buscar cualquier himno por número, título o frase de la letra.' },
-      { target: '[data-tour="hymn-project"]', title: 'Proyecta letra o video', body: 'Elige proyectar solo las estrofas o el video sincronizado en otra pantalla.' },
+      { target: '[data-tour="hymn-search"]', title: 'Busca entre los 613 himnos', body: 'Toca la lupa para buscar cualquier himno por número, título o frase de la letra.' },
+      { target: '[data-tour="hymn-local"]', title: 'Proyección local y audio offline', body: 'Proyecta las diapositivas de letra. En la flecha puedes vincular tus carpetas de MP3 (Cantado o Instrumental) sin subir archivos al servidor y elegir el modo abajo.' },
+      { target: '[data-tour="hymn-youtube"]', title: 'Proyección con YouTube', body: 'Proyecta el video del himno desde YouTube. En la flecha puedes ver el enlace original, cambiarlo o restablecerlo.' },
     ],
   },
   '/app/material': {

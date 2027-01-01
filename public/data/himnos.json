@@ -67,9 +67,10 @@
     "num": 6,
     "title": "Hosanna",
     "stanzas": [
-      "¡Hosanna! ¡Hosanna! ¡Hosanna!\r\nEn cielo y tierra, es del Señor\r\nla gloria y potestad,\r\ny nos circunda con su amor\r\npor la eternidad.",
-      "Alzad, pues, himnos de loor,\r\nque es grato a nuestro Dios;\r\na él rindamos todo honor\r\nahora y siempre, amén.",
-      "¡A Dios rindamos todo honor,\r\ntodo honor, todo honor!\r\n¡A Dios rindamos todo honor,\r\nahora y siempre! Amén."
+      "¡Hosanna! ¡Hosanna! ¡Hosanna!\r\nEn cielo y tierra, es del Señor\r\nla gloria y potestad,",
+      "y nos circunda con su amor\r\npor la eternidad.\r\nAlzad, pues, himnos de loor,\r\nque es grato a nuestro Dios;",
+      "a él rindamos todo honor\r\nahora y siempre, amén.\r\n¡A Dios rindamos todo honor,\r\ntodo honor, todo honor!",
+      "¡A Dios rindamos todo honor,\r\nahora y siempre! Amén."
     ],
     "mp3Url": "https://docs.google.com/uc?export=download&id=10hMya8B6iq7eEvKnyZvbQ2-JMAIOe9Jr"
   },
@@ -848,8 +849,9 @@
     "num": 77,
     "title": "Sea exaltado",
     "stanzas": [
-      "Sea exaltado el Señor, exaltado\r\nen cielo y tierra.\r\nSea exaltado, por siempre exaltado;\r\nsu nombre alabaré.",
-      "Dios sin igual,\r\npara siempre él reinará.\r\nSu creación\r\nse alegra en adorarlo.\r\nSea exaltado el Señor\r\ncon mi vida también."
+      "Sea exaltado el Señor, exaltado\r\nen cielo y tierra.\r\nSea exaltado, por siempre exaltado;",
+      "su nombre alabaré.\r\nDios sin igual,\r\npara siempre él reinará.\r\nSu creación",
+      "se alegra en adorarlo.\r\nSea exaltado el Señor\r\ncon mi vida también."
     ],
     "mp3Url": "https://docs.google.com/uc?export=download&id=19WDI0tErvvCSqAhfy6QYnMgWr31Ds_Kk"
   },
@@ -1160,12 +1162,9 @@
     "title": "Jesús resucitado",
     "stanzas": [
       "Jesús, Jesús mi Cristo vive hoy.\r\nHablándome, mirándome, conmigo va el Señor.\r\nJesús, Jesús, imparte salvación.\r\nContento voy, pues suyo soy:\r\nganó mi corazón.",
-      "Jesús resucitado está en el mundo hoy.\r\nLos hombres no lo creen. mas yo seguro estoy.",
-      "Su tierna mano siento y puedo oír su voz,\r\ny encuentro dondequiera al Salvador.",
-      "Por dondequiera miro, lo puedo contemplar.\r\nY si la angustia llena mi alma de pesar,",
-      "yo sé que Cristo vive y al fin me llevará\r\nal a mansión del cielo, donde él está.",
-      "¡Alégrate, cristiano! Tu voz levanta ya\r\ny canta aleluya al Padre celestial.",
-      "Nos trajo esperanza de eterna salvación,\r\npues en su Hijo amado hay redención."
+      "Jesús resucitado está en el mundo hoy.\r\nLos hombres no lo creen. mas yo seguro estoy.\r\nSu tierna mano siento y puedo oír su voz,\r\ny encuentro dondequiera al Salvador.",
+      "Por dondequiera miro, lo puedo contemplar.\r\nY si la angustia llena mi alma de pesar,\r\nyo sé que Cristo vive y al fin me llevará\r\nal a mansión del cielo, donde él está.",
+      "¡Alégrate, cristiano! Tu voz levanta ya\r\ny canta aleluya al Padre celestial.\r\nNos trajo esperanza de eterna salvación,\r\npues en su Hijo amado hay redención."
     ],
     "mp3Url": "https://docs.google.com/uc?export=download&id=11d2W5ug-sl4F_uPWRRIDdUqRmGm05BXo"
   },
