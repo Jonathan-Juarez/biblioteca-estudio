@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import type { User } from '@supabase/supabase-js';
 import { appStorage } from '../../../../core/storage/app_storage';
 import { CLOUD_SYNC_UPDATED_EVENT, cloudBackupSource } from '../../data/sources/cloud_backup_source';
@@ -9,7 +9,6 @@ export function useCloudBackup(onNotify: (message: string, type?: 'success' | 'e
   const [user, setUser] = useState<User | null>(null);
   const [lastBackupAt, setLastBackupAt] = useState<string | null>(null);
   const [busyAction, setBusyAction] = useState<'auth' | 'upload' | 'restore' | 'delete' | null>(null);
-  const checkedSyncRef = useRef<string | null>(null);
 
   const refreshLastBackup = useCallback(async (uid: string) => {
     setLastBackupAt(await cloudBackupSource.getLastBackupDate(uid));
@@ -25,43 +24,38 @@ export function useCloudBackup(onNotify: (message: string, type?: 'success' | 'e
     };
     window.addEventListener(CLOUD_SYNC_UPDATED_EVENT, onSyncUpdated);
 
-    const handleSessionUser = async (nextUser: User | null, allowReload = true) => {
+    const handleSessionUser = async (nextUser: User | null, event: string) => {
       if (!mounted) return;
       const scopeChanged = appStorage.setAccountScope(nextUser?.id ?? null);
       setUser(nextUser);
       if (!nextUser) {
         setLastBackupAt(null);
-        if (allowReload && scopeChanged) window.location.reload();
+        if (event === 'SIGNED_OUT' && scopeChanged) window.location.reload();
         return;
       }
-      if (checkedSyncRef.current !== nextUser.id) {
-        checkedSyncRef.current = nextUser.id;
+      cloudBackupSource.startAutoSync();
+      if (event === 'SIGNED_IN' && scopeChanged) {
         try {
           const result = await cloudBackupSource.syncFromCloudIfNewer(nextUser.id);
           if (mounted) setLastBackupAt(result.remoteUpdatedAt);
-          if (result.updated && result.applied > 0 && mounted) {
-            onNotify('Cambios sincronizados desde la nube.', 'success');
-          }
-        } catch {
-          void refreshLastBackup(nextUser.id);
+        } catch (err) {
+          console.warn('[cloud-sync] pull on sign-in failed:', err);
         }
-      } else {
-        void refreshLastBackup(nextUser.id);
+        if (mounted) window.location.reload();
+        return;
       }
-      if (allowReload && scopeChanged && mounted) window.location.reload();
+      void refreshLastBackup(nextUser.id);
     };
 
-    void supabaseClient.auth.getUser().then(({ data }) => handleSessionUser(data.user ?? null, false));
     const { data: { subscription } } = supabaseClient.auth.onAuthStateChange((event, session) => {
-      const shouldReload = event === 'SIGNED_IN' || event === 'SIGNED_OUT';
-      void handleSessionUser(session?.user ?? null, shouldReload);
+      void handleSessionUser(session?.user ?? null, event);
     });
     return () => {
       mounted = false;
       window.removeEventListener(CLOUD_SYNC_UPDATED_EVENT, onSyncUpdated);
       subscription.unsubscribe();
     };
-  }, [onNotify, refreshLastBackup]);
+  }, [refreshLastBackup]);
 
   const signInWithGoogle = useCallback(async () => {
     setBusyAction('auth');
