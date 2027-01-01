@@ -1,6 +1,6 @@
-import { useEffect, useRef, useState, type ChangeEvent, type MouseEvent } from 'react';
+import { useCallback, useEffect, useRef, useState, type ChangeEvent, type MouseEvent } from 'react';
 import { useLocation } from 'react-router-dom';
-import { Check, Download, Eye, EyeOff, Image, Info, Monitor, Send, ShieldCheck, Upload } from '../../../../core/theme/app_icon';
+import { Check, Download, Eye, EyeOff, Image, Info, Monitor, Send, ShieldCheck, Trash2, Upload } from '../../../../core/theme/app_icon';
 import { LegalConsentDialog, LegalDialogs, WHATSAPP_SUPPORT_URL, type LegalModalType } from '../components/LegalDialogs';
 import { ContainerFormat } from '../../../../core/components/ContainerFormat';
 import { SnackBarFormat } from '../../../../core/components/SnackBarFormat';
@@ -8,6 +8,7 @@ import { speechService } from '../../../../core/audio/speech_service';
 import { projectorChannel, type ProjectorScreen } from '../../../../core/realtime/projector_channel';
 import { BIBLE_VERSIONS } from '../../../../core/utils/bible_constants';
 import { localBackupSource, MAX_BACKUP_SIZE_BYTES, type LocalBackup } from '../../../backup/data/sources/local_backup_source';
+import { useCloudBackup } from '../../../sync/presentation/hooks/useCloudBackup';
 import { ACCENT_PRESETS } from '../../domain/entities/AppSettings';
 import type { ThemeMode } from '../../../../core/storage/app_storage';
 import { BackgroundsDialog } from '../components/BackgroundsDialog';
@@ -21,8 +22,9 @@ export function SettingsPage() {
   const [legalModal, setLegalModal] = useState<LegalModalType>(null);
   const [privacyOpen, setPrivacyOpen] = useState(false);
   const [toast, setToast] = useState('');
-  const [toastType, setToastType] = useState<'success' | 'error'>('success');
+  const [toastType, setToastType] = useState<'success' | 'error' | 'info'>('success');
   const [showGeminiKey, setShowGeminiKey] = useState(false);
+  const [deleteAccountOpen, setDeleteAccountOpen] = useState(false);
   const [backupPreview, setBackupPreview] = useState<{ backup: LocalBackup; name: string; count: number } | null>(null);
   const [screens, setScreens] = useState<ProjectorScreen[]>(() => {
     const saved = projectorChannel.getSavedScreen();
@@ -55,10 +57,11 @@ export function SettingsPage() {
     document.documentElement.style.setProperty('--theme-origin-y', `${bounds.top + bounds.height / 2}px`);
     void document.startViewTransition(update);
   };
-  const notify = (message: string, type: 'success' | 'error' = 'success') => {
+  const notify = useCallback((message: string, type: 'success' | 'error' | 'info' = 'success') => {
     setToast(message);
     setToastType(type);
-  };
+  }, []);
+  const cloud = useCloudBackup(notify);
 
   const exportBackup = () => {
     try {
@@ -277,6 +280,42 @@ export function SettingsPage() {
             )}
           </div>
           <hr className="divider" />
+          {cloud.isConfigured && (
+            <>
+              <div className="col-gap">
+                <div className="row-between row-wrap">
+                  <div className="col-gap">
+                    <h4>Cuenta y respaldo en la nube</h4>
+                    <p>{cloud.user ? `Conectado como ${cloud.user.email ?? 'usuario Google'}${cloud.lastBackupAt ? ` · Último respaldo: ${new Date(cloud.lastBackupAt).toLocaleString('es-MX', { dateStyle: 'medium', timeStyle: 'short' })}` : ' · Sin respaldo en la nube aún'}` : 'Opcional: guarda tu respaldo JSON privado (solo texto, sin imágenes) con tu cuenta de Google.'}</p>
+                  </div>
+                  {!cloud.user && (
+                    <button type="button" className="btn-primary" disabled={cloud.busyAction !== null} onClick={() => void cloud.signInWithGoogle()}>
+                      <span>{cloud.busyAction === 'auth' ? 'Conectando...' : 'Continuar con Google'}</span>
+                    </button>
+                  )}
+                </div>
+                {cloud.user && (
+                  <div className="row-between row-wrap">
+                    <div className="row-wrap">
+                      <button type="button" className="btn-primary" disabled={cloud.busyAction !== null} onClick={() => void cloud.uploadBackup()}>
+                        <Upload size={15} /><span>{cloud.busyAction === 'upload' ? 'Subiendo...' : 'Subir respaldo'}</span>
+                      </button>
+                      <button type="button" className="btn-secondary" disabled={cloud.busyAction !== null} onClick={() => void cloud.restoreBackup()}>
+                        <Download size={15} /><span>{cloud.busyAction === 'restore' ? 'Restaurando...' : 'Restaurar respaldo'}</span>
+                      </button>
+                      <button type="button" className="btn-secondary" disabled={cloud.busyAction !== null} onClick={() => void cloud.signOut()}>
+                        <span>Cerrar sesión</span>
+                      </button>
+                    </div>
+                    <button type="button" className="btn-danger-icon row-gap" disabled={cloud.busyAction !== null} onClick={() => setDeleteAccountOpen(true)}>
+                      <Trash2 size={15} /><span>Eliminar cuenta</span>
+                    </button>
+                  </div>
+                )}
+              </div>
+              <hr className="divider" />
+            </>
+          )}
           <h4>Sistema</h4>
           <div className="system-grid">
             <button type="button" className="btn-secondary system-action" onClick={() => setBgModal(true)}><Image size={24} /><span>Fondo Presentación</span></button>
@@ -288,6 +327,20 @@ export function SettingsPage() {
           </div>
         </div>
       </ContainerFormat>
+      {deleteAccountOpen && (
+        <div className="modal-backdrop" onClick={() => setDeleteAccountOpen(false)}>
+          <div className="modal-card" role="dialog" aria-modal="true" aria-labelledby="delete-account-title" onClick={(e) => e.stopPropagation()}>
+            <h3 id="delete-account-title">Eliminar cuenta</h3>
+            <p>Se eliminará permanentemente tu cuenta y tu respaldo guardado en la nube. Los datos locales de este dispositivo no se borrarán.</p>
+            <div className="row-end">
+              <button type="button" className="btn-secondary" onClick={() => setDeleteAccountOpen(false)}>Cancelar</button>
+              <button type="button" className="btn-danger-icon" disabled={cloud.busyAction === 'delete'} onClick={async () => { await cloud.deleteAccount(); setDeleteAccountOpen(false); }}>
+                {cloud.busyAction === 'delete' ? 'Eliminando...' : 'Eliminar cuenta'}
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
     </>
   );
 }

@@ -1,4 +1,5 @@
 import { httpGetJson } from '../../../../core/network/http_client';
+import { appStorage } from '../../../../core/storage/app_storage';
 
 export interface DictionaryRef {
   readonly reference: string;
@@ -12,19 +13,53 @@ export interface DictionaryEntry {
 }
 
 const LETTERS = 'abcdefghijklmnopqrstuvwxyz'.split('');
+const DICT_CACHE = 'be-dictionary-v1';
+const DICT_OFFLINE_KEY = 'be_dictionary_offline';
 const letterCache = new Map<string, DictionaryEntry[]>();
 
 function normalizeText(text: string): string {
   return text.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
 }
 
-// Fuente local del Diccionario Bíblico en español (exportado de diccionario.db)
+// Fuente local del Diccionario Bíblico en español con descarga offline opcional
 export const dictionaryRemoteSource = {
+  isDownloaded(): boolean {
+    return appStorage.getJson<boolean>(DICT_OFFLINE_KEY, false);
+  },
+  async downloadAll(onProgress?: (pct: number) => void): Promise<void> {
+    if (typeof caches === 'undefined') throw new Error('Almacenamiento offline no disponible en este navegador.');
+    const cache = await caches.open(DICT_CACHE);
+    for (let i = 0; i < LETTERS.length; i += 5) {
+      const batch = LETTERS.slice(i, i + 5);
+      await Promise.all(batch.map(async (l) => {
+        const url = `/data/diccionario/${l}.json`;
+        const res = await fetch(url);
+        if (!res.ok) throw new Error('No se pudo descargar el diccionario completo en este momento.');
+        await cache.put(url, res.clone());
+      }));
+      onProgress?.(Math.min(100, Math.round(((i + batch.length) / LETTERS.length) * 100)));
+    }
+    appStorage.setJson(DICT_OFFLINE_KEY, true);
+  },
+  async removeOffline(): Promise<void> {
+    if (typeof caches !== 'undefined') await caches.delete(DICT_CACHE);
+    appStorage.setJson(DICT_OFFLINE_KEY, false);
+  },
   async fetchByLetter(letter: string): Promise<DictionaryEntry[]> {
     const key = letter.toLowerCase();
     const cached = letterCache.get(key);
     if (cached) return cached;
-    const entries = await httpGetJson<DictionaryEntry[]>(`/data/diccionario/${key}.json`);
+    const url = `/data/diccionario/${key}.json`;
+    if (typeof caches !== 'undefined') {
+      const cache = await caches.open(DICT_CACHE);
+      const hit = await cache.match(url);
+      if (hit) {
+        const entries = (await hit.json()) as DictionaryEntry[];
+        letterCache.set(key, entries);
+        return entries;
+      }
+    }
+    const entries = await httpGetJson<DictionaryEntry[]>(url);
     letterCache.set(key, entries);
     return entries;
   },

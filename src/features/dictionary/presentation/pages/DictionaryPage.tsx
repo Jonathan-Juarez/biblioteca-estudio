@@ -3,6 +3,8 @@ import { ContainerFormat } from '../../../../core/components/ContainerFormat';
 import { SnackBarFormat } from '../../../../core/components/SnackBarFormat';
 import { VersePreviewDialog } from '../../../../core/components/VersePreviewDialog';
 import { resolveBibleReference, type ResolvedReference } from '../../../../core/utils/bible_reference';
+import { DownloadVersionButton } from '../../../bible/presentation/components/DownloadVersionButton';
+import { dictionaryRemoteSource } from '../../data/sources/dictionary_remote_source';
 import { useDictionary } from '../hooks/useDictionary';
 
 const LETTERS = 'abcdefghijklmnopqrstuvwxyz'.split('');
@@ -12,6 +14,8 @@ export function DictionaryPage() {
   const { data, letter, isLoading, error, loadLetter, searchGlobal } = useDictionary();
   const [query, setQuery] = useState('');
   const [versePreview, setVersePreview] = useState<ResolvedReference | null>(null);
+  const [isOffline, setIsOffline] = useState(() => dictionaryRemoteSource.isDownloaded());
+  const [toast, setToast] = useState<{ message: string; type: 'success' | 'error' }>({ message: '', type: 'success' });
 
   useEffect(() => {
     if (!query.trim()) return;
@@ -26,7 +30,22 @@ export function DictionaryPage() {
 
   return (
     <>
-      <div className="page-header"><h2>Diccionario Bíblico</h2></div>
+      <div className="page-header">
+        <h2>Diccionario Bíblico</h2>
+        <DownloadVersionButton
+          label="Diccionario Bíblico"
+          downloaded={isOffline}
+          onDownload={async (onProgress) => {
+            await dictionaryRemoteSource.downloadAll(onProgress);
+            setIsOffline(true);
+          }}
+          onRemove={async () => {
+            await dictionaryRemoteSource.removeOffline();
+            setIsOffline(false);
+          }}
+          onNotify={(message, type) => setToast({ message, type })}
+        />
+      </div>
       <div className="bible-toolbar">
         <input type="search" className="form-input" placeholder="Buscar en todo el diccionario..." value={query} onChange={(e) => setQuery(e.target.value)} />
       </div>
@@ -64,7 +83,7 @@ export function DictionaryPage() {
             ))}
           </div>
         )}
-      <SnackBarFormat message={error ?? ''} type="error" />
+      <SnackBarFormat message={error || toast.message} type={error ? 'error' : toast.type} onClose={() => setToast({ message: '', type: 'success' })} />
     </>
   );
 }

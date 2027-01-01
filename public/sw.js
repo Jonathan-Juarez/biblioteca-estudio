@@ -1,5 +1,15 @@
-const CACHE_NAME = 'be-web-v2';
-const SHELL_URLS = ['/', '/logo.png', '/icons.svg', '/manifest.webmanifest'];
+const CACHE_NAME = 'be-web-v3';
+const SHELL_URLS = [
+  '/',
+  '/logo.png',
+  '/icons.svg',
+  '/manifest.webmanifest',
+  '/data/fe_jesus.json',
+  '/data/fe_jesus_supplement.json',
+  '/data/himnos.json',
+  '/data/ja_ideals.json',
+  '/data/material_apoyo.json',
+];
 const CACHEABLE_API_HOSTS = new Set(['bolls.life', 'bible.helloao.org', 'sabbath-school.adventech.io']);
 
 // Precachea únicamente el app shell mínimo para arranque offline rápido

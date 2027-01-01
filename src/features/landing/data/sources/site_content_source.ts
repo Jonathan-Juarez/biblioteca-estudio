@@ -8,16 +8,16 @@ const SITE_CONTENT: SiteContent = {
     {
       title: 'Alcance y disponibilidad actual',
       paragraphs: [
-        'Esta política describe la versión web actual de Biblioteca de Estudio. La aplicación funciona sin registro de cuentas y no incluye sincronización en la nube, membresías ni procesamiento de pagos.',
-        'La página puede mostrar datos de transferencia para recibir aportaciones voluntarias. La transferencia se realiza desde la aplicación bancaria o financiera que elija quien aporta.',
+        'Esta política describe la versión web actual de Biblioteca de Estudio. La aplicación es gratuita y puede usarse sin registro; de forma opcional puedes iniciar sesión con Google para guardar y restaurar tu respaldo JSON privado en la nube (solo texto, sin imágenes ni clave de Gemini).',
+        'La página puede mostrar enlaces de PayPal y datos de transferencia SPEI para recibir aportaciones voluntarias fuera de la aplicación.',
       ],
     },
     {
-      title: 'Información almacenada en tu dispositivo',
+      title: 'Información almacenada en tu dispositivo y respaldo',
       paragraphs: [
-        'Las notas de estudio, subrayados, progreso, temas, materiales propios, preferencias de Lemas JA (orden, división y videos), diccionario reciente y enlaces personalizados se guardan en el almacenamiento local del navegador. La aplicación no los envía a un servidor propio en la versión actual.',
-        'El historial de Uriel, los fondos personalizados y el estado del proyector también permanecen en el dispositivo. Puedes exportar e importar un respaldo JSON desde Configuración; el respaldo excluye la clave API de Gemini.',
-        'Borrar los datos del sitio en el navegador puede eliminar esta información. Conserva una copia del respaldo si deseas guardarla fuera del dispositivo.',
+        'Las notas de estudio, subrayados, progreso, temas, materiales propios, preferencias de Lemas (orden, división y videos) y enlaces personalizados se guardan en el almacenamiento local del navegador.',
+        'El historial de Uriel, los fondos personalizados, la clave API de Gemini y el estado del proyector permanecen únicamente en el dispositivo y se excluyen de cualquier respaldo.',
+        'Si activas el respaldo en la nube con Google, solo tu cuenta autenticada tiene acceso a tu archivo privado en Supabase Storage, y puedes eliminar tu cuenta y respaldo en cualquier momento desde Configuración.',
       ],
     },
     {
@@ -45,10 +45,9 @@ const SITE_CONTENT: SiteContent = {
       ],
     },
     {
-      title: 'Derechos y contacto',
+      title: 'Derechos y eliminación de cuenta',
       paragraphs: [
-        'En esta versión no hay una cuenta ni un repositorio propio en la nube desde el cual solicitar la eliminación de datos. Para la información guardada localmente, puedes usar los controles del navegador y tus respaldos. Las solicitudes sobre datos enviados directamente a proveedores externos deben dirigirse a esos proveedores.',
-        'El canal de contacto del responsable se publicará en la información del proyecto.',
+        'Si iniciaste sesión con Google, puedes eliminar permanentemente tu cuenta y tu respaldo guardado en la nube desde Configuración → Eliminar cuenta. Para los datos guardados localmente, puedes usar los controles del navegador y tus respaldos JSON.',
       ],
     },
   ],

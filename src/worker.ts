@@ -61,7 +61,7 @@ const CONTENT_SECURITY_POLICY = [
   "style-src 'self' 'unsafe-inline'",
   "img-src 'self' data: blob: https:",
   "font-src 'self' data:",
-  "connect-src 'self' https://generativelanguage.googleapis.com https://bolls.life https://bible.helloao.org https://sabbath-school.adventech.io https://cloudflareinsights.com",
+  "connect-src 'self' https://generativelanguage.googleapis.com https://bolls.life https://bible.helloao.org https://sabbath-school.adventech.io https://cloudflareinsights.com https://wftbeuaxbbssyewcalll.supabase.co",
   "frame-src https://www.youtube.com https://www.youtube-nocookie.com",
   "media-src 'self' blob: https:",
 ].join('; ');
