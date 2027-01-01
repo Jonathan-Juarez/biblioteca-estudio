@@ -75,8 +75,8 @@ export function isValidBackupRecord(namespace: BackupNamespace, record: BackupRe
   if (namespace === 'highlights') {
     return isObject(record.value)
       && record.value.key === record.id
-      && (record.value.color === undefined || typeof record.value.color === 'string')
-      && (record.value.note === undefined || typeof record.value.note === 'string');
+      && (record.value.color == null || typeof record.value.color === 'string')
+      && (record.value.note == null || typeof record.value.note === 'string');
   }
   if (namespace === 'themes') {
     return isObject(record.value)

@@ -154,7 +154,10 @@ export const cloudBackupSource = {
       if (!uid) return;
       appStorage.setAccountScope(uid);
       inFlight = true;
-      try { await this.syncFromCloudIfNewer(uid); }
+      try {
+        const result = await this.syncFromCloudIfNewer(uid);
+        if (result.updated && result.applied > 0) window.location.reload();
+      }
       catch { /* Silencioso en segundo plano */ }
       finally { inFlight = false; }
     };
