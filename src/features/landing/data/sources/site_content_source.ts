@@ -16,8 +16,15 @@ const SITE_CONTENT: SiteContent = {
       title: 'Información almacenada en tu dispositivo y respaldo',
       paragraphs: [
         'Las notas de estudio, subrayados, progreso, temas, materiales propios, preferencias de Lemas (orden, división y videos) y enlaces personalizados se guardan en el almacenamiento local del navegador.',
-        'El historial de Uriel, los fondos personalizados, la clave API de Gemini y el estado del proyector permanecen únicamente en el dispositivo y se excluyen de cualquier respaldo.',
+        'El historial de Uriel, los fondos personalizados, la clave API de Gemini, el estado del proyector, las preferencias locales del Himnario y las descargas sin conexión (versiones bíblicas, lecciones y diccionario) permanecen únicamente en el dispositivo y se excluyen de cualquier respaldo.',
         'Si activas el respaldo en la nube con Google, solo tu cuenta autenticada tiene acceso a tu archivo privado en Supabase Storage, y puedes eliminar tu cuenta y respaldo en cualquier momento desde Configuración.',
+      ],
+    },
+    {
+      title: 'Acceso local a carpetas del Himnario (opcional)',
+      paragraphs: [
+        'Si eliges vincular carpetas de audios o diapositivas del Himnario desde tu computadora (en navegadores compatibles con File System Access API), la aplicación solicita permiso únicamente de lectura para reproducir tus archivos MP3 o mostrar tus imágenes locales directamente en tu dispositivo.',
+        'Solo se guarda una referencia local de cada carpeta en IndexedDB para evitar volver a buscarla. Ningún audio ni imagen se copia, analiza en servidor ni se sube a Supabase ni a terceros. Puedes desvincular cada carpeta desde el menú Local del Himnario.',
       ],
     },
     {
@@ -63,7 +70,8 @@ const SITE_CONTENT: SiteContent = {
       title: 'Uso permitido y contenidos',
       paragraphs: [
         'Puedes usar las herramientas para estudio personal y congregacional. Los textos, lecciones, videos, marcas y demás contenidos de terceros pertenecen a sus respectivos titulares y se rigen por sus términos y licencias.',
-        'Las versiones bíblicas disponibles, incluidas las que contienen texto en hebreo o griego, y las lecciones se consultan desde servicios externos públicos; el Himnario, el Diccionario Bíblico, los Lemas JA y La Fe de Jesús se ofrecen únicamente como apoyo para estudio personal y congregacional.',
+        'Si vinculas carpetas locales de audios o diapositivas del Himnario desde tu dispositivo, declaras contar con derecho de uso sobre esos archivos. La aplicación no aloja ni redistribuye dichos archivos multimedia: únicamente los lee en tu navegador de forma local.',
+        'Las versiones bíblicas disponibles, incluidas las que contienen texto en hebreo o griego, y las lecciones se consultan desde servicios externos públicos; el Himnario, el Diccionario Bíblico, los Lemas y La Fe de Jesús se ofrecen únicamente como apoyo para estudio personal y congregacional.',
         'No debes utilizar la aplicación para infringir derechos de terceros, redistribuir contenido sin autorización ni interferir con los servicios externos.',
       ],
     },

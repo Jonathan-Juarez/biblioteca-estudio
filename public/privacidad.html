@@ -32,20 +32,24 @@
 
   <h2>2. Información almacenada en tu dispositivo</h2>
   <p>Tus notas de estudio, subrayados, progreso, temas bíblicos, materiales y categorías propios, preferencias de Lemas, enlaces personalizados y ajustes de lectura se guardan en el almacenamiento local de tu navegador.</p>
-  <p>El historial de Uriel IA, los fondos personalizados, la clave API de Gemini y las descargas sin conexión permanecen únicamente en tu dispositivo y nunca se incluyen en el respaldo en la nube.</p>
+  <p>El historial de Uriel IA, los fondos personalizados, la clave API de Gemini, las preferencias locales del Himnario y las descargas sin conexión (versiones bíblicas, lecciones y diccionario) permanecen únicamente en tu dispositivo y nunca se incluyen en el respaldo en la nube.</p>
 
-  <h2>3. Cuenta de Google y respaldo privado en la nube (opcional)</h2>
+  <h2>3. Acceso local a carpetas del Himnario (opcional)</h2>
+  <p>Si eliges vincular carpetas de audio o diapositivas del Himnario desde tu computadora (en navegadores compatibles con File System Access API), la aplicación solicita permiso únicamente de <strong>lectura</strong> para reproducir tus archivos MP3 o mostrar tus imágenes locales directamente en tu dispositivo.</p>
+  <p>Solo se guarda una referencia local de la carpeta en IndexedDB para evitar volver a buscarla. Ningún audio ni imagen se copia, analiza en servidor ni se sube a Supabase ni a terceros. Puedes desvincular cada carpeta en cualquier momento desde el menú <strong>Local ▾</strong> del Himnario.</p>
+
+  <h2>4. Cuenta de Google y respaldo privado en la nube (opcional)</h2>
   <p>Si eliges iniciar sesión con Google desde Configuración, solicitamos únicamente los datos básicos de tu cuenta (correo electrónico e identificador de usuario) mediante Supabase Auth para asociar tu archivo privado de respaldo (<code>backup.json</code>) en Supabase Storage.</p>
-  <p>El archivo de respaldo contiene solo tus datos de texto (notas, resaltados, temas, materiales y preferencias), excluyendo imágenes y tu clave de Gemini. Solo tu cuenta autenticada tiene acceso a ese archivo mediante políticas de seguridad en servidor (RLS).</p>
+  <p>El archivo de respaldo contiene solo tus datos de texto (notas, resaltados, temas, materiales y preferencias), excluyendo imágenes, audios y tu clave de Gemini. Solo tu cuenta autenticada tiene acceso a ese archivo mediante políticas de seguridad en servidor (RLS).</p>
 
-  <h2>4. Servicios externos utilizados</h2>
+  <h2>5. Servicios externos utilizados</h2>
   <p>Las versiones bíblicas y lecciones de Escuela Sabática se consultan desde proveedores públicos (Bolls.life, HelloAO y Adventech). Al reproducir videos del Himnario o de Lemas, el navegador se conecta a YouTube. Si utilizas Uriel IA, tus consultas se envían directamente desde el navegador a la API de Google Gemini con tu propia clave.</p>
 
-  <h2>5. Aportaciones voluntarias</h2>
+  <h2>6. Aportaciones voluntarias</h2>
   <p>Las aportaciones voluntarias se realizan fuera de la aplicación mediante transferencia SPEI o PayPal. Biblioteca de Estudio no procesa ni almacena datos de tarjetas ni cuentas bancarias de quienes aportan.</p>
 
-  <h2>6. Eliminación de cuenta y datos</h2>
-  <p>Puedes eliminar tu cuenta y tu respaldo guardado en la nube en cualquier momento desde <strong>Configuración → Cuenta y respaldo en la nube → Eliminar cuenta</strong>. Para eliminar los datos locales, puedes limpiar los datos del sitio en tu navegador.</p>
+  <h2>7. Eliminación de cuenta y datos</h2>
+  <p>Puedes eliminar tu cuenta y tu respaldo guardado en la nube en cualquier momento desde <strong>Configuración → Cuenta y respaldo en la nube → Eliminar cuenta</strong>. Para eliminar los datos locales, carpetas vinculadas o descargas sin conexión, puedes desvincular las carpetas en Himnario o limpiar los datos del sitio en tu navegador.</p>
 
   <footer>
     <a href="/app">Volver a Biblioteca de Estudio</a> · <a href="/terminos.html">Condiciones del Servicio</a>
