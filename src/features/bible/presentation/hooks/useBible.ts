@@ -44,10 +44,14 @@ const useCases = BibleUseCases(new BibleRepositoryImpl());
 
 // Hook canónico para lectura bíblica, comparación dual, búsqueda, subrayados, audio y proyección
 export function useBible(initialBook?: string, initialChapter?: number, initialVerse: number | null = null) {
-  const firstRecent = bibleLocalSource.getRecents()[0];
-  const savedPosition = bibleLocalSource.getPosition();
-  const resolvedBook = initialBook ?? savedPosition?.bookFileName ?? firstRecent?.bookFileName ?? 'Genesis';
-  const resolvedChapter = initialChapter ?? savedPosition?.chapter ?? firstRecent?.chapter ?? 1;
+  const [{ book: resolvedBook, chapter: resolvedChapter }] = useState(() => {
+    const firstRecent = bibleLocalSource.getRecents()[0];
+    const savedPosition = bibleLocalSource.getPosition();
+    return {
+      book: initialBook ?? savedPosition?.bookFileName ?? firstRecent?.bookFileName ?? 'Genesis',
+      chapter: initialChapter ?? savedPosition?.chapter ?? firstRecent?.chapter ?? 1,
+    };
+  });
   const [data, setData] = useState<BibleDataState>(INITIAL_DATA);
   const [studied, setStudied] = useState<string[]>(() => bibleLocalSource.getStudiedChapters());
   const [verseHintSeen, setVerseHintSeen] = useState<boolean>(() => bibleLocalSource.isVerseHintSeen());

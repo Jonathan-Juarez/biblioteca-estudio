@@ -199,6 +199,10 @@ export function BiblePage() {
   const filteredBooks = bookFilter
     ? data.books.filter((b) => b.displayName.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().includes(bookFilter.toLowerCase()))
     : data.books;
+  const searchNeedle = query.trim().normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+  const matchingBooks = searchNeedle
+    ? data.books.filter((b) => b.displayName.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().includes(searchNeedle)).slice(0, 6)
+    : [];
 
   return (
     <>
@@ -297,6 +301,16 @@ export function BiblePage() {
             </form>
             {query.trim() ? (
               <div className="bible-command-results">
+                {matchingBooks.length > 0 && (
+                  <div className="bible-command-recents">
+                    <span className="bible-command-label">Libros</span>
+                    {matchingBooks.map((book) => (
+                      <button key={book.fileName} type="button" className="chip-btn" onClick={() => { loadChapter(book.fileName, 1, data.selectedVersion); closeSearch(); }}>
+                        {book.displayName}
+                      </button>
+                    ))}
+                  </div>
+                )}
                 {isLoading && <p className="bible-command-message">Buscando...</p>}
                 {!isLoading && error && <p className="bible-command-message" role="status">{error}</p>}
                 {data.searchHits.slice(0, visibleHits).map((hit, idx) => (
